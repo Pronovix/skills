@@ -1,0 +1,109 @@
+---
+name: drupal-discover-features
+description: Reverse-engineer a Drupal project into a business feature catalog (docs/features/INDEX.md).
+disable-model-invocation: true
+---
+
+Reverse-engineer a Drupal project into a canonical feature catalog at `docs/features/INDEX.md` (or a user-supplied path). Treat the Drupal application as **read-only**.
+
+Requires the `grilling` skill. If it is not available, stop and tell the user to install it (`npx skills add mattpocock/skills@grilling`).
+
+## Steps
+
+1. **Reconnaissance**: Treat executable code, config sync, and live `drush` state as **ground truth**, and in-repo `README`s or externally supplied context (direct input, MCP) as **claims** to verify against it. Dispatch three parallel read-only subagents across the codebase, config sync directory, and live `drush` state, each returning a compact domain synthesis:
+   - **Custom code & integrations**: Custom modules and themes, automated tests, `README`s and external context, interactive frontend bundles, and external system clients (SSO/IdP, CRM/ERP, APIs, webhooks, search).
+   - **Data model, disguised entities & workflows**: Custom entities, content types (`node.type.*`), taxonomies, paragraphs, workflows, views, and scheduled automation. Flag candidate **disguised entities**, **brochureware**, **sediment**, and **drift** (where `README` or external claims contradict or outrun the code).
+   - **Access, personas & governance telemetry**: Roles (`user.role.*`), permissions, custom access checkers, route requirements, auth/SSO flows, and audit or security logging channels.
+
+   **Completion criterion**: All three lenses have returned syntheses accounting for every custom module, configuration bundle, workflow, external integration, and access or telemetry channel, with every claim from `README`s or external inputs verified against ground truth or flagged as drift.
+
+2. **Synthesize the domain model**: Translate the verified reconnaissance findings using the [Reference](#reference) rubrics into:
+   - A **Domain Glossary** promoting every **disguised entity** alongside custom entities and core domain nouns.
+   - A **Persona Catalog** across all four actor dimensions.
+   - **5–15 value loops**, each with a 1-line **discovery footprint**, plus an explicit list of candidate **plumbing**, **brochureware**, **sediment**, and unresolved **drift** to exclude or verify.
+
+   **Completion criterion**: Every custom module, bundle, workflow, and integration from Step 1 is mapped to a glossary term, persona, or value loop backed by ground truth, or slated as plumbing, brochureware, sediment, or drift.
+
+3. **Grill the user**: Use the `grilling` skill to validate the draft model before writing the catalog. Ground every question and `➡️` recommendation in the Step 2 synthesis: persona names and boundaries, disguised entities versus brochureware, value loop granularity (merge, split, or drop as plumbing), whether suspected sediment is live or dead weight, and every **drift** or ambiguity where `README`s or external inputs conflict with the code.
+
+   **Completion criterion**: The grilling frontier is empty and the user has confirmed shared understanding of the glossary, personas, value loops, and resolved drift.
+
+4. **Write the catalog**: Write the confirmed catalog to `docs/features/INDEX.md` (or the user-specified path) using the [Catalog template](#catalog-template).
+
+   **Completion criterion**: The catalog file exists on disk with all four sections populated in domain language, every value loop links to `./<feature-slug>.md` with a 1-line `Discovery Footprint`, and all plumbing, brochureware, and confirmed sediment are excluded.
+
+## Reference
+
+### Disguised entities
+
+A **disguised entity** is a core domain object implemented as a Drupal content type (`node.type.*`), taxonomy vocabulary, or paragraph bundle instead of a custom entity. Promote a bundle to the Domain Glossary whenever it shows any of:
+
+- **Business logic coupling**: Referenced in custom services, hooks (`hook_node_access`, `hook_entity_presave`), queue workers, access checkers, or API sync pipelines.
+- **Transactional or state-bearing schema**: Carries external IDs, lifecycle/status fields, tenant/organization references, or relational graphs modeling product state.
+- **Core product noun**: Represents a domain object (e.g., API Product, Application, Subscription, Organization, Invoice) rather than editorial **brochureware** (marketing pages or articles).
+
+Give each disguised entity its canonical business name for product prose and record its underlying Drupal bundle in `System Backing`.
+
+### Personas
+
+Derive functional personas from capability clusters across four dimensions:
+
+1. **Merged-role personas**: Multiple `user.role.*` configs that combine in practice to represent one real-world user or administrator.
+2. **Context-resolved personas**: Actors whose access depends on tenant, organization, upstream API claims, or account lifecycle state.
+3. **Governance & operational personas**: Stakeholders whose requirements shape the system without an interactive login (e.g., InfoSec Auditor, SIEM Engineer, Compliance Officer, Platform Operator).
+4. **External system actors**: Machine-to-machine participants that initiate or consume workflows (Identity Providers, upstream APIs, webhook consumers).
+
+### Value loops
+
+A **value loop** is an epic-level capability (5–15 per project) delivering an end-to-end outcome for one or more personas. Absorb supporting admin forms, queues, notifications, and overrides into the parent value loop.
+
+Every value loop must carry at least one signal:
+
+1. **Bespoke business logic**: Custom modules, domain entities, plugins, custom access policies, or interactive frontend apps.
+2. **External integration**: SSO/IdP claims mapping, upstream API orchestration, webhooks, or external data/search pipelines.
+3. **Domain workflows & governance**: Multi-step moderation or approval lifecycles, InfoSec/audit telemetry, compliance controls, or scheduled automation.
+4. **Composed site-building**: Multiple bundles, views, and configurations combined to deliver a distinct product capability.
+
+Filter out:
+- **Plumbing**: Stock CMS/admin machinery (`admin_toolbar`, standard CKEditor profiles, default `pathauto` patterns, baseline login forms, developer utilities) with no bespoke business rule.
+- **Brochureware**: Purely editorial content types and views.
+- **Sediment**: Half-implemented workflows, unreferenced config, or dead code paths confirmed with the user during grilling.
+
+Attach a 1-line **discovery footprint** to each value loop naming the custom module namespaces, entity/bundle machine names, route prefixes, and config prefixes that implement it.
+
+### Catalog template
+
+```markdown
+# Product Feature Catalog
+
+## Product Overview
+
+<1–2 paragraphs summarizing the product's mission, primary audiences, and system boundaries in business language.>
+
+## Domain Glossary
+
+| Term | Definition | System Backing |
+|:-----|:-----------|:---------------|
+| **<Canonical Business Term>** | <Domain definition in business language> | <Backing entity/bundle, e.g., `node.type.api_product`, custom entity, or upstream API object> |
+
+## Personas & Actors
+
+### Interactive Personas
+- **<Persona Name>**: <Business goals and responsibilities.> *(System representation: <merged roles, context/tenant resolution, or auth claim mapping>)*
+
+### Governance & Operational Personas
+- **<Persona Name>**: <Governance, security, audit, or operational goals.> *(System representation: <telemetry channels, audit logs, CLI/ops boundary, or compliance controls>)*
+
+### External System Actors
+- **<Actor Name>**: <Integration role and value loop participation.> *(System representation: <inbound/outbound API, IdP, webhook, or queue contract>)*
+
+## High-Value Features
+
+### 1. [<Feature Title>](./<feature-slug>.md)
+- **Business Value & Outcome**: <Problem solved and outcome delivered to stakeholders.>
+- **Personas Served**: <Comma-separated personas/actors from the catalog.>
+- **Core Capabilities**:
+  - <End-to-end capability or workflow step in business language>
+  - <Governance, validation, or integration behavior>
+- **Discovery Footprint**: `<1-line list of module namespaces, entity/bundle machine names, route prefixes, or config prefixes>`
+```
