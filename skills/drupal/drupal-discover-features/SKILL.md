@@ -10,12 +10,12 @@ Requires the `grilling` skill. If it is not available, stop and tell the user to
 
 ## Steps
 
-1. **Reconnaissance**: Treat executable code, config sync, and live `drush` state as **ground truth**, and in-repo `README`s or externally supplied context (direct input, MCP) as **claims** to verify against it. Dispatch three parallel read-only subagents across the codebase, config sync directory, and live `drush` state, each returning a compact domain synthesis:
+1. **Reconnaissance**: Read `docs/features/INDEX.md` and `docs/features/*.md` (when present) to baseline settled glossary terms, personas, value loops, and `./<feature-slug>.md` links. Treat executable code, config sync, and live `drush` state as **ground truth**, and `docs/features/*.md`, in-repo `README`s, or externally supplied context (direct input, MCP) as **claims** to verify against it. Dispatch three parallel read-only subagents across the codebase, config sync directory, and live `drush` state, each returning a compact domain synthesis and flagging unmapped artifacts missed by any existing catalog:
    - **Custom code & integrations**: Custom modules and themes, automated tests, `README`s and external context, interactive frontend bundles, and external system clients (SSO/IdP, CRM/ERP, APIs, webhooks, search).
-   - **Data model, disguised entities & workflows**: Custom entities, content types (`node.type.*`), taxonomies, paragraphs, workflows, views, and scheduled automation. Flag candidate **disguised entities**, **brochureware**, **sediment**, and **drift** (where `README` or external claims contradict or outrun the code).
+   - **Data model, disguised entities & workflows**: Custom entities, content types (`node.type.*`), taxonomies, paragraphs, workflows, views, and scheduled automation. Flag candidate **disguised entities**, **brochureware**, **sediment**, and **drift** (where `docs/features/*.md`, `README`s, or external claims contradict or outrun the code).
    - **Access, personas & governance telemetry**: Roles (`user.role.*`), permissions, custom access checkers, route requirements, auth/SSO flows, and audit or security logging channels.
 
-   **Completion criterion**: All three lenses have returned syntheses accounting for every custom module, configuration bundle, workflow, external integration, and access or telemetry channel, with every claim from `README`s or external inputs verified against ground truth or flagged as drift.
+   **Completion criterion**: All three lenses have returned syntheses accounting for every custom module, configuration bundle, workflow, external integration, and access or telemetry channel, with every claim from `docs/features/*.md`, `README`s, or external inputs verified against ground truth or flagged as drift.
 
 2. **Synthesize the domain model**: Translate the verified reconnaissance findings using the [Reference](#reference) rubrics into:
    - A **Domain Glossary** promoting every **disguised entity** alongside custom entities and core domain nouns.
@@ -24,11 +24,11 @@ Requires the `grilling` skill. If it is not available, stop and tell the user to
 
    **Completion criterion**: Every custom module, bundle, workflow, and integration from Step 1 is mapped to a glossary term, persona, or value loop backed by ground truth, or slated as plumbing, brochureware, sediment, or drift.
 
-3. **Grill the user**: Use the `grilling` skill to validate the draft model before writing the catalog. Ground every question and `➡️` recommendation in the Step 2 synthesis: persona names and boundaries, disguised entities versus brochureware, value loop granularity (merge, split, or drop as plumbing), whether suspected sediment is live or dead weight, and every **drift** or ambiguity where `README`s or external inputs conflict with the code.
+3. **Grill the user**: Use the `grilling` skill to validate the draft model before writing the catalog. Ground every question and `➡️` recommendation in the Step 2 synthesis: persona names and boundaries, disguised entities versus brochureware, value loop granularity (merge, split, or drop as plumbing), whether suspected sediment is live or dead weight, and every **drift** or ambiguity where `docs/features/*.md`, `README`s, or external inputs conflict with the code. When updating an existing catalog, preserve verified terms, personas, value loops, and `./<feature-slug>.md` slugs, scoping the grilling frontier to newly uncovered artifacts, unmapped capabilities, and **drift**.
 
    **Completion criterion**: The grilling frontier is empty and the user has confirmed shared understanding of the glossary, personas, value loops, and resolved drift.
 
-4. **Write the catalog**: Write the confirmed catalog to `docs/features/INDEX.md` (or the user-specified path) using the [Catalog template](#catalog-template). Record only the authoritative domain behavior settled in Step 3, confining Drupal machine names and module identifiers to `System Backing`, `System representation`, and `Discovery Footprint`.
+4. **Write the catalog**: Write the confirmed catalog to `docs/features/INDEX.md` (or the user-specified path) using the [Catalog template](#catalog-template), preserving existing `./<feature-slug>.md` links for unchanged value loops. Record only the authoritative domain behavior settled in Step 3, confining Drupal machine names and module identifiers to `System Backing`, `System representation`, and `Discovery Footprint`.
 
    **Completion criterion**: The catalog file exists on disk with all four sections written in capability-level domain prose, machine identifiers confined to the three backing fields, every value loop linked to `./<feature-slug>.md` with a 1-line `Discovery Footprint`, and all plumbing, brochureware, confirmed sediment, and resolved drift notes excluded.
 
