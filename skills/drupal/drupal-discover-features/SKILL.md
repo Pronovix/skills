@@ -28,9 +28,9 @@ Requires the `grilling` skill. If it is not available, stop and tell the user to
 
    **Completion criterion**: The grilling frontier is empty and the user has confirmed shared understanding of the glossary, personas, value loops, and resolved drift.
 
-4. **Write the catalog**: Write the confirmed catalog to `docs/features/INDEX.md` (or the user-specified path) using the [Catalog template](#catalog-template).
+4. **Write the catalog**: Write the confirmed catalog to `docs/features/INDEX.md` (or the user-specified path) using the [Catalog template](#catalog-template). Record only the authoritative domain behavior settled in Step 3, confining Drupal machine names and module identifiers to `System Backing`, `System representation`, and `Discovery Footprint`.
 
-   **Completion criterion**: The catalog file exists on disk with all four sections populated in domain language, every value loop links to `./<feature-slug>.md` with a 1-line `Discovery Footprint`, and all plumbing, brochureware, and confirmed sediment are excluded.
+   **Completion criterion**: The catalog file exists on disk with all four sections written in capability-level domain prose, machine identifiers confined to the three backing fields, every value loop linked to `./<feature-slug>.md` with a 1-line `Discovery Footprint`, and all plumbing, brochureware, confirmed sediment, and resolved drift notes excluded.
 
 ## Reference
 
@@ -89,13 +89,13 @@ Attach a 1-line **discovery footprint** to each value loop naming the custom mod
 ## Personas & Actors
 
 ### Interactive Personas
-- **<Persona Name>**: <Business goals and responsibilities.> *(System representation: <merged roles, context/tenant resolution, or auth claim mapping>)*
+- **<Persona Name>**: <Business goals and responsibilities.> *(System representation: <compact list of role IDs, group roles, or auth claims>)*
 
 ### Governance & Operational Personas
-- **<Persona Name>**: <Governance, security, audit, or operational goals.> *(System representation: <telemetry channels, audit logs, CLI/ops boundary, or compliance controls>)*
+- **<Persona Name>**: <Governance, security, audit, or operational goals.> *(System representation: <compact list of role IDs, telemetry channels, or CLI/ops boundaries>)*
 
 ### External System Actors
-- **<Actor Name>**: <Integration role and value loop participation.> *(System representation: <inbound/outbound API, IdP, webhook, or queue contract>)*
+- **<Actor Name>**: <Integration role and value loop participation.> *(System representation: <compact list of inbound/outbound API, IdP, webhook, or queue identifiers>)*
 
 ## High-Value Features
 
@@ -104,6 +104,6 @@ Attach a 1-line **discovery footprint** to each value loop naming the custom mod
 - **Personas Served**: <Comma-separated personas/actors from the catalog.>
 - **Core Capabilities**:
   - <End-to-end capability or workflow step in business language>
-  - <Governance, validation, or integration behavior>
+  - <Business governance, access, or integration outcome in domain language>
 - **Discovery Footprint**: `<1-line list of module namespaces, entity/bundle machine names, route prefixes, or config prefixes>`
 ```
