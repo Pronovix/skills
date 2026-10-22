@@ -8,12 +8,22 @@ Grade **Code Quality & Security**, **Dependencies & DDQG**, and **Self-Maintenan
 
 - **Modules with Automated Tests**:
   - **Low Risk**: Tests cover the module's behavioral **seams** (`Unit`, `Kernel`, `Functional`, `FunctionalJavascript`), all present seams execute and pass in `$WORKSPACE`, `phpcs` and `phpstan` are clean, codebase is compact (<2k LOC) using standard Drupal APIs, target `<version>` sits on a supported branch with zero unpatched SAs, any past SA fixes include regression tests with clean sibling code, and **runtime building blocks** pass DDQG on stable constraints.
-  - **Medium Risk**: Partial **seam** coverage (e.g., `Unit` tests only on a module with routes, entities, or JS UI), moderate size (2k–8k LOC), minor static analysis findings, recent SAs whose fixes lack regression tests, `.info.yml` **runtime building blocks** misplaced in `require-dev` or targeting pre-release (`0.x`/`alpha`/`beta`/`rc`) constraints, or **`Incomplete Verification (<unexecuted seams>)`** where `Functional` or `FunctionalJavascript` tests exist in the module and their runtime prerequisite is unavailable.
-  - **High Risk**: Failing tests in `$WORKSPACE`, target `<version>` marked `Insecure` or on an unsupported/deprecated branch in `release-history`, SA **tracer bullet** audit exposing incomplete fixes or unpatched sibling vulnerabilities, recurring security advisories, critical source security flaws, large codebase (>8k LOC) with sparse tests, or insecure/unsupported/deprecated **runtime building blocks**.
+  - **Medium Risk**: Partial **seam** coverage (e.g., `Unit` tests only on a module with routes, entities, or JS UI), moderate size (2k–8k LOC), minor static analysis findings, recent SAs whose fixes lack regression tests, `.info.yml` **runtime building blocks** misplaced in `require-dev` or targeting pre-release (`0.x`/`alpha`/`beta`/`rc`) constraints, **`Incomplete Verification (<unexecuted seams>)`** where `Functional` or `FunctionalJavascript` tests exist in the module and their runtime prerequisite is unavailable, or **environmental test failures** (tests fail purely due to test harness limitations while production code correctness is verified; see [Environmental test failures vs. code failures](#environmental-test-failures-vs-code-failures)).
+  - **High Risk**: Verified code test failures in `$WORKSPACE` (defective production logic, API breakages, broken regressions), target `<version>` marked `Insecure` or on an unsupported/deprecated branch in `release-history`, SA **tracer bullet** audit exposing incomplete fixes or unpatched sibling vulnerabilities, recurring security advisories, critical source security flaws, large codebase (>8k LOC) with sparse tests, or insecure/unsupported/deprecated **runtime building blocks**.
 - **Modules without Automated Tests (`tests/` absent or 0 test cases)**:
   - Passing `phpcs` and `phpstan` verifies static hygiene only; behavioral correctness requires automated tests.
   - **Code Quality & Security**: Minimum **Medium Risk**; elevate to **High Risk** if the module has past Security Advisories, sits on an unsupported/insecure release, or touches access control, cryptography, authentication, deserialization, user input rendering, or external APIs.
   - **Self-Maintenance Burden**: Minimum **Medium Risk** for small single-purpose modules (<1k LOC), and **High Risk** for larger or multi-subsystem modules where core upgrades require manual regression testing or writing a test suite from scratch.
+
+### Environmental test failures vs. code failures
+
+Distinguish verified code defects from test harness limitations:
+
+- **Code failures**: Failures caused by regression, API incompatibility, missing classes, or broken logic indicate defective production code. Grade **Code Quality & Security** as **High Risk**.
+- **Environmental harness limitations**: Failures caused purely by test harness constraints (e.g., single-worker CLI server deadlocks during synchronous loopback HTTP calls, unmocked external services) where production code correctness is verified:
+  - **Rubric grading**: Grade **Code Quality & Security** as **Medium Risk** (not High Risk), recording the harness limitation as an explicit rubric variance.
+  - **Recommendation bound**: Final recommendation must be **`Adopt with Caveats`** (never unconditional `Adopt`).
+  - **Caveat documentation**: Document the operational caveat (e.g., risks of synchronous loopback calls, multi-worker web server or CI test harness requirements) in Section 1 (Scorecard Key Observations & Final Recommendation) and Section 3 (Test Suite Evaluation).
 
 ## Review Report Format
 
@@ -59,7 +69,7 @@ Write the report for `$MODULE` (`$VERSION`) to `docs/module-reviews/<module>-<ve
   * **Source Security Audit**: `<access control, output sanitization, deserialization, SQL query safety>`
 * **Test Suite Evaluation**:
   * **Suite Presence & Seam Breakdown**: `<Unit: N, Kernel: N, Functional: N, FunctionalJavascript: N — or "No Automated Test Suite (0 tests)">`
-  * **Execution & Verification Status**: `<per-seam pass/fail/skip counts and any Incomplete Verification (<unexecuted seams>) flags>`
+  * **Execution & Verification Status**: `<per-seam pass/fail/skip counts, TEST_RESULT, VERIFICATION_STATUS, and any environmental harness vs code defect analysis>`
 
 ## 4. Dependency Health & DDQG Audit
 * **Runtime Building Blocks (`composer.json` `require` & `*.info.yml` `dependencies`)**: `<declared runtime packages, version constraint stability (stable vs. 0.x/alpha/beta/rc/dev), declaration mismatches between .info.yml and composer.json, and defensive coding guards>`

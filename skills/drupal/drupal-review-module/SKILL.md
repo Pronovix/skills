@@ -25,7 +25,7 @@ Clone `<module>` at `<version>` into `.drupal-review-workspaces/<module>-<versio
 bash .agents/skills/drupal-review-module/scripts/collect-metrics.sh "<module>" "<version>"
 ```
 
-When the output reports `HAS_ISSUE_QUEUE=1` (legacy Drupal.org issue queue), sample 3 recent issues with `php .drupal-review-workspaces/bin/drupalorg.phar issue:show <nid> --with-comments --format=llm` to calculate median days to first maintainer response.
+For `HAS_ISSUE_QUEUE=1` (legacy Drupal.org issue queue), `collect-metrics.sh` automatically queries Drupal.org API d7 (`type=project_issue`) to compute open bugs, closed bugs, and median first-response time across recent issues. Sample specific issues with `php .drupal-review-workspaces/bin/drupalorg.phar issue:show <nid> --with-comments --format=llm` when qualitative maintainer inspection is required.
 
 **Completion criterion**: `.drupal-review-workspaces/<module>-<version>` is checked out at `<version>`, and active installs (`project_usage`), maintainer and supporting-organization counts, Security Advisory Policy coverage (`Covered` vs. `Not Covered`), 12-month release count, `release-history` branch support and `<version>` tags (`Supported`, `Security update`, `Insecure`, or `Unsupported`), every `type=sa` advisory (`SA-CONTRIB-...`, date, vulnerability class, criticality, CVEs, affected/fixed versions), open/closed bug ratio, open RTBC count, and median first-response time are recorded for `<module>`.
 
@@ -50,7 +50,7 @@ bash .agents/skills/drupal-review-module/scripts/build-workspace.sh "<module>" "
    ```bash
    bash .agents/skills/drupal-review-module/scripts/run-tests.sh "<module>" "<version>"
    ```
-   Record the reported `SEAM_COUNTS`, `CAPABILITY_*` lines, verbatim PHPUnit summary, and `VERIFICATION_STATUS` (`Complete`, `Incomplete Verification (<unexecuted seams>)`, or `No Automated Test Suite (0 tests)`).
+   Record the reported `SEAM_COUNTS`, `CAPABILITY_*` lines, verbatim PHPUnit summary, `TEST_RESULT`, and `VERIFICATION_STATUS` (`Complete`, `Incomplete Verification (<unexecuted seams>)`, or `No Automated Test Suite (0 tests)`).
 3. **Record environment & clean up**: Capture tool and resolved Drupal core versions, then remove the module workspace while keeping `.drupal-review-workspaces/bin`:
    ```bash
    WORKSPACE="$PWD/.drupal-review-workspaces/<module>-<version>"
@@ -60,7 +60,7 @@ bash .agents/skills/drupal-review-module/scripts/build-workspace.sh "<module>" "
    rm -rf "$WORKSPACE" "/tmp/<module>-test.sqlite"*
    ```
 
-**Completion criterion**: [Runtime building blocks](#runtime-building-blocks) analysis, verbatim `composer audit` table, `phpcs` and `phpstan` findings, [Security tracer-bullet & source audit](#security-tracer-bullet--source-audit) findings, file/LOC counts, per-seam test counts, `CAPABILITY_*` statuses, verbatim `phpunit` summary, `VERIFICATION_STATUS`, and `php`/`composer`/`drupalorg`/resolved `drupal/core` versions are recorded for `<module>`, and `.drupal-review-workspaces/<module>-<version>` is removed.
+**Completion criterion**: [Runtime building blocks](#runtime-building-blocks) analysis, verbatim `composer audit` table, `phpcs` and `phpstan` findings, [Security tracer-bullet & source audit](#security-tracer-bullet--source-audit) findings, file/LOC counts, per-seam test counts, `CAPABILITY_*` statuses, verbatim `phpunit` summary, `TEST_RESULT`, `VERIFICATION_STATUS`, and `php`/`composer`/`drupalorg`/resolved `drupal/core` versions are recorded for `<module>`, and `.drupal-review-workspaces/<module>-<version>` is removed.
 
 ### 5. Rate Risk & Write Review Report
 
@@ -94,3 +94,4 @@ Separate **runtime building blocks** (`composer.json` `require` and `*.info.yml`
 - **`FunctionalJavascript`**: Requires a ready local WebDriver on `127.0.0.1`/`localhost` that shares loopback with the ephemeral `$WORKSPACE/web` server; remote container WebDrivers cannot reach the workspace's loopback server and are reported in `Incomplete Verification (FunctionalJavascript)`.
 - **`MISPLACED_TEST`**: Flag any `*Test.php` files placed outside `tests/src/{Unit,Kernel,Functional,FunctionalJavascript}` as PSR-4 test-discovery violations (skipped by standard Drupal testsuites).
 - **`Incomplete Verification (<unexecuted seams>)`**: Reserved strictly for present seams whose runtime prerequisite is unavailable; tests that execute and fail are `Complete` verification with failing tests.
+- **Environmental failures vs. code failures**: Tests failing purely due to harness limitations (e.g., loopback server deadlocks, external service dependencies) with verified code correctness are `Complete` verification with environmental failures; consult [`REPORT-FORMAT.md`](REPORT-FORMAT.md) to record the rubric variance, cap recommendation at `Adopt with Caveats`, and document operational caveats.

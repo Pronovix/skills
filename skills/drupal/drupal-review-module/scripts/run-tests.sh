@@ -6,6 +6,17 @@ VERSION="${2:?Usage: $0 <module> <version>}"
 WORKSPACE="$PWD/.drupal-review-workspaces/$MODULE-$VERSION"
 cd "$WORKSPACE"
 
+if [ -f "$WORKSPACE/phpunit.xml.bak" ]; then
+  mv -f "$WORKSPACE/phpunit.xml.bak" "$WORKSPACE/phpunit.xml"
+fi
+
+cleanup() {
+  if [ -f "$WORKSPACE/phpunit.xml.bak" ]; then
+    mv -f "$WORKSPACE/phpunit.xml.bak" "$WORKSPACE/phpunit.xml"
+  fi
+}
+trap cleanup EXIT INT TERM
+
 php -r '
 $module = $argv[1];
 $workspace = getcwd();
@@ -39,6 +50,7 @@ echo sprintf(
 );
 
 if ($total === 0) {
+  echo "TEST_RESULT: Skipped (0 tests)\n";
   echo "VERIFICATION_STATUS: No Automated Test Suite (0 tests)\n";
   exit(0);
 }
@@ -63,7 +75,10 @@ if ($counts["Functional"] > 0 || $counts["FunctionalJavascript"] > 0) {
       fclose($sock);
       $port = (int) substr(strrchr($addr, ":"), 1);
       $cmd = [PHP_BINARY, "-S", "127.0.0.1:$port", "-t", "$workspace/web", "$workspace/web/.ht.router.php"];
-      $serverProc = proc_open($cmd, [["pipe", "r"], ["file", "/dev/null", "w"], ["file", "/dev/null", "w"]], $pipes, $workspace);
+      $serverEnv = array_merge(getenv(), [
+        "PHP_CLI_SERVER_WORKERS" => "4",
+      ]);
+      $serverProc = proc_open($cmd, [["pipe", "r"], ["file", "/dev/null", "w"], ["file", "/dev/null", "w"]], $pipes, $workspace, $serverEnv);
       for ($i = 0; $i < 25; $i++) {
         usleep(100000);
         $fp = @fsockopen("127.0.0.1", $port, $e1, $e2, 0.2);
@@ -75,7 +90,7 @@ if ($counts["Functional"] > 0 || $counts["FunctionalJavascript"] > 0) {
       }
     }
     $functionalCap = $baseUrl
-      ? "Available (ephemeral built-in HTTP server at $baseUrl)"
+      ? "Available (ephemeral built-in HTTP server at $baseUrl, PHP_CLI_SERVER_WORKERS=4)"
       : "Unavailable — failed to start built-in HTTP server";
   }
 }
@@ -108,8 +123,12 @@ if ($counts["FunctionalJavascript"] > 0) {
   $fjsReady ? array_push($runnableDirs, ...$seams["FunctionalJavascript"]) : ($unexecutedSeams[] = "FunctionalJavascript");
 }
 
+$phpunitExitCode = 0;
 try {
   if ($runnableDirs) {
+    if (file_exists("$workspace/phpunit.xml")) {
+      copy("$workspace/phpunit.xml", "$workspace/phpunit.xml.bak");
+    }
     $dom = new DOMDocument();
     $dom->load("$workspace/phpunit.xml");
     $suites = $dom->getElementsByTagName("testsuites")->item(0);
@@ -133,7 +152,7 @@ try {
     $phpunitCmd = [PHP_BINARY, "$workspace/vendor/bin/phpunit", "-c", "$workspace/phpunit.xml", "--testsuite", "review"];
     $p = proc_open($phpunitCmd, [STDIN, STDOUT, STDERR], $pPipes, $workspace, $env);
     if (is_resource($p)) {
-      proc_close($p);
+      $phpunitExitCode = proc_close($p);
     }
   }
 } finally {
@@ -141,7 +160,13 @@ try {
     proc_terminate($serverProc, 9);
     proc_close($serverProc);
   }
+  if (file_exists("$workspace/phpunit.xml.bak")) {
+    rename("$workspace/phpunit.xml.bak", "$workspace/phpunit.xml");
+  }
 }
 
+$testResult = ($phpunitExitCode === 0) ? "Passed" : "Failed (exit code $phpunitExitCode)";
+echo "TEST_RESULT: $testResult\n";
 echo "VERIFICATION_STATUS: " . ($unexecutedSeams ? "Incomplete Verification (" . implode(", ", $unexecutedSeams) . ")" : "Complete") . "\n";
+exit($phpunitExitCode);
 ' "$MODULE"
