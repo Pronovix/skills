@@ -10,12 +10,19 @@ Requires the `grilling` skill. If it is not available, stop and tell the user to
 
 ## Steps
 
-1. **Reconnaissance**: Read `docs/features/INDEX.md` and `docs/features/*.md` (when present) to baseline settled glossary terms, personas, value loops, and `./<feature-slug>.md` links. Treat executable code, config sync, and live `drush` state as **ground truth**, and `docs/features/*.md`, in-repo `README`s, or externally supplied context (direct input, MCP) as **claims** to verify against it. Dispatch three parallel read-only subagents across the codebase, config sync directory, and live `drush` state, each returning a compact domain synthesis and flagging unmapped artifacts missed by any existing catalog:
-   - **Custom code & integrations**: Custom modules and themes, automated tests, `README`s and external context, interactive frontend bundles, and external system clients (SSO/IdP, CRM/ERP, APIs, webhooks, search).
-   - **Data model, disguised entities & workflows**: Custom entities, content types (`node.type.*`), taxonomies, paragraphs, workflows, views, and scheduled automation. Flag candidate **disguised entities**, **brochureware**, **sediment**, and **drift** (where `docs/features/*.md`, `README`s, or external claims contradict or outrun the code).
-   - **Access, personas & governance telemetry**: Roles (`user.role.*`), permissions, custom access checkers, route requirements, auth/SSO flows, and audit or security logging channels.
+1. **Reconnaissance**: Read `docs/features/INDEX.md` and `docs/features/*.md` (when present) to baseline settled glossary terms, personas, value loops, and `./<feature-slug>.md` links. Treat executable code, config sync, and live `drush` state as **ground truth**, and `docs/features/*.md`, in-repo `README`s, or externally supplied context (direct input, MCP) as **claims** to verify against it.
 
-   **Completion criterion**: All three lenses have returned syntheses accounting for every custom module, configuration bundle, workflow, external integration, and access or telemetry channel, with every claim from `docs/features/*.md`, `README`s, or external inputs verified against ground truth or flagged as drift.
+   **Discovery targets & aggregation strategy**:
+   - **Code & Extensions**: Identify enabled modules via `core.extension.yml` (or `drush pm:list --status=enabled --no-core`) and locate custom code via `composer.json` and standard directories (`[web/]modules/custom`). Separate **domain-bearing contrib** (e.g., commerce, API gateways, access/group models, forms, search) from purely technical plumbing (e.g., admin utilities, tokens, field widgets).
+   - **Exported Config**: Locate the active config sync directory (`config/sync`, `sites/default/settings.php`, or `drush status --fields=config-sync`).
+   - **Namespace aggregation**: Discover all active configuration namespaces by aggregating distinct file prefixes in config sync (e.g., grouping `config/sync/<prefix>.*.yml`) rather than running serial file reads.
+
+   Investigate across three lenses (dispatched as parallel subagents where harness allows, or executed sequentially):
+   - **Domain code & integrations**: Custom module manifests, domain-bearing contrib modules, routing entry points, external API clients, auth providers, and webhook handlers.
+   - **Data model & workflows**: Custom entity types, contrib entity models (e.g., `commerce_*`, `group.*`), disguised entity bundles (`node.type.*`, `taxonomy.vocabulary.*`, `paragraphs.paragraphs_type.*`), workflows, and automation. Flag candidate **disguised entities**, **brochureware**, **sediment**, and **drift** (where existing claims contradict or outrun code).
+   - **Access & governance**: Roles (`user.role.*`), permissions, group/tenant access models, custom route access checkers, auth/SSO flows, and audit/telemetry channels.
+
+   **Completion criterion**: All three lenses have returned compact syntheses identifying the product capabilities (both custom and contrib-backed), disguised entities, integrations, and access boundaries, with claims verified and candidate plumbing or sediment flagged.
 
 2. **Synthesize the domain model**: Translate the verified reconnaissance findings using the [Reference](#reference) rubrics into:
    - A **Domain Glossary** promoting every **disguised entity** alongside custom entities and core domain nouns.
