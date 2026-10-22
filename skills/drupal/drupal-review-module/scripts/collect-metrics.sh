@@ -31,14 +31,13 @@ git -C "$WORKSPACE" shortlog -sn HEAD
 HAS_ISSUE_QUEUE=$(printf '%s' "$PROJECT_JSON" | php -r '$d=json_decode(stream_get_contents(STDIN),true); echo ($d["list"][0]["field_project_has_issue_queue"] ?? true) ? "1" : "0";')
 echo "HAS_ISSUE_QUEUE=$HAS_ISSUE_QUEUE"
 
-if [ "$HAS_ISSUE_QUEUE" = "1" ]; then
-  $DRUPALORG_CLI project:issues "$MODULE" --format=json
-  $DRUPALORG_CLI project:issues "$MODULE" rtbc --format=json
-else
+$DRUPALORG_CLI project:issues "$MODULE" --format=json
+$DRUPALORG_CLI project:issues "$MODULE" rtbc --format=json
+
+if [ "$HAS_ISSUE_QUEUE" = "0" ]; then
   OPEN_BUGS=$(curl -sI "https://git.drupalcode.org/api/v4/projects/project%2F${MODULE}/issues?state=opened&labels=category::bug&per_page=1" | grep -i "^x-total:" | tr -d '\r\n' | awk '{print $2}' || true)
   CLOSED_BUGS=$(curl -sI "https://git.drupalcode.org/api/v4/projects/project%2F${MODULE}/issues?state=closed&labels=category::bug&per_page=1" | grep -i "^x-total:" | tr -d '\r\n' | awk '{print $2}' || true)
-  OPEN_RTBC=$(curl -sI "https://git.drupalcode.org/api/v4/projects/project%2F${MODULE}/issues?state=opened&labels=state::rtbc&per_page=1" | grep -i "^x-total:" | tr -d '\r\n' | awk '{print $2}' || true)
-  echo "open_bugs=${OPEN_BUGS:-0} closed_bugs=${CLOSED_BUGS:-0} open_rtbc=${OPEN_RTBC:-0}"
+  echo "open_bugs=${OPEN_BUGS:-0} closed_bugs=${CLOSED_BUGS:-0}"
 
   curl -sS "https://git.drupalcode.org/api/graphql" \
     -H "Content-Type: application/json" \
