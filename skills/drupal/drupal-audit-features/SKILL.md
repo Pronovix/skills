@@ -29,19 +29,19 @@ Requires the `grilling` skill. If it is not available, stop and tell the user to
 
 3. **Pre-report intent disambiguation**: Separate true defects from undocumented business intent (such as whether an asymmetric role override, fallback, or cross-feature side effect is deliberate). When any high-severity candidate hinges on an intent question that neither **ground truth** nor `docs/features/*.md` settles:
    - Use the `grilling` skill to resolve those intent questions with the user before generating the report.
-   - Record confirmed intentional behaviors in `docs/features/<feature-slug>.md` (`User Stories` or `Implementation Decisions`) and remove them from the defect list.
+   - Record confirmed intentional behaviors in `docs/features/<feature-slug>.md` (`User Stories` or `Implementation Decisions`) in **ASD-STE100 Simplified Technical English** (treating **Domain Glossary** terms and **Personas** as approved Technical Names) and remove them from the defect list.
 
-   **Completion criterion**: The intent **frontier** is empty, confirmed intentional rules are recorded in `docs/features/<feature-slug>.md` and removed from the candidate list, and only verified defects, vulnerabilities, and **drift** remain.
+   **Completion criterion**: The intent **frontier** is empty, confirmed intentional rules are recorded in `docs/features/<feature-slug>.md` in **ASD-STE100** and removed from the candidate list, and only verified defects, vulnerabilities, and **drift** remain.
 
-4. **Present findings as an HTML report**: Write a self-contained visual HTML report to `<tmpdir>/feature-audit-<timestamp>.html` (resolving `<tmpdir>` from `$TMPDIR` or `/tmp`), open it for the user (`xdg-open`, `open`, or `start` when available), and print its absolute path. Follow [HTML-REPORT.md](HTML-REPORT.md) for the scaffold, card anatomy, visual medium selection, and `#top-priority` section. Ask the user: *"Which of these findings would you like to triage or remediate?"*
+4. **Present findings as an HTML report**: Write a self-contained visual HTML report in **ASD-STE100** to `<tmpdir>/feature-audit-<timestamp>.html` (resolving `<tmpdir>` from `$TMPDIR` or `/tmp`), open it for the user (`xdg-open`, `open`, or `start` when available), and print its absolute path. Follow [HTML-REPORT.md](HTML-REPORT.md) for the scaffold, card anatomy, visual medium selection, and `#top-priority` section. Ask the user: *"Which of these findings would you like to triage or remediate?"*
 
-   **Completion criterion**: `<tmpdir>/feature-audit-<timestamp>.html` is written and opened using canonical **Domain Glossary** and **Persona** terms from `INDEX.md`, every card renders its classification badges, target **seam**, and visual proof (plus a deterministic CVSS v3.1 score and vector on every `Security` card), and the user has been prompted to select a finding.
+   **Completion criterion**: `<tmpdir>/feature-audit-<timestamp>.html` is written in **ASD-STE100** and opened using canonical **Domain Glossary** and **Persona** terms from `INDEX.md`, every card renders its classification badges, target **seam**, and visual proof (plus a deterministic CVSS v3.1 score and vector on every `Security` card), and the user has been prompted to select a finding.
 
 5. **Grill, sync specs & remediate**: When the user selects findings from the report, use the `grilling` skill to walk the remediation design tree: contract boundaries, backwards compatibility, data/config migration, and target verification **seam**.
-   - **Sync living specs inline**: Update `docs/features/<feature-slug>.md` as decisions settle—recording confirmed defects and caveats in `Further Notes` and `Coverage Gaps`, and updating `Implementation Decisions` or `User Stories` when contracts change.
+   - **Sync living specs inline**: Update `docs/features/<feature-slug>.md` in **ASD-STE100** as decisions settle—recording confirmed defects and caveats in `Further Notes` and `Coverage Gaps`, and updating `Implementation Decisions` or `User Stories` when contracts change.
    - **Remediation handoff**: Once the fix design is settled, ask whether to stop after updating `docs/features/<feature-slug>.md` or execute the fix now via **red-green-refactor**: write an automated test at the target [Verification seam](#verification-seams) (or its missing-harness fallback), run it to observe it go **red** on the defect, implement the fix until green, and run `phpstan` and `phpcs` on modified files.
 
-   **Completion criterion**: Selected findings are grilled to an empty **frontier**, `docs/features/<feature-slug>.md` reflects all settled contracts and coverage gaps, and every requested code fix is verified by a regression test that went **red** before the fix and green after alongside clean `phpstan` and `phpcs` runs.
+   **Completion criterion**: Selected findings are grilled to an empty **frontier**, `docs/features/<feature-slug>.md` reflects all settled contracts and coverage gaps in **ASD-STE100**, and every requested code fix is verified by a regression test that went **red** before the fix and green after alongside clean `phpstan` and `phpcs` runs.
 
 ## Reference
 

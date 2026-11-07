@@ -35,9 +35,9 @@ Requires the `grilling` skill. If it is not available, stop and tell the user to
 
    **Completion criterion**: The grilling frontier is empty and the user has confirmed shared understanding of the glossary, personas, value loops, and resolved drift.
 
-4. **Write the catalog**: Write the confirmed catalog to `docs/features/INDEX.md` (or the user-specified path) using the [Catalog template](#catalog-template), preserving existing `./<feature-slug>.md` links for unchanged value loops. Record only the authoritative domain behavior settled in Step 3, confining Drupal machine names and module identifiers to `System Backing`, `System representation`, and `Discovery Footprint`.
+4. **Write the catalog**: Write the confirmed catalog to `docs/features/INDEX.md` (or the user-specified path) using the [Catalog template](#catalog-template) in **ASD-STE100 Simplified Technical English** (treating **Domain Glossary** terms and **Personas** as approved Technical Names), preserving existing `./<feature-slug>.md` links for unchanged value loops. Record only the authoritative domain behavior settled in Step 3, confining Drupal machine names and module identifiers to `System Backing`, `System representation`, and `Discovery Footprint`.
 
-   **Completion criterion**: The catalog file exists on disk with all four sections written in capability-level domain prose, machine identifiers confined to the three backing fields, every value loop linked to `./<feature-slug>.md` with a 1-line `Discovery Footprint`, and all plumbing, brochureware, confirmed sediment, and resolved drift notes excluded.
+   **Completion criterion**: The catalog file exists on disk with all four sections written in capability-level **ASD-STE100** domain prose, machine identifiers confined to the three backing fields, every value loop linked to `./<feature-slug>.md` with a 1-line `Discovery Footprint`, and all plumbing, brochureware, confirmed sediment, and resolved drift notes excluded.
 
 ## Reference
 

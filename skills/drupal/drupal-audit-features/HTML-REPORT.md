@@ -39,9 +39,9 @@ Repo name, audit date, scoped features from `docs/features/INDEX.md`, and a comp
 
 ## Finding card
 
-Each finding is one `<article id="finding-N">` using canonical **Domain Glossary** nouns and **Persona** names from `docs/features/INDEX.md` in prose, while keeping raw Drupal bundle names (`node.type.*`), class names, and route IDs in `Specs & Files`, diagram nodes, and code excerpts:
+Each finding is one `<article id="finding-N">` written in **ASD-STE100 Simplified Technical English** (treating canonical **Domain Glossary** nouns and **Persona** names from `docs/features/INDEX.md` as approved Technical Names), while keeping raw Drupal bundle names (`node.type.*`), class names, and route IDs in `Specs & Files`, diagram nodes, and code excerpts:
 
-- **Title**: Short defect headline (e.g., *"Partner Organisation IDOR on Application credential rotation"*, *"Missing query-level node access grants on API Product catalog"*).
+- **Title**: Short defect headline (e.g., *"Partner Organisation user rotates any Application credential"*, *"API Product catalog omits query-level node access grants"*).
 - **Badge row** (classified per `SKILL.md`):
   1. **Severity & Confidence**: `Critical (Confirmed)` (`bg-red-100 text-red-900 border-red-300`), `High (Confirmed)` (`bg-amber-100 text-amber-900 border-amber-300`), `Medium (Likely)` (`bg-indigo-100 text-indigo-900 border-indigo-300`), `Speculative` (`bg-slate-100 text-slate-800 border-slate-300`).
   2. **Finding Class**: `Security` | `Bug / Logic Defect` | `Spec / Cross-Feature Discrepancy`.
@@ -51,7 +51,7 @@ Each finding is one `<article id="finding-N">` using canonical **Domain Glossary
 - **Visual Proof**: The centerpiece—select the pattern below that exposes the defect at a glance.
 - **Defect**: One sentence stating the broken or bypassed contract.
 - **Fix Direction**: One sentence stating the guard, **query-level access** hook, state constraint, or spec alignment required.
-- **Impact / Blast Radius**: Short bullets (`<= 6 words each`) naming affected **Personas**, **Domain Glossary** nouns, and risk (e.g., *"Cross-tenant Application secret disclosure"*, *"Views listing leaks unpublished API Products"*, *"Silences SIEM Engineer audit channel"*).
+- **Impact / Blast Radius**: Short bullets (`<= 6 words each`) naming affected **Personas**, **Domain Glossary** nouns, and risk (e.g., *"Exposes Application secrets across tenants"*, *"Views listing leaks unpublished API Products"*, *"Silences audit events for SIEM Engineer"*).
 
 ## Visual medium patterns
 
@@ -105,4 +105,4 @@ Pair a compact sequence or flow diagram showing how the request or event reaches
 
 ## Top priority section (`#top-priority`)
 
-One prominent card at the bottom of the report naming the #1 finding to remediate first, a one-sentence justification grounded in blast radius and exploitability, and an anchor link (`#finding-1`) back to its card.
+One prominent card at the bottom of the report naming the #1 finding to remediate first, a one-sentence **ASD-STE100** justification grounded in blast radius and exploitability, and an anchor link (`#finding-1`) back to its card.
