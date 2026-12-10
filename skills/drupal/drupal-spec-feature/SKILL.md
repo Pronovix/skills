@@ -13,7 +13,7 @@ Requires the `grilling` skill. If it is not available, stop and tell the user to
 1. **Reconnaissance**: Read `docs/features/INDEX.md` and the target `docs/features/<feature-slug>.md` (when present) to baseline the shared **Domain Glossary**, **Personas & Actors**, **discovery footprint**, and previously settled specification decisions. Treat executable code, config sync, automated tests, and live `drush` state as **ground truth**, and `INDEX.md`, an existing `<feature-slug>.md`, in-repo `README`s, or externally supplied context (direct input, MCP) as **claims** to verify against it. Dispatch parallel read-only subagents scoped to the feature's footprint across four lenses, each returning a compact synthesis and flagging unmapped artifacts missed by any existing spec:
    - **Presentation & entry points**: Routes, controllers, forms, views, blocks, Twig templates, and interactive frontend bundles.
    - **Domain logic & integrations**: Services, domain or **disguised entities**, plugins, hooks, events, queues, state machines, and external API/IdP/webhook contracts.
-   - **Access, governance & storage**: Permissions, custom access checkers, tenant/persona resolution, InfoSec/audit telemetry channels, and `config/sync` or live `drush` schema/configuration.
+   - **Access, governance & storage**: Permissions, custom access checkers, tenant/persona resolution, InfoSec/audit telemetry channels, and `config/sync` (glob feature-matching filenames before content grep) or live `drush` schema/configuration.
    - **Verification seams**: Existing Unit, Kernel, Functional, and FunctionalJavascript tests covering the feature, plus untested behavioral paths.
 
    **Completion criterion**: All four lenses have returned syntheses tracing the feature end-to-end across entry points, domain logic, storage/config, access/telemetry, and existing tests, with every claim from `INDEX.md`, `<feature-slug>.md`, `README`s, or external inputs verified against ground truth or flagged as **drift**.
@@ -32,7 +32,7 @@ Requires the `grilling` skill. If it is not available, stop and tell the user to
 
 4. **Write the specification**: Write `docs/features/<feature-slug>.md` (or the user-supplied path) using the [Specification template](#specification-template) in **ASD-STE100 Simplified Technical English** (treating **Domain Glossary** terms and **Personas** as approved Technical Names, and Drupal identifiers as technical names inside `Implementation Decisions` and `Testing Decisions`). When `docs/features/INDEX.md` exists, update the feature's entry to link to `./<feature-slug>.md` and reflect any glossary, persona, or **discovery footprint** changes settled during grilling.
 
-   **Completion criterion**: The specification file exists on disk with all seven template sections written in **ASD-STE100**, `Problem Statement`, `Solution`, and `User Stories` restricted to pure domain vocabulary, every state machine or moderation workflow diagrammed in Mermaid with its states, triggers, and guard conditions, every multi-actor integration flow diagrammed in Mermaid with its actors, payloads/events, and failure paths, and `docs/features/INDEX.md` (when present) linked to `./<feature-slug>.md` with aligned glossary, persona, and footprint entries.
+   **Completion criterion**: The specification file exists on disk with all seven template sections written in **ASD-STE100**, `Problem Statement`, `Solution`, and `User Stories` restricted to pure domain vocabulary, every state machine or moderation workflow diagrammed in Mermaid with its states, triggers, and guard conditions, every multi-actor integration flow diagrammed in Mermaid with its actors, payloads/events, and failure paths, every Mermaid diagram parses cleanly (verified via the repo's Mermaid check when present), and `docs/features/INDEX.md` (when present) linked to `./<feature-slug>.md` with aligned glossary, persona, and footprint entries.
 
 ## Reference
 
@@ -47,7 +47,7 @@ A **disguised entity** is a core domain object stored as a Drupal content type (
 ### Intent, drift, and sediment
 
 - **Intentional rule**: Confirmed business behavior; capture in `User Stories` and `Implementation Decisions`.
-- **Drift**: Where claims (`INDEX.md`, `<feature-slug>.md`, `README`s, external inputs) contradict or outrun **ground truth**. Grill the user on which side is authoritative; specify the authoritative behavior and record the discrepancy in `Further Notes`.
+- **Drift**: Where claims (`INDEX.md`, `<feature-slug>.md`, `README`s, external inputs) contradict or outrun **ground truth**. Grill the user on which side is authoritative and specify the authoritative behavior. Record the discrepancy in `Further Notes` only when the claiming artifact remains stale after Step 4 (such as an external spec or `README`).
 - **Sediment**: Dead code, unreferenced config, or half-wired workflows confirmed as dead weight during grilling; exclude from `User Stories` and list in `Out of Scope`. Record confirmed defects or accidental quirks in `Further Notes`.
 
 ### Personas
@@ -89,9 +89,9 @@ Map each externally observable behavior to the highest-level Drupal testing **se
 ## Implementation Decisions
 
 - **Architecture & Module Boundaries**: <Custom modules, service interfaces, plugins, and architectural contracts that deliver the capability.>
-- **Domain Model & Storage**: <Entities, schemas, disguised entity bundle backing, storage constraints, and Mermaid state diagrams (states, triggers, guard conditions) for state machines and moderation/approval flows.>
+- **Domain Model & Storage**: <Entities, schemas, disguised entity bundle backing, storage constraints, and Mermaid state diagrams (states, triggers, and guard conditions using unquoted single-clause transition labels) for state machines and moderation/approval flows.>
 - **Persona & Access Resolution**: <Role mapping, tenant/organization context resolution, route access policies, and permission boundaries.>
-- **External Integrations & Contracts**: <Inbound/outbound APIs, IdP claims, queues, webhooks, failure/retry behavior, Mermaid sequence diagrams for multi-actor flows, and schemas/payload shapes where they state a contract more precisely than prose.>
+- **External Integrations & Contracts**: <Inbound/outbound APIs, IdP claims, queues, webhooks, failure/retry behavior, Mermaid sequence diagrams for multi-actor flows (using plain-text message labels), and schemas/payload shapes where they state a contract more precisely than prose.>
 - **Governance, Security & Telemetry**: <Audit logging channels, InfoSec event payloads, cacheability/PII safeguards, and operational controls.>
 - **Configuration & Site-Building**: <Key config dependencies, workflows, views, or runtime settings that govern behavior.>
 
@@ -109,5 +109,5 @@ Map each externally observable behavior to the highest-level Drupal testing **se
 
 ## Further Notes
 
-- <Confirmed implementation anomalies, accidental defects, disguised-entity storage side effects, or drift between claims and ground truth.>
+- <Confirmed implementation anomalies, accidental defects, disguised-entity storage side effects, or drift in stale external claims or READMEs.>
 ```
