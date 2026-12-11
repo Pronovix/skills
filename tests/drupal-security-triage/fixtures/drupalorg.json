@@ -1,0 +1,305 @@
+{
+  "nodes": [
+    {
+      "nid": "3641220",
+      "type": "sa",
+      "title": "Drupal core - Highly critical - Access bypass - SA-CORE-2026-019",
+      "url": "https://www.drupal.org/sa-core-2026-019",
+      "created": "1795626279",
+      "field_project": {
+        "uri": "https://www.drupal.org/api-d7/node/3060",
+        "id": "3060",
+        "resource": "node"
+      },
+      "field_sa_advisory_id": "019",
+      "field_sa_criticality": "AC:Basic/A:None/CI:All/II:All/E:Exploit/TD:Uncommon",
+      "field_sa_description": {
+        "value": "<p>Drupal core ships with an <code class=\"language-php\">install.php</code> file for installing Drupal core. </p>\n<p>If you have already <a href=\"https://www.drupal.org/docs/administering-a-drupal-site/security-in-drupal/securing-the-installer-installphp\" rel=\"nofollow\">secured the installer</a>, you are not vulnerable.</p>\n<p><a href=\"https://www.drupal.org/sa-core-2026-017\" rel=\"nofollow\">SA-CORE-2026-017</a> recently fixed several vulnerabilities within the Drupal core installer. However, certain sites in unusual or incomplete install states remain vulnerable to site takeover following that ",
+        "format": "1"
+      },
+      "field_sa_solution": {
+        "value": "<ol>\n<li>\n<p>Install the latest version:</p>\n<p><strong>Drupal 11</strong></p>\n<ul>\n<li>If you use Drupal 11.4.x, update to <a href=\"https://www.drupal.org/project/drupal/releases/11.4.14\" rel=\"nofollow\">Drupal 11.4.14</a>.</li>\n<li>If you use Drupal 11.3.x, update to <a href=\"https://www.drupal.org/project/drupal/releases/11.3.23\" rel=\"nofollow\">Drupal 11.3.23</a>.</li>\n<li>Drupal 11.2.x and below are end-of-life and do not receive security coverage.</li>\n</ul>\n<p><strong>Drupal 10</strong></p>\n<ul>\n<li>If you use Drupal 10.6.x, update to <a href=\"https://www.drupal.org/project/drupal/release",
+        "format": "1"
+      },
+      "field_sa_type": "Access bypass",
+      "field_sa_cve": [
+        "CVE-2026-136716"
+      ],
+      "field_is_psa": "0",
+      "field_affected_versions": "<10.6.23 || >= 11.0.0 <11.3.23 || >=11.4.0 <11.4.14",
+      "field_fixed_in": [
+        {
+          "uri": "https://www.drupal.org/api-d7/node/3641613",
+          "id": "3641613",
+          "resource": "node"
+        },
+        {
+          "uri": "https://www.drupal.org/api-d7/node/3641614",
+          "id": "3641614",
+          "resource": "node"
+        },
+        {
+          "uri": "https://www.drupal.org/api-d7/node/3641621",
+          "id": "3641621",
+          "resource": "node"
+        }
+      ]
+    },
+    {
+      "nid": "3639827",
+      "type": "sa",
+      "title": "Commerce KBC Paypage - Critical - Unsupported - SA-CONTRIB-2026-371",
+      "url": "https://www.drupal.org/sa-contrib-2026-371",
+      "created": "1796235030",
+      "field_project": {
+        "uri": "https://www.drupal.org/api-d7/node/2551425",
+        "id": "2551425",
+        "resource": "node"
+      },
+      "field_sa_advisory_id": "371",
+      "field_sa_criticality": "AC:Complex/A:Admin/CI:All/II:All/E:Theoretical/TD:All",
+      "field_sa_description": {
+        "value": "<p>The Drupal Security Team is marking this project unsupported. There is a known security issue with the project that has not been fixed by the maintainer. If you would like to maintain this project, read the documentation on <a href=\"https://www.drupal.org/drupal-security-team/becoming-primary-maintainer-of-a-project-that-is-unsupported-for-security-reasons\" rel=\"nofollow\">becoming the maintainer of a project that is unsupported for security reasons</a>.</p>",
+        "format": "1"
+      },
+      "field_sa_solution": {
+        "value": "<p>If you use this project, you should uninstall it.</p>\n<p>To take over maintainership, read <a href=\"https://www.drupal.org/drupal-security-team/becoming-primary-maintainer-of-a-project-that-is-unsupported-for-security-reasons\" rel=\"nofollow\">Becoming the maintainer of a project that is unsupported for security reasons</a>.</p>",
+        "format": "1"
+      },
+      "field_sa_type": "Unsupported",
+      "field_sa_cve": [
+        "CVE-2026-142425"
+      ],
+      "field_is_psa": "0",
+      "field_affected_versions": null,
+      "field_fixed_in": []
+    },
+    {
+      "nid": "3645188",
+      "type": "sa",
+      "title": "Upcoming critical contributed project security release on December 9, 2026 - PSA-2026-12-08",
+      "url": "https://www.drupal.org/psa-2026-12-08",
+      "created": "1796774399",
+      "field_project": {
+        "uri": "https://www.drupal.org/api-d7/node/807766",
+        "id": "807766",
+        "resource": "node"
+      },
+      "field_sa_advisory_id": "12-08",
+      "field_sa_criticality": null,
+      "field_sa_description": {
+        "value": "<p>There will be a security release for a widely used contributed module on <strong>December 9, 2026 between 17:00 and 21:00 UTC</strong>.</p>\n<p>We are announcing this release in advance because the affected contributed module is used on a significant portion of Drupal sites, and the upcoming release will include a significant number of advisories.</p>\n<p>The advisories with the highest risk scores for the release are currently rated as <strong>critical</strong>. Some of the vulnerabilities can be exploited by anonymous users.</p>\n<p>Other contributed projects may also release advisories on t",
+        "format": "1"
+      },
+      "field_sa_solution": [],
+      "field_sa_type": "Upcoming critical contributed project security release on December 9, 2026",
+      "field_sa_cve": [],
+      "field_is_psa": "1",
+      "field_affected_versions": null,
+      "field_fixed_in": []
+    },
+    {
+      "nid": "3635032",
+      "type": "sa",
+      "title": "Webform - Less critical - Access bypass - SA-CONTRIB-2026-0414",
+      "url": "https://www.drupal.org/sa-contrib-2026-0414",
+      "created": "1796774400",
+      "field_project": {
+        "uri": "https://www.drupal.org/api-d7/node/7404",
+        "id": "7404",
+        "resource": "node"
+      },
+      "field_sa_advisory_id": "0414",
+      "field_sa_criticality": "AC:Basic/A:Admin/CI:None/II:Some/E:Theoretical/TD:Uncommon",
+      "field_sa_description": {
+        "value": "<p>The Webform module enables site builders to create forms and collect submissions.</p>\n<p>The module does not consistently enforce access for webform submissions exposed through JSON:API. A user who can view their own submission may access administrative submission information that is hidden in the normal interface.</p>\n<p>On sites that enable JSON:API write operations, these administrative submission fields may also be changed without the corresponding permissions.</p>\n<p>The issue requires the JSON:API module to be enabled.</p>",
+        "format": "1"
+      },
+      "field_sa_solution": {
+        "value": "<p>Install the latest version:</p>\n<ul>\n<li>If you use the 6.2.x branch, upgrade to <a href=\"/project/webform/releases/6.2.13\" rel=\"nofollow\">Webform 6.2.13</a>.</li>\n<li>If you use the 6.3.x branch, upgrade to <a href=\"/project/webform/releases/6.3.2\" rel=\"nofollow\">Webform 6.3.2</a>.</li>\n</ul>",
+        "format": "1"
+      },
+      "field_sa_type": "Access bypass",
+      "field_sa_cve": [
+        "CVE-2026-148987"
+      ],
+      "field_is_psa": "0",
+      "field_affected_versions": "<6.2.13 || >=6.3.0 <6.3.2",
+      "field_fixed_in": [
+        {
+          "uri": "https://www.drupal.org/api-d7/node/3645439",
+          "id": "3645439",
+          "resource": "node"
+        },
+        {
+          "uri": "https://www.drupal.org/api-d7/node/3645438",
+          "id": "3645438",
+          "resource": "node"
+        }
+      ]
+    },
+    {
+      "nid": "3635673",
+      "type": "sa",
+      "title": "Webform - Moderately critical - Access bypass - SA-CONTRIB-2026-0415",
+      "url": "https://www.drupal.org/sa-contrib-2026-0415",
+      "created": "1796838915",
+      "field_project": {
+        "uri": "https://www.drupal.org/api-d7/node/7404",
+        "id": "7404",
+        "resource": "node"
+      },
+      "field_sa_advisory_id": "0415",
+      "field_sa_criticality": "AC:Basic/A:User/CI:Some/II:Some/E:Theoretical/TD:Uncommon",
+      "field_sa_description": {
+        "value": "<p>The Webform module enables site builders to create forms and collect submissions.</p>\n<p>The module does not consistently enforce access for webform submissions exposed through JSON:API. A user who can view their own submission may access administrative submission information that is hidden in the normal interface.</p>\n<p>On sites that enable JSON:API write operations, these administrative submission fields may also be changed without the corresponding permissions.</p>\n<p>The issue requires the JSON:API module to be enabled.</p>",
+        "format": "1"
+      },
+      "field_sa_solution": {
+        "value": "<p>Install the latest version:</p>\n<ul>\n<li>If you use the 6.2.x branch, upgrade to <a href=\"/project/webform/releases/6.2.13\" rel=\"nofollow\">Webform 6.2.13</a>.</li>\n<li>If you use the 6.3.x branch, upgrade to <a href=\"/project/webform/releases/6.3.2\" rel=\"nofollow\">Webform 6.3.2</a>.</li>\n</ul>",
+        "format": "1"
+      },
+      "field_sa_type": "Access bypass",
+      "field_sa_cve": [
+        "CVE-2026-148988"
+      ],
+      "field_is_psa": "0",
+      "field_affected_versions": "<6.2.13 || >=6.3.0 <6.3.2",
+      "field_fixed_in": [
+        {
+          "uri": "https://www.drupal.org/api-d7/node/3645439",
+          "id": "3645439",
+          "resource": "node"
+        },
+        {
+          "uri": "https://www.drupal.org/api-d7/node/3645438",
+          "id": "3645438",
+          "resource": "node"
+        }
+      ]
+    },
+    {
+      "nid": "3060",
+      "type": "project_core",
+      "title": "Drupal core",
+      "field_project_machine_name": "drupal"
+    },
+    {
+      "nid": "7404",
+      "type": "project_module",
+      "title": "Webform",
+      "field_project_machine_name": "webform"
+    },
+    {
+      "nid": "2551425",
+      "type": "project_module",
+      "title": "Commerce KBC Paypage",
+      "field_project_machine_name": "commerce_kbcpaypage"
+    },
+    {
+      "nid": "807766",
+      "type": "project_module",
+      "title": "Drupal Security Team",
+      "field_project_machine_name": "securitydrupalorg"
+    },
+    {
+      "nid": "3641613",
+      "type": "project_release",
+      "title": "drupal 11.4.14",
+      "field_release_project": {
+        "uri": "https://www.drupal.org/api-d7/node/3060",
+        "id": "3060",
+        "resource": "node"
+      },
+      "field_release_version": "11.4.14",
+      "field_release_vcs_label": "11.4.14"
+    },
+    {
+      "nid": "3641614",
+      "type": "project_release",
+      "title": "drupal 10.6.23",
+      "field_release_project": {
+        "uri": "https://www.drupal.org/api-d7/node/3060",
+        "id": "3060",
+        "resource": "node"
+      },
+      "field_release_version": "10.6.23",
+      "field_release_vcs_label": "10.6.23"
+    },
+    {
+      "nid": "3641621",
+      "type": "project_release",
+      "title": "drupal 11.3.23",
+      "field_release_project": {
+        "uri": "https://www.drupal.org/api-d7/node/3060",
+        "id": "3060",
+        "resource": "node"
+      },
+      "field_release_version": "11.3.23",
+      "field_release_vcs_label": "11.3.23"
+    },
+    {
+      "nid": "3645439",
+      "type": "project_release",
+      "title": "webform 6.2.13",
+      "field_release_project": {
+        "uri": "https://www.drupal.org/api-d7/node/7404",
+        "id": "7404",
+        "resource": "node"
+      },
+      "field_release_version": "6.2.13",
+      "field_release_vcs_label": "6.2.13"
+    },
+    {
+      "nid": "3645438",
+      "type": "project_release",
+      "title": "webform 6.3.2",
+      "field_release_project": {
+        "uri": "https://www.drupal.org/api-d7/node/7404",
+        "id": "7404",
+        "resource": "node"
+      },
+      "field_release_version": "6.3.2",
+      "field_release_vcs_label": "6.3.2"
+    },
+    {
+      "nid": "9000001",
+      "type": "sa",
+      "title": "Gone Module - Critical - Cross-site scripting - SA-CONTRIB-2020-001",
+      "url": "https://www.drupal.org/sa-contrib-2020-001",
+      "created": "1579046400",
+      "field_project": {
+        "uri": "https://www.drupal.org/api-d7/node/9000002",
+        "id": "9000002",
+        "resource": "node"
+      },
+      "field_sa_advisory_id": "001",
+      "field_sa_criticality": null,
+      "field_sa_description": [],
+      "field_sa_solution": [],
+      "field_sa_type": "Cross-site scripting",
+      "field_sa_cve": [],
+      "field_is_psa": "0",
+      "field_affected_versions": null,
+      "field_fixed_in": [
+        {
+          "uri": "https://www.drupal.org/api-d7/node/9000003",
+          "id": "9000003",
+          "resource": "node"
+        }
+      ]
+    },
+    {
+      "nid": "9000003",
+      "type": "project_release",
+      "title": "gone_module 1.0.1",
+      "field_release_project": {
+        "uri": "https://www.drupal.org/api-d7/node/9000002",
+        "id": "9000002",
+        "resource": "node"
+      },
+      "field_release_version": "1.0.1",
+      "field_release_vcs_label": "1.0.1"
+    }
+  ]
+}
