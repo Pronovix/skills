@@ -1,0 +1,88 @@
+name: QA
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    name: PHP (${{ matrix.php-version }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # Minimum (composer.json "config.platform.php") and latest.
+        php-version:
+          - "8.3"
+          - "8.5"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@2.40.0
+        with:
+          php-version: ${{ matrix.php-version }}
+          coverage: none
+          tools: none
+      - uses: ramsey/composer-install@4.0.0
+      - name: Syntax check
+        run: find skills tests -name '*.php' -print0 | xargs -0 -r -n1 php -l
+      - name: Skill script tests
+        run: for test in tests/*/*-test.php; do php "$test" || exit 1; done
+      - name: Validate composer.json
+        run: composer validate --strict && composer normalize --dry-run
+      - name: PHPStan
+        run: vendor/bin/phpstan analyse --no-progress
+      - name: Rector
+        if: matrix.php-version == '8.3'
+        run: vendor/bin/rector process --dry-run --no-progress-bar
+      - name: PHP CS Fixer
+        if: matrix.php-version == '8.3'
+        run: vendor/bin/php-cs-fixer fix --dry-run --diff
+      - name: License file is current
+        if: matrix.php-version == '8.3'
+        run: git diff --exit-code -- LICENSE.md
+
+  shell:
+    name: Shell
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install QA tools
+        run: bin/install-qa-tools.sh
+      # Allowlist: skills/ and bin/ (see CODING_STANDARDS.md).
+      - name: shfmt
+        run: .tools/bin/shfmt -d skills bin
+      - name: ShellCheck
+        run: .tools/bin/shfmt -f skills bin | xargs -r .tools/bin/shellcheck
+
+  markdown:
+    name: Markdown
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: markdownlint
+        run: npx markdownlint-cli2
+
+  skills:
+    name: Skills
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install QA tools
+        run: bin/install-qa-tools.sh
+      # generic: spec rules (name format, name matches directory, description length).
+      - name: agnix (Agent Skills spec)
+        run: .tools/bin/agnix --target generic --strict --format github skills AGENTS.md
+      # claude-code: unknown frontmatter keys, checked against Claude Code's field list.
+      - name: agnix (Claude Code)
+        run: .tools/bin/agnix --target claude-code --strict --format github skills AGENTS.md
+      - name: Bundled script paths
+        run: bin/check-skill-script-paths.sh
