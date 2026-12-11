@@ -1,0 +1,13 @@
+uuid: 00648190-9359-41d1-a061-a9de1799f451
+langcode: en
+status: true
+dependencies:
+  module:
+    - acme_api
+id: partner
+label: Partner
+weight: 2
+is_admin: false
+permissions:
+  - 'access acme api'
+  - 'manage acme partner'

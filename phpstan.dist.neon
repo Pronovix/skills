@@ -1,6 +1,8 @@
 includes:
     # Sets phpVersion from composer.json "require.php".
     - phpstan.php-version.php
+    # Drupal code for the scripts that run inside Drupal.
+    - phpstan.drupal.php
     - vendor/phpstan/phpstan-strict-rules/rules.neon
     - vendor/phpstan/phpstan-deprecation-rules/rules.neon
 
@@ -16,3 +18,8 @@ parameters:
         - .php-cs-fixer.dist.php
         - rector.php
         - phpstan.php-version.php
+        - phpstan.drupal.php
+    # A Drupal site that tests/drupal-discover-features/site-smoke.php builds: Drupal
+    # code, not skill code.
+    excludePaths:
+        - tests/drupal-discover-features/site

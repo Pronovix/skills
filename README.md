@@ -8,7 +8,7 @@ Agent skills from Pronovix. The skills follow the [Agent Skills](https://agentsk
 
 | Skill | Invocation | Use it to |
 | --- | --- | --- |
-| [`drupal-discover-features`](skills/drupal/drupal-discover-features/SKILL.md) | User | Make a business feature catalog of a Drupal project (`docs/features/INDEX.md`). |
+| [`drupal-discover-features`](skills/drupal/drupal-discover-features/SKILL.md) | User | Make a business feature catalog of a Drupal project (`docs/features/INDEX.md`). Reads the site through Drush, so it needs a site that boots. On a later run, it asks only about items that are not in the catalog, and about catalog drift. |
 | [`drupal-spec-feature`](skills/drupal/drupal-spec-feature/SKILL.md) | User | Make a specification for one feature (`docs/features/{feature-slug}.md`). |
 | [`drupal-audit-features`](skills/drupal/drupal-audit-features/SKILL.md) | User | Audit the code against the catalog and specs. Get an HTML report, then fix the findings. |
 | [`drupal-review-module`](skills/drupal/drupal-review-module/SKILL.md) | Model | Review a contrib module in an isolated workspace before you adopt or fork it. |
@@ -29,7 +29,7 @@ npx skills add Pronovix/skills@drupal-spec-feature
 npx skills add mattpocock/skills@grilling
 ```
 
-`drupal-review-module` needs `php`, `composer`, `git`, and `curl`. `drupal-security-triage` needs `php` with `allow_url_fopen` on, and `git`.
+`drupal-review-module` needs `php`, `composer`, `git`, and `curl`. `drupal-security-triage` needs `php` with `allow_url_fopen` on, and `git`. `drupal-discover-features` needs `php` and Drush, and a site that boots.
 
 ## Contribute
 

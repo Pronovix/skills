@@ -10,6 +10,7 @@
 
 ```bash
 composer install
+composer install --working-dir=tests/drupal-discover-features/site --no-plugins --no-scripts
 npm ci
 bin/install-qa-tools.sh
 ```
@@ -47,7 +48,7 @@ agnix runs twice because each target checks different rules: `generic` checks th
 
 Each tool's scope is an **allowlist**: `skills/` plus named files outside it. When you add, rename, or remove a checked file outside `skills/`, update every allowlist that covers its type in the same change:
 
-- PHP: `.php-cs-fixer.dist.php`, `rector.php`, `phpstan.dist.neon` (`skills` and `tests`) (each lists the PHP files outside `skills/`)
+- PHP: `.php-cs-fixer.dist.php`, `rector.php`, `phpstan.dist.neon` (`skills` and `tests`) (each lists the PHP files outside `skills/`), and the syntax check of the `php` job in `.github/workflows/qa.yml`
 - Markdown: `.markdownlint-cli2.jsonc`
 - Shell: the `shell` job in `.github/workflows/qa.yml` (`skills` and `bin`)
 - Skills: the `skills` job in `.github/workflows/qa.yml` (`skills` and `AGENTS.md`)
@@ -78,6 +79,8 @@ Skill scripts run in the user's project, on the user's PHP:
 ## Tests for skill scripts
 
 Tests live in `tests/{skill}/`, outside `skills/`, so they do not ship. Each `*-test.php` file is a standalone script that runs the skill script as a CLI, prints one `ok` or `not ok` line for each test, and exits non-zero on a failure. A test that needs a network service replays a fixture through a local `php -S` server: CI runs offline.
+
+A skill script that runs inside Drupal (`{drush} php:script`) cannot run offline. Test it with a fixture site: commit its `composer.json`, `composer.lock`, custom code, and exported config under `tests/{skill}/site/`, and a smoke script (its name does not end in `-test.php`, so CI does not run it) that builds the site and compares the script output with a committed expected file. Use that expected file as the input of the offline tests of the scripts that read it. Exclude the site folder from PHP CS Fixer, Rector, PHPStan, and the syntax check (`php -l` in the `php` job of `.github/workflows/qa.yml`): it is Drupal code, not skill code. PHPStan reads the Drupal API from the site's `vendor/` (`phpstan.drupal.php`), so the root `composer.json` stays free of Drupal; install it with `--no-plugins --no-scripts`, which builds no site. `tests/drupal-discover-features/site-smoke.php` is an example.
 
 ## Shell scripts
 
