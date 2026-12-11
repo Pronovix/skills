@@ -56,7 +56,14 @@ if ($total === 0) {
 }
 
 $sqliteAvailable = extension_loaded("pdo_sqlite");
-$sqliteDb = "sqlite://localhost//tmp/{$module}-test.sqlite";
+// A unique folder in the system temp folder: the SQLite driver writes one file
+// for each test prefix next to the database file. The finally block removes it.
+$sqliteDir = sys_get_temp_dir() . "/drupal-review-$module-" . bin2hex(random_bytes(8));
+if ($sqliteAvailable && !mkdir($sqliteDir, 0700)) {
+  fwrite(STDERR, "Cannot create the test database folder: $sqliteDir\n");
+  exit(1);
+}
+$sqliteDb = (str_starts_with($sqliteDir, "/") ? "sqlite://localhost//" : "sqlite://localhost/") . ltrim(str_replace("\\", "/", $sqliteDir), "/") . "/test.sqlite";
 $kernelCap = $sqliteAvailable
   ? "Available (pdo_sqlite via $sqliteDb)"
   : "Unavailable — pdo_sqlite extension missing";
@@ -162,6 +169,12 @@ try {
   }
   if (file_exists("$workspace/phpunit.xml.bak")) {
     rename("$workspace/phpunit.xml.bak", "$workspace/phpunit.xml");
+  }
+  foreach (glob("$sqliteDir/*") ?: [] as $file) {
+    unlink($file);
+  }
+  if (is_dir($sqliteDir)) {
+    rmdir($sqliteDir);
   }
 }
 

@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# shellcheck source=SCRIPTDIR/user-agent.sh
+source "$(dirname "${BASH_SOURCE[0]}")/user-agent.sh"
 
 MODULE="${1:?Usage: $0 <module> <version>}"
 VERSION="${2:?Usage: $0 <module> <version>}"
@@ -9,7 +11,7 @@ WORKSPACE="$ROOT_DIR/.drupal-review-workspaces/$MODULE-$VERSION"
 cd "$WORKSPACE"
 
 export IGNORE_PROJECT_DRUPAL_CORE_VERSION=1
-export DRUPAL_CORE=$(php -r '
+DRUPAL_CORE=$(php -r '
   $module = $argv[1];
   $version = $argv[2];
   $rootDir = $argv[3] ?? "";
@@ -19,7 +21,7 @@ export DRUPAL_CORE=$(php -r '
   if (!$raw && preg_match("/^\s*core_version_requirement\s*:\s*[\"\x27]?([^\"\x27\r\n#]+)/m", @file_get_contents("$module.info.yml") ?: "", $m)) {
     $raw = trim($m[1]);
   }
-  if (!$raw && ($x = @simplexml_load_string(@file_get_contents("https://updates.drupal.org/release-history/$module/current")))) {
+  if (!$raw && ($x = @simplexml_load_string(@file_get_contents("https://updates.drupal.org/release-history/$module/current", false, stream_context_create(["http" => ["header" => "User-Agent: " . getenv("REVIEW_USER_AGENT") . "\r\n"]]))))) {
     foreach ($x->releases->release ?? [] as $r) {
       if ((string)$r->version === $version && $r->core_compatibility) {
         $raw = (string)$r->core_compatibility;
@@ -95,11 +97,18 @@ export DRUPAL_CORE=$(php -r '
     echo implode(" || ", $parts);
   }
 ' "$MODULE" "$VERSION" "$ROOT_DIR")
-export PROJECT_FILES="$(ls -A --ignore=.git)"
+export DRUPAL_CORE
+PROJECT_FILES="$(
+  shopt -s dotglob nullglob
+  for entry in *; do
+    [ "$entry" = ".git" ] || printf '%s\n' "$entry"
+  done
+)"
+export PROJECT_FILES
 if [ -f composer.json ]; then
   cp composer.json composer.json.backup
 else
-  echo "{}" > composer.json
+  echo "{}" >composer.json
 fi
 php "$TOOLS_DIR/expand_composer_json.php" "$MODULE"
 composer install --no-interaction --no-progress -q
@@ -111,4 +120,4 @@ php "$TOOLS_DIR/symlink_project.php" --copy
 
 cp web/core/phpunit.xml.dist phpunit.xml
 php "$TOOLS_DIR/prepare-phpunit-xml.php"
-sed -i 's|bootstrap="tests/bootstrap.php"|bootstrap="web/core/tests/bootstrap.php"|g' phpunit.xml
+sed -i.bak 's|bootstrap="tests/bootstrap.php"|bootstrap="web/core/tests/bootstrap.php"|g' phpunit.xml && rm -f phpunit.xml.bak

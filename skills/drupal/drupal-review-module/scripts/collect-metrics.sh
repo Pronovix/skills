@@ -5,17 +5,19 @@ MODULE="${1:?Usage: $0 <module> <version>}"
 VERSION="${2:?Usage: $0 <module> <version>}"
 WORKSPACE=".drupal-review-workspaces/$MODULE-$VERSION"
 DRUPALORG_CLI="php $PWD/.drupal-review-workspaces/bin/drupalorg.phar"
+# shellcheck source=SCRIPTDIR/user-agent.sh
+source "$(dirname "${BASH_SOURCE[0]}")/user-agent.sh"
 
 rm -rf "$WORKSPACE"
 git clone -q "https://git.drupalcode.org/project/$MODULE.git" "$WORKSPACE"
 git -C "$WORKSPACE" checkout -q "tags/$VERSION" 2>/dev/null || git -C "$WORKSPACE" checkout -q "$VERSION"
 
-PROJECT_JSON=$(curl -fsSL "https://www.drupal.org/api-d7/node.json?field_project_machine_name=$MODULE")
+PROJECT_JSON=$(curl -fsSL -A "$REVIEW_USER_AGENT" "https://www.drupal.org/api-d7/node.json?field_project_machine_name=$MODULE")
 PROJECT_NID=$(printf '%s' "$PROJECT_JSON" | php -r '$d=json_decode(stream_get_contents(STDIN),true); echo $d["list"][0]["nid"] ?? "";')
 printf '%s\n' "$PROJECT_JSON"
-curl -fsSL "https://www.drupal.org/api-d7/node.json?type=sa&field_project=$PROJECT_NID"
+curl -fsSL -A "$REVIEW_USER_AGENT" "https://www.drupal.org/api-d7/node.json?type=sa&field_project=$PROJECT_NID"
 printf '\n'
-curl -fsSL "https://updates.drupal.org/release-history/$MODULE/current" | php -r '
+curl -fsSL -A "$REVIEW_USER_AGENT" "https://updates.drupal.org/release-history/$MODULE/current" | php -r '
   $x = simplexml_load_string(stream_get_contents(STDIN));
   $pt = []; foreach ($x->terms->term ?? [] as $tm) $pt[] = "{$tm->name}={$tm->value}";
   echo "status={$x->project_status} supported={$x->supported_branches} terms=[" . implode(", ", $pt) . "]\n";
@@ -37,7 +39,7 @@ $DRUPALORG_CLI project:issues "$MODULE" rtbc --core="" --format=json
 if [ "$HAS_ISSUE_QUEUE" = "1" ] && [ -n "$PROJECT_NID" ]; then
   php -r '
   $nid = $argv[1];
-  $ctx = stream_context_create(["http" => ["header" => "User-Agent: DrupalReview/1.0\r\n"]]);
+  $ctx = stream_context_create(["http" => ["header" => "User-Agent: " . getenv("REVIEW_USER_AGENT") . "\r\n"]]);
   function get_count($baseUrl, $ctx) {
     $total = 0;
     $page = 0;
@@ -92,11 +94,11 @@ if [ "$HAS_ISSUE_QUEUE" = "1" ] && [ -n "$PROJECT_NID" ]; then
   echo "Recent issue first response days: [" . implode(", ", $diffs) . "] (median: $median days)\n";
   ' "$PROJECT_NID"
 elif [ "$HAS_ISSUE_QUEUE" = "0" ]; then
-  OPEN_BUGS=$(curl -sI "https://git.drupalcode.org/api/v4/projects/project%2F${MODULE}/issues?state=opened&labels=category::bug&per_page=1" | grep -i "^x-total:" | tr -d '\r\n' | awk '{print $2}' || true)
-  CLOSED_BUGS=$(curl -sI "https://git.drupalcode.org/api/v4/projects/project%2F${MODULE}/issues?state=closed&labels=category::bug&per_page=1" | grep -i "^x-total:" | tr -d '\r\n' | awk '{print $2}' || true)
+  OPEN_BUGS=$(curl -sI -A "$REVIEW_USER_AGENT" "https://git.drupalcode.org/api/v4/projects/project%2F${MODULE}/issues?state=opened&labels=category::bug&per_page=1" | grep -i "^x-total:" | tr -d '\r\n' | awk '{print $2}' || true)
+  CLOSED_BUGS=$(curl -sI -A "$REVIEW_USER_AGENT" "https://git.drupalcode.org/api/v4/projects/project%2F${MODULE}/issues?state=closed&labels=category::bug&per_page=1" | grep -i "^x-total:" | tr -d '\r\n' | awk '{print $2}' || true)
   echo "open_bugs=${OPEN_BUGS:-0} closed_bugs=${CLOSED_BUGS:-0}"
 
-  curl -sS "https://git.drupalcode.org/api/graphql" \
+  curl -sS -A "$REVIEW_USER_AGENT" "https://git.drupalcode.org/api/graphql" \
     -H "Content-Type: application/json" \
     -d "{\"query\":\"{ project(fullPath: \\\"project/$MODULE\\\") { issues(first: 10, sort: CREATED_DESC) { nodes { iid title state createdAt author { username } notes(filter: ONLY_COMMENTS, first: 20) { nodes { author { username } createdAt body } } } } } }\"}" | php -r '
   $d = json_decode(file_get_contents("php://stdin"), true);

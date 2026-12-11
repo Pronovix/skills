@@ -1,18 +1,23 @@
 ---
 name: drupal-review-module
 description: Audit a Drupal contrib module in an isolated workspace for adoption, security, or fork maintenance. Use when asked to review, evaluate, or vet a Drupal contrib project or release.
+compatibility: Requires bash, git, curl, php, composer, and internet access.
 ---
 
 Execute this 5-step audit for the target Drupal contrib `<module>` (and optional `<version>`, defaulting to the latest stable release tag) named at the end of the user's prompt. Treat the host project as **read-only**: run all commands inside an **isolated workspace** (`.drupal-review-workspaces/<module>-<version>`), then write the final report to `docs/module-reviews/<module>-<version>-<YYYY-MM-DD>.md`.
+
+`{skill-dir}` is the folder of this `SKILL.md`. The bundled scripts are in `{skill-dir}/scripts/`.
 
 ## Steps
 
 ### 1. Bind Target Module, Provision Shared Tooling & Select Version
 
 1. **Bind `<module>` and provision `.drupal-review-workspaces/bin`**: If the user prompt omits `<module>`, stop and ask for one. Otherwise, run:
+
    ```bash
-   bash .agents/skills/drupal-review-module/scripts/provision-tools.sh "<module>"
+   bash {skill-dir}/scripts/provision-tools.sh "<module>"
    ```
+
 2. **Select `<version>`**: When `<version>` is omitted from the prompt, select the latest stable release tag from the `project:releases` JSON output; if no stable release exists, stop and ask the user to choose a version or branch.
 
 **Completion criterion**: `.drupal-review-workspaces/bin` holds `drupalorg.phar` and the patched `gitlab_templates` scripts, `drupalorg.phar --version` is recorded, and target `<version>` is resolved.
@@ -22,7 +27,7 @@ Execute this 5-step audit for the target Drupal contrib `<module>` (and optional
 Clone `<module>` at `<version>` into `.drupal-review-workspaces/<module>-<version>` and query Drupal.org project metadata, Security Advisories (`type=sa`), Update Status release history (`updates.drupal.org`), git history, and issue velocity:
 
 ```bash
-bash .agents/skills/drupal-review-module/scripts/collect-metrics.sh "<module>" "<version>"
+bash {skill-dir}/scripts/collect-metrics.sh "<module>" "<version>"
 ```
 
 For `HAS_ISSUE_QUEUE=1` (legacy Drupal.org issue queue), `collect-metrics.sh` automatically queries Drupal.org API d7 (`type=project_issue`) to compute open bugs, closed bugs, and median first-response time across recent issues. Sample specific issues with `php .drupal-review-workspaces/bin/drupalorg.phar issue:show <nid> --with-comments --format=llm` when qualitative maintainer inspection is required.
@@ -34,7 +39,7 @@ For `HAS_ISSUE_QUEUE=1` (legacy Drupal.org issue queue), `collect-metrics.sh` au
 Build a standalone Drupal root and `phpunit.xml` inside `.drupal-review-workspaces/<module>-<version>`:
 
 ```bash
-bash .agents/skills/drupal-review-module/scripts/build-workspace.sh "<module>" "<version>"
+bash {skill-dir}/scripts/build-workspace.sh "<module>" "<version>"
 ```
 
 **Completion criterion**: `.drupal-review-workspaces/<module>-<version>` contains `vendor/`, `web/core`, the module copied to `web/modules/custom/<module>`, and `phpunit.xml` configured with `bootstrap="web/core/tests/bootstrap.php"`.
@@ -42,22 +47,27 @@ bash .agents/skills/drupal-review-module/scripts/build-workspace.sh "<module>" "
 ### 4. Run Isolated DDQG Audit, Static Analysis & Test Suite
 
 1. **Dependencies, DDQG, static analysis & source inspection**: Run:
+
    ```bash
-   bash .agents/skills/drupal-review-module/scripts/run-static-checks.sh "<module>" "<version>"
+   bash {skill-dir}/scripts/run-static-checks.sh "<module>" "<version>"
    ```
+
    Audit the module against [Runtime building blocks](#runtime-building-blocks) and [Security tracer-bullet & source audit](#security-tracer-bullet--source-audit).
 2. **PHPUnit verification across seams**: Discover tests across [Verification seams](#verification-seams), check runtime capabilities, and execute all supported seams in a single isolated run:
+
    ```bash
-   bash .agents/skills/drupal-review-module/scripts/run-tests.sh "<module>" "<version>"
+   bash {skill-dir}/scripts/run-tests.sh "<module>" "<version>"
    ```
+
    Record the reported `SEAM_COUNTS`, `CAPABILITY_*` lines, verbatim PHPUnit summary, `TEST_RESULT`, and `VERIFICATION_STATUS` (`Complete`, `Incomplete Verification (<unexecuted seams>)`, or `No Automated Test Suite (0 tests)`).
 3. **Record environment & clean up**: Capture tool and resolved Drupal core versions, then remove the module workspace while keeping `.drupal-review-workspaces/bin`:
+
    ```bash
    WORKSPACE="$PWD/.drupal-review-workspaces/<module>-<version>"
    php -v | head -n 1
    composer --version
    composer -d "$WORKSPACE" show drupal/core | grep -E '^versions' || true
-   rm -rf "$WORKSPACE" "/tmp/<module>-test.sqlite"*
+   rm -rf "$WORKSPACE"
    ```
 
 **Completion criterion**: [Runtime building blocks](#runtime-building-blocks) analysis, verbatim `composer audit` table, `phpcs` and `phpstan` findings, [Security tracer-bullet & source audit](#security-tracer-bullet--source-audit) findings, file/LOC counts, per-seam test counts, `CAPABILITY_*` statuses, verbatim `phpunit` summary, `TEST_RESULT`, `VERIFICATION_STATUS`, and `php`/`composer`/`drupalorg`/resolved `drupal/core` versions are recorded for `<module>`, and `.drupal-review-workspaces/<module>-<version>` is removed.
@@ -89,7 +99,7 @@ Separate **runtime building blocks** (`composer.json` `require` and `*.info.yml`
 `scripts/run-tests.sh` passes the module's standard `tests/src/{Unit,Kernel,Functional,FunctionalJavascript}` directories to PHPUnit and evaluates each present **seam**'s prerequisite:
 
 - **`Unit`**: Standalone PHP CLI execution.
-- **`Kernel`**: SQLite database via `pdo_sqlite` (`sqlite://localhost//tmp/<module>-test.sqlite`).
+- **`Kernel`**: SQLite database via `pdo_sqlite`, in a unique folder of the system temporary folder that the script removes when PHPUnit exits.
 - **`Functional`**: SQLite database plus an ephemeral `PHP_BINARY -S 127.0.0.1:<free_port>` server rooted at `$WORKSPACE/web` with `$WORKSPACE/web/.ht.router.php`, cleaned up automatically when PHPUnit exits.
 - **`FunctionalJavascript`**: Requires a ready local WebDriver on `127.0.0.1`/`localhost` that shares loopback with the ephemeral `$WORKSPACE/web` server; remote container WebDrivers cannot reach the workspace's loopback server and are reported in `Incomplete Verification (FunctionalJavascript)`.
 - **`MISPLACED_TEST`**: Flag any `*Test.php` files placed outside `tests/src/{Unit,Kernel,Functional,FunctionalJavascript}` as PSR-4 test-discovery violations (skipped by standard Drupal testsuites).

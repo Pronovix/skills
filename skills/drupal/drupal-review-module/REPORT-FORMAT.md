@@ -29,7 +29,7 @@ Distinguish verified code defects from test harness limitations:
 
 Write the report for `$MODULE` (`$VERSION`) to `docs/module-reviews/<module>-<version>-<YYYY-MM-DD>.md`:
 
-```markdown
+````markdown
 # Module Review: <Module Title> (`<module>`)
 
 **Target Version**: `<version>`  
@@ -111,7 +111,9 @@ Write the report for `$MODULE` (`$VERSION`) to `docs/module-reviews/<module>-<ve
 ```
 
 ### Raw Test Execution Summary (`phpunit`)
+
 ```text
 <verbatim summary output from vendor/bin/phpunit inside the isolated workspace>
 ```
-```
+
+````
