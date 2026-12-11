@@ -1,0 +1,38 @@
+{
+    "name": "pronovix/skills",
+    "description": "Agent skills from Pronovix",
+    "license": "MIT",
+    "type": "project",
+    "authors": [
+        {
+            "name": "Pronovix and contributors",
+            "homepage": "https://github.com/Pronovix/skills/graphs/contributors"
+        }
+    ],
+    "require": {
+        "php": ">=8.3"
+    },
+    "require-dev": {
+        "composer/semver": "^3.4",
+        "ergebnis/composer-normalize": "^2.48",
+        "ergebnis/license": "^2.6",
+        "friendsofphp/php-cs-fixer": "^3.75",
+        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpstan/phpstan-strict-rules": "^2.0",
+        "rector/rector": "^2.0"
+    },
+    "minimum-stability": "stable",
+    "config": {
+        "allow-plugins": {
+            "ergebnis/composer-normalize": true
+        },
+        "sort-packages": true
+    },
+    "extra": {
+        "composer-normalize": {
+            "indent-size": 4,
+            "indent-style": "space"
+        }
+    }
+}

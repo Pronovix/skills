@@ -1,0 +1,13 @@
+{
+  "name": "pronovix-skills",
+  "private": true,
+  "description": "QA tooling for Pronovix agent skills",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "markdownlint-cli2": "0.24.2",
+    "markdownlint-rule-relative-links": "5.1.4"
+  }
+}

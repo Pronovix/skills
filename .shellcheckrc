@@ -1,0 +1,4 @@
+# Skill scripts embed PHP in single-quoted `php -r '...'` arguments on purpose,
+# so `$var` must not expand in the shell.
+disable=SC2016
+external-sources=true

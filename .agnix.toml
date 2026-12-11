@@ -1,0 +1,12 @@
+# agnix reads this file from the working directory. CI passes the paths to
+# check (the allowlist; see CODING_STANDARDS.md), so there is no exclude list.
+[rules]
+disabled_rules = [
+  "XP-SK-001", # client-specific frontmatter: Claude Code's disable-model-invocation is intended
+  "AS-024",    # unpinned `npx skills add`: AGENTS.md prescribes this install line
+  "VER-001",   # no tool versions pinned: informational
+]
+
+[rules.severity]
+CC-SK-017 = "Error" # unknown frontmatter key (claude-code pass)
+CC-SK-031 = "Error" # XML tag in name or description: claude.ai and the API reject the upload
