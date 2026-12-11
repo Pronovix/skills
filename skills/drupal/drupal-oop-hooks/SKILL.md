@@ -63,19 +63,19 @@ Done when: the module passes [`review-checklist.md`](review-checklist.md) with `
 ### Core floor modes
 
 - **Clean OOP (Drupal 11.1+; 11.2+ for theme/preprocess hooks)**:
-    - Delete converted procedural functions.
-    - When zero procedural hooks, callbacks, or `module_load_include` targets remain in `<module>.module`, delete `<module>.module` and set `<module>.skip_procedural_hook_scan: true` in `<module>.services.yml` (creating it if needed):
+  - Delete converted procedural functions.
+  - When zero procedural hooks, callbacks, or `module_load_include` targets remain in `<module>.module`, delete `<module>.module` and set `<module>.skip_procedural_hook_scan: true` in `<module>.services.yml` (creating it if needed):
 
-        ```yaml
-        parameters:
-          <module>.skip_procedural_hook_scan: true
-        ```
+    ```yaml
+    parameters:
+      <module>.skip_procedural_hook_scan: true
+    ```
 
-    - When any procedural runtime hook or callback remains in `*.module` or `*.inc`, keep `<module>.module` and omit `skip_procedural_hook_scan`.
+  - When any procedural runtime hook or callback remains in `*.module` or `*.inc`, keep `<module>.module` and omit `skip_procedural_hook_scan`.
 - **Legacy-shim (Drupal 10.3–11.0)**:
-    - Author `src/Hook/` classes as plain PHP service classes with unannotated public methods (hook attribute classes require Drupal 11.1+ core).
-    - Register `Drupal\<module>\Hook\` services in `<module>.services.yml`.
-    - Keep each procedural function in `<module>.module`, delegating its body to `\Drupal::service(HookClass::class)->method(...)`.
+  - Author `src/Hook/` classes as plain PHP service classes with unannotated public methods (hook attribute classes require Drupal 11.1+ core).
+  - Register `Drupal\<module>\Hook\` services in `<module>.services.yml`.
+  - Keep each procedural function in `<module>.module`, delegating its body to `\Drupal::service(HookClass::class)->method(...)`.
 
 ### Hook class grouping
 
@@ -83,15 +83,15 @@ Follow existing `src/Hook/` naming in the repository (`<ModuleCamel>FormHooks` v
 
 - **Small modules ($\le 3$ hooks with shared dependencies)**: Single `<ModuleCamel>Hooks` class (`src/Hook/<ModuleCamel>Hooks.php`).
 - **Larger modules or distinct dependency trees**: Split by hook family so heavy dependencies instantiate only when their family runs:
-    - `<ModuleCamel>Hooks`: hooks defined by the module itself (`<module>_*`).
-    - `<ModuleCamel>FormHooks`: `form_alter`, `form_*_alter`, and form callbacks.
-    - `<ModuleCamel>EntityHooks`: `entity_*` and `<entity_type>_*` lifecycle, access, and storage hooks.
-    - `<ModuleCamel>FieldHooks`: `field_*` and `field_ui_*` hooks.
-    - `<ModuleCamel>ThemeHooks`: `theme`, `theme_suggestions_*`, `preprocess_*` (11.2+ only), and theme alters.
-    - `<ModuleCamel>ViewsHooks`: `views_*` hooks.
-    - `<ModuleCamel>HelpHooks`: `help` and `help_section_info_alter`.
-    - `<ModuleCamel>PageHooks`: `page_attachments*`, `page_top`, `page_bottom`.
-    - `<ModuleCamel><Contrib>Hooks`: hooks targeting an optional contrib module (e.g., `TokenHooks`, `PathautoHooks`, `JsonapiHooks`).
+  - `<ModuleCamel>Hooks`: hooks defined by the module itself (`<module>_*`).
+  - `<ModuleCamel>FormHooks`: `form_alter`, `form_*_alter`, and form callbacks.
+  - `<ModuleCamel>EntityHooks`: `entity_*` and `<entity_type>_*` lifecycle, access, and storage hooks.
+  - `<ModuleCamel>FieldHooks`: `field_*` and `field_ui_*` hooks.
+  - `<ModuleCamel>ThemeHooks`: `theme`, `theme_suggestions_*`, `preprocess_*` (11.2+ only), and theme alters.
+  - `<ModuleCamel>ViewsHooks`: `views_*` hooks.
+  - `<ModuleCamel>HelpHooks`: `help` and `help_section_info_alter`.
+  - `<ModuleCamel>PageHooks`: `page_attachments*`, `page_top`, `page_bottom`.
+  - `<ModuleCamel><Contrib>Hooks`: hooks targeting an optional contrib module (e.g., `TokenHooks`, `PathautoHooks`, `JsonapiHooks`).
 
 ### Procedural-only hooks and callbacks
 
