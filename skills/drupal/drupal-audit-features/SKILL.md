@@ -4,7 +4,7 @@ description: Audit a Drupal codebase against its feature catalog and specs, pres
 disable-model-invocation: true
 ---
 
-Audit a Drupal project for security vulnerabilities, logic and state defects, and cross-feature **drift** using `docs/features/INDEX.md` and `docs/features/<feature-slug>.md` as a two-tier map. Treat the Drupal application as **read-only** through reporting (Steps 1–4); update specs in Steps 3 and 5, and modify application code only when executing a chosen fix in Step 5.
+Audit a Drupal project for security vulnerabilities, logic and state defects, and cross-feature **drift** using `docs/features/INDEX.md` and `docs/features/{feature-slug}.md` as a two-tier map. Treat the Drupal application as **read-only** through reporting (Steps 1–4); update specs in Steps 3 and 5, and modify application code only when executing a chosen fix in Step 5.
 
 Requires the `grilling` skill. If it is not available, stop and tell the user to install it (`npx skills add mattpocock/skills@grilling`).
 
@@ -12,12 +12,12 @@ Requires the `grilling` skill. If it is not available, stop and tell the user to
 
 1. **Scope & runner discovery**: Read `docs/features/INDEX.md` to load the **Domain Glossary**, **Personas & Actors**, and **High-Value Features** with their **discovery footprints**:
    - **Target scope**: When the user names specific features, modules, or risk areas, scope to those feature specs and every shared entity or bundle they touch in `INDEX.md`. Otherwise, prioritize high-risk footprints (SSO/federated auth, multi-tenant/Organisation boundaries, external gateways, state machines, and seeded `Further Notes` or `Coverage Gaps`) weighted by recent `git log --oneline` hotspots.
-   - **Two-tier map**: Load in-scope `docs/features/<feature-slug>.md` specs. For in-scope features in `INDEX.md` that lack a spec file, trace their `Discovery Footprint` directly in **ground truth** and flag missing specifications where cross-feature contracts are ambiguous.
+   - **Two-tier map**: Load in-scope `docs/features/{feature-slug}.md` specs. For in-scope features in `INDEX.md` that lack a spec file, trace their `Discovery Footprint` directly in **ground truth** and flag missing specifications where cross-feature contracts are ambiguous.
    - **Verification runners**: Inventory runnable test harnesses (`Unit`, `Kernel`, `Functional`, `FunctionalJavascript`, and E2E suites) from `AGENTS.md` and repo configuration.
 
    **Completion criterion**: Every in-scope feature spec, shared **Domain Glossary** entity, seeded `Further Notes` / `Coverage Gaps` item, and available test runner is inventoried before subagent dispatch.
 
-2. **Parallel read-only audit**: Treat executable code, `config/sync`, automated tests, and live `drush` state as **ground truth**, and `INDEX.md` plus `docs/features/<feature-slug>.md` as **claims**—auditing both spec-to-code **drift** and security or logic defects faithfully transcribed into a spec. Dispatch four parallel read-only subagents across the scoped footprint using the [Audit lenses](#audit-lenses):
+2. **Parallel read-only audit**: Treat executable code, `config/sync`, automated tests, and live `drush` state as **ground truth**, and `INDEX.md` plus `docs/features/{feature-slug}.md` as **claims**—auditing both spec-to-code **drift** and security or logic defects faithfully transcribed into a spec. Dispatch four parallel read-only subagents across the scoped footprint using the [Audit lenses](#audit-lenses):
    - **Persona, tenant & disguised-entity access**: Cross-check `Persona & Access Resolution` against route requirements, controllers, forms, custom access checkers, cross-tenant IDOR, cache metadata, and **query-level access** on listings.
    - **State machine, workflow & storage invariants**: Trace every Mermaid `stateDiagram-v2` transition and guard in `Domain Model & Storage` against entity hooks, services, forms, validation constraints, and **disguised entity** storage behavior.
    - **Integration, SSO, failure recovery & governance telemetry**: Trace every Mermaid `sequenceDiagram` in `External Integrations & Contracts` and `Governance, Security & Telemetry` across SSO/federated sessions, outbound API error/retry handling, webhook authentication and idempotency, secret storage, and InfoSec/SIEM telemetry.
@@ -25,23 +25,23 @@ Requires the `grilling` skill. If it is not available, stop and tell the user to
 
    Verify candidate findings against **ground truth** (`phpstan`, `drush`, route/config inspection) and retain only findings pinned to an exact `file:line` call path.
 
-   **Completion criterion**: All four lenses have returned verified findings pinned to exact `file:line` locations and `docs/features/<feature-slug>.md` sections, with every finding classified by [Finding class, severity & CVSS](#finding-class-severity--cvss) and mapped to a target [Verification seam](#verification-seams).
+   **Completion criterion**: All four lenses have returned verified findings pinned to exact `file:line` locations and `docs/features/{feature-slug}.md` sections, with every finding classified by [Finding class, severity & CVSS](#finding-class-severity--cvss) and mapped to a target [Verification seam](#verification-seams).
 
 3. **Pre-report intent disambiguation**: Separate true defects from undocumented business intent (such as whether an asymmetric role override, fallback, or cross-feature side effect is deliberate). When any high-severity candidate hinges on an intent question that neither **ground truth** nor `docs/features/*.md` settles:
    - Use the `grilling` skill to resolve those intent questions with the user before generating the report.
-   - Record confirmed intentional behaviors in `docs/features/<feature-slug>.md` (`User Stories` or `Implementation Decisions`) in **ASD-STE100 Simplified Technical English** (treating **Domain Glossary** terms and **Personas** as approved Technical Names) and remove them from the defect list.
+   - Record confirmed intentional behaviors in `docs/features/{feature-slug}.md` (`User Stories` or `Implementation Decisions`) in **ASD-STE100 Simplified Technical English** (treating **Domain Glossary** terms and **Personas** as approved Technical Names) and remove them from the defect list.
 
-   **Completion criterion**: The intent **frontier** is empty, confirmed intentional rules are recorded in `docs/features/<feature-slug>.md` in **ASD-STE100** and removed from the candidate list, and only verified defects, vulnerabilities, and **drift** remain.
+   **Completion criterion**: The intent **frontier** is empty, confirmed intentional rules are recorded in `docs/features/{feature-slug}.md` in **ASD-STE100** and removed from the candidate list, and only verified defects, vulnerabilities, and **drift** remain.
 
 4. **Present findings as an HTML report**: Write a self-contained visual HTML report in **ASD-STE100** to `<tmpdir>/feature-audit-<timestamp>.html` (resolving `<tmpdir>` from `$TMPDIR` or `/tmp`), open it for the user (`xdg-open`, `open`, or `start` when available), and print its absolute path. Follow [HTML-REPORT.md](HTML-REPORT.md) for the scaffold, card anatomy, visual medium selection, and `#top-priority` section. Ask the user: *"Which of these findings would you like to triage or remediate?"*
 
    **Completion criterion**: `<tmpdir>/feature-audit-<timestamp>.html` is written in **ASD-STE100** and opened using canonical **Domain Glossary** and **Persona** terms from `INDEX.md`, every card renders its classification badges, target **seam**, and visual proof (plus a deterministic CVSS v3.1 score and vector on every `Security` card), and the user has been prompted to select a finding.
 
 5. **Grill, sync specs & remediate**: When the user selects findings from the report, use the `grilling` skill to walk the remediation design tree: contract boundaries, backwards compatibility, data/config migration, and target verification **seam**.
-   - **Sync living specs inline**: Update `docs/features/<feature-slug>.md` in **ASD-STE100** as decisions settle—recording confirmed defects and caveats in `Further Notes` and `Coverage Gaps`, and updating `Implementation Decisions` or `User Stories` when contracts change.
-   - **Remediation handoff**: Once the fix design is settled, ask whether to stop after updating `docs/features/<feature-slug>.md` or execute the fix now via **red-green-refactor**: write an automated test at the target [Verification seam](#verification-seams) (or its missing-harness fallback), run it to observe it go **red** on the defect, implement the fix until green, and run `phpstan` and `phpcs` on modified files.
+   - **Sync living specs inline**: Update `docs/features/{feature-slug}.md` in **ASD-STE100** as decisions settle—recording confirmed defects and caveats in `Further Notes` and `Coverage Gaps`, and updating `Implementation Decisions` or `User Stories` when contracts change.
+   - **Remediation handoff**: Once the fix design is settled, ask whether to stop after updating `docs/features/{feature-slug}.md` or execute the fix now via **red-green-refactor**: write an automated test at the target [Verification seam](#verification-seams) (or its missing-harness fallback), run it to observe it go **red** on the defect, implement the fix until green, and run `phpstan` and `phpcs` on modified files.
 
-   **Completion criterion**: Selected findings are grilled to an empty **frontier**, `docs/features/<feature-slug>.md` reflects all settled contracts and coverage gaps in **ASD-STE100**, and every requested code fix is verified by a regression test that went **red** before the fix and green after alongside clean `phpstan` and `phpcs` runs.
+   **Completion criterion**: Selected findings are grilled to an empty **frontier**, `docs/features/{feature-slug}.md` reflects all settled contracts and coverage gaps in **ASD-STE100**, and every requested code fix is verified by a regression test that went **red** before the fix and green after alongside clean `phpstan` and `phpcs` runs.
 
 ## Reference
 
@@ -82,4 +82,4 @@ Tag every finding with the highest verification **seam** that goes **red** on th
 - **`Functional` (`BrowserTestBase`)**: HTTP routing, 403/404 enforcement, form lifecycles, CSRF, cache headers/contexts, and Twig rendering.
 - **`FunctionalJavascript` (`WebDriverTestBase`)**: Client-side JS bundles, AJAX workflows, and browser-driven state transitions.
 - **`E2E` (`Behat`, `Playwright`, `Cypress`)**: Multi-persona journeys, live SSO redirects, or full-stack acceptance flows when configured in the repo.
-- **Missing-harness fallback**: When a finding's ideal **seam** is an E2E runner absent from the project, badge the card `Ideal: <E2E> → Fallback: <Functional|Kernel>`. During remediation, write the automated regression test at the fallback **seam**, run a reproducible CLI/`drush`/HTTP check for the outer layer, and record the missing E2E scenario in `docs/features/<feature-slug>.md` under `## Testing Decisions -> Coverage Gaps`.
+- **Missing-harness fallback**: When a finding's ideal **seam** is an E2E runner absent from the project, badge the card `Ideal: <E2E> → Fallback: <Functional|Kernel>`. During remediation, write the automated regression test at the fallback **seam**, run a reproducible CLI/`drush`/HTTP check for the outer layer, and record the missing E2E scenario in `docs/features/{feature-slug}.md` under `## Testing Decisions -> Coverage Gaps`.

@@ -10,7 +10,7 @@ Requires the `grilling` skill. If it is not available, stop and tell the user to
 
 ## Steps
 
-1. **Reconnaissance**: Read `docs/features/INDEX.md` and `docs/features/*.md` (when present) to baseline settled glossary terms, personas, value loops, and `./<feature-slug>.md` links. Treat executable code, config sync, and live `drush` state as **ground truth**, and `docs/features/*.md`, in-repo `README`s, or externally supplied context (direct input, MCP) as **claims** to verify against it.
+1. **Reconnaissance**: Read `docs/features/INDEX.md` and `docs/features/*.md` (when present) to baseline settled glossary terms, personas, value loops, and `./{feature-slug}.md` links. Treat executable code, config sync, and live `drush` state as **ground truth**, and `docs/features/*.md`, in-repo `README`s, or externally supplied context (direct input, MCP) as **claims** to verify against it.
 
    **Discovery targets & aggregation strategy**:
    - **Code & Extensions**: Identify enabled modules via `core.extension.yml` (or `drush pm:list --status=enabled --no-core`) and locate custom code via `composer.json` and standard directories (`[web/]modules/custom`). Separate **domain-bearing contrib** (e.g., commerce, API gateways, access/group models, forms, search) from purely technical plumbing (e.g., admin utilities, tokens, field widgets).
@@ -31,13 +31,13 @@ Requires the `grilling` skill. If it is not available, stop and tell the user to
 
    **Completion criterion**: Every custom module, bundle, workflow, and integration from Step 1 is mapped to a glossary term, persona, or value loop backed by ground truth, or slated as plumbing, brochureware, sediment, or drift.
 
-3. **Grill the user**: Use the `grilling` skill to validate the draft model before writing the catalog. Ground every question and `➡️` recommendation in the Step 2 synthesis: persona names and boundaries, disguised entities versus brochureware, value loop granularity (merge, split, or drop as plumbing), whether suspected sediment is live or dead weight, and every **drift** or ambiguity where `docs/features/*.md`, `README`s, or external inputs conflict with the code. When updating an existing catalog, preserve verified terms, personas, value loops, and `./<feature-slug>.md` slugs, scoping the grilling frontier to newly uncovered artifacts, unmapped capabilities, and **drift**.
+3. **Grill the user**: Use the `grilling` skill to validate the draft model before writing the catalog. Ground every question and `➡️` recommendation in the Step 2 synthesis: persona names and boundaries, disguised entities versus brochureware, value loop granularity (merge, split, or drop as plumbing), whether suspected sediment is live or dead weight, and every **drift** or ambiguity where `docs/features/*.md`, `README`s, or external inputs conflict with the code. When updating an existing catalog, preserve verified terms, personas, value loops, and `./{feature-slug}.md` slugs, scoping the grilling frontier to newly uncovered artifacts, unmapped capabilities, and **drift**.
 
    **Completion criterion**: The grilling frontier is empty and the user has confirmed shared understanding of the glossary, personas, value loops, and resolved drift.
 
-4. **Write the catalog**: Write the confirmed catalog to `docs/features/INDEX.md` (or the user-specified path) using the [Catalog template](#catalog-template) in **ASD-STE100 Simplified Technical English** (treating **Domain Glossary** terms and **Personas** as approved Technical Names), preserving existing `./<feature-slug>.md` links for unchanged value loops. Record only the authoritative domain behavior settled in Step 3, confining Drupal machine names and module identifiers to `System Backing`, `System representation`, and `Discovery Footprint`.
+4. **Write the catalog**: Write the confirmed catalog to `docs/features/INDEX.md` (or the user-specified path) using the [Catalog template](#catalog-template) in **ASD-STE100 Simplified Technical English** (treating **Domain Glossary** terms and **Personas** as approved Technical Names), preserving existing `./{feature-slug}.md` links for unchanged value loops. Record only the authoritative domain behavior settled in Step 3, confining Drupal machine names and module identifiers to `System Backing`, `System representation`, and `Discovery Footprint`.
 
-   **Completion criterion**: The catalog file exists on disk with all four sections written in capability-level **ASD-STE100** domain prose, machine identifiers confined to the three backing fields, every value loop linked to `./<feature-slug>.md` with a 1-line `Discovery Footprint`, and all plumbing, brochureware, confirmed sediment, and resolved drift notes excluded.
+   **Completion criterion**: The catalog file exists on disk with all four sections written in capability-level **ASD-STE100** domain prose, machine identifiers confined to the three backing fields, every value loop linked to `./{feature-slug}.md` with a 1-line `Discovery Footprint`, and all plumbing, brochureware, confirmed sediment, and resolved drift notes excluded.
 
 ## Reference
 
@@ -72,6 +72,7 @@ Every value loop must carry at least one signal:
 4. **Composed site-building**: Multiple bundles, views, and configurations combined to deliver a distinct product capability.
 
 Filter out:
+
 - **Plumbing**: Stock CMS/admin machinery (`admin_toolbar`, standard CKEditor profiles, default `pathauto` patterns, baseline login forms, developer utilities) with no bespoke business rule.
 - **Brochureware**: Purely editorial content types and views.
 - **Sediment**: Half-implemented workflows, unreferenced config, or dead code paths confirmed with the user during grilling.
@@ -106,7 +107,7 @@ Attach a 1-line **discovery footprint** to each value loop naming the custom mod
 
 ## High-Value Features
 
-### 1. [<Feature Title>](./<feature-slug>.md)
+### 1. [<Feature Title>](./{feature-slug}.md)
 - **Business Value & Outcome**: <Problem solved and outcome delivered to stakeholders.>
 - **Personas Served**: <Comma-separated personas/actors from the catalog.>
 - **Core Capabilities**:

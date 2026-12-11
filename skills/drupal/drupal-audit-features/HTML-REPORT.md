@@ -47,7 +47,7 @@ Each finding is one `<article id="finding-N">` written in **ASD-STE100 Simplifie
   2. **Finding Class**: `Security` | `Bug / Logic Defect` | `Spec / Cross-Feature Discrepancy`.
   3. **CVSS v3.1 Badge (`Security` cards)**: Monospaced score and vector string (e.g., `CVSS 8.1 · CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:L/A:N`).
   4. **Target Verification Seam**: Seam badge from `SKILL.md` (or `Ideal: <E2E> → Fallback: <Functional|Kernel>`).
-- **Specs & Files**: Monospaced list (`font-mono text-sm`) pairing `docs/features/<feature-slug>.md` section(s) with exact `file:line` references.
+- **Specs & Files**: Monospaced list (`font-mono text-sm`) pairing `docs/features/{feature-slug}.md` section(s) with exact `file:line` references.
 - **Visual Proof**: The centerpiece—select the pattern below that exposes the defect at a glance.
 - **Defect**: One sentence stating the broken or bypassed contract.
 - **Fix Direction**: One sentence stating the guard, **query-level access** hook, state constraint, or spec alignment required.
@@ -58,7 +58,8 @@ Each finding is one `<article id="finding-N">` written in **ASD-STE100 Simplifie
 ### 1. Side-by-side Expected vs. Actual diagram (flows, state machines, SSO, cross-feature boundaries)
 
 Two columns side by side (`grid-cols-1 md:grid-cols-2 gap-4`):
-- **Left (`Spec / Expected Contract`)**: Intended flow, state transition guard (`stateDiagram-v2`), SSO handshake (`sequenceDiagram`), or access boundary from `docs/features/<feature-slug>.md`.
+
+- **Left (`Spec / Expected Contract`)**: Intended flow, state transition guard (`stateDiagram-v2`), SSO handshake (`sequenceDiagram`), or access boundary from `docs/features/{feature-slug}.md`.
 - **Right (`Actual Ground Truth / Bypass Path`)**: Executable behavior, styling the missing guard or breach edge in red (`stroke:#dc2626,stroke-width:2px`).
 
 ```html
