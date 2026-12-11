@@ -1,0 +1,25 @@
+uuid: 9aa97659-ec6b-47b2-b2e2-7ccfef3c6281
+langcode: en
+status: true
+dependencies:
+  module:
+    - system
+  theme:
+    - acme_theme
+_core:
+  default_config_hash: sG8t_FghbUscJ-GrnQ8zs_vx5YM4bJCfntrK-J5HcAY
+id: acme_theme_branding
+theme: acme_theme
+region: header
+weight: 0
+provider: null
+plugin: system_branding_block
+settings:
+  id: system_branding_block
+  label: 'Site branding'
+  label_display: '0'
+  provider: system
+  use_site_logo: true
+  use_site_name: true
+  use_site_slogan: true
+visibility: {  }

@@ -1,0 +1,21 @@
+uuid: d30b7e8c-d130-4066-b782-272478e5f98b
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_plan
+    - node.type.api_product
+id: node.api_product.field_plan
+field_name: field_plan
+entity_type: node
+bundle: api_product
+label: Plan
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:acme_subscription'
+  handler_settings: {  }
+field_type: entity_reference

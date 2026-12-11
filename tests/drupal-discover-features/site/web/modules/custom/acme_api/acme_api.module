@@ -1,0 +1,6 @@
+<?php
+
+/**
+ * Implements hook_cron().
+ */
+function acme_api_cron(): void {}

@@ -2,51 +2,69 @@
 name: drupal-discover-features
 description: Reverse-engineer a Drupal project into a business feature catalog (docs/features/INDEX.md).
 disable-model-invocation: true
+compatibility: Requires PHP 8.3+, and Drush and a Drupal site that boots. The site can have no content.
 ---
 
 Reverse-engineer a Drupal project into a canonical feature catalog at `docs/features/INDEX.md` (or a user-supplied path). Treat the Drupal application as **read-only**.
 
 Requires the `grilling` skill. If it is not available, stop and tell the user to install it (`npx skills add mattpocock/skills@grilling`).
 
+`{skill-dir}` is the folder of this `SKILL.md`. The bundled scripts are in `{skill-dir}/scripts/`.
+
+The booted site is **ground truth**: Drupal itself lists the extensions, entities, fields, routes, permissions, hooks, and plugins. `docs/features/*.md`, in-repo `README`s, and externally supplied context (direct input, MCP) are **claims** to verify against it.
+
 ## Steps
 
-1. **Reconnaissance**: Read `docs/features/INDEX.md` and `docs/features/*.md` (when present) to baseline settled glossary terms, personas, value loops, and `./{feature-slug}.md` links. Treat executable code, config sync, and live `drush` state as **ground truth**, and `docs/features/*.md`, in-repo `README`s, or externally supplied context (direct input, MCP) as **claims** to verify against it.
+1. **Take the inventory**: Bind `{index}`, the catalog path: the path that the user gives, else `docs/features/INDEX.md`. Bind `{state}`, the discovery state file: `.discover-state.json` in the folder of `{index}`. Bind `{drush}`, the command that runs Drush for this project: an option of the user, else the project wrapper (`ddev drush`, `lando drush`, a script in `composer.json`), else `vendor/bin/drush`, else `drush` on the `PATH`, else ask the user. Run the inventory from the project root, and save it to a temporary file outside the repository, `{inventory}`:
 
-   **Discovery targets & aggregation strategy**:
-   - **Code & Extensions**: Identify enabled modules via `core.extension.yml` (or `drush pm:list --status=enabled --no-core`) and locate custom code via `composer.json` and standard directories (`[web/]modules/custom`). Separate **domain-bearing contrib** (e.g., commerce, API gateways, access/group models, forms, search) from purely technical plumbing (e.g., admin utilities, tokens, field widgets).
-   - **Exported Config**: Locate the active config sync directory (`config/sync`, `sites/default/settings.php`, or `drush status --fields=config-sync`).
-   - **Namespace aggregation**: Discover all active configuration namespaces by aggregating distinct file prefixes in config sync (e.g., grouping `config/sync/<prefix>.*.yml`) rather than running serial file reads.
+   ```bash
+   {drush} php:script {skill-dir}/scripts/inventory.php > {inventory}
+   ```
 
-   Investigate across three lenses (dispatched as parallel subagents where harness allows, or executed sequentially):
-   - **Domain code & integrations**: Custom module manifests, domain-bearing contrib modules, routing entry points, external API clients, auth providers, and webhook handlers.
-   - **Data model & workflows**: Custom entity types, contrib entity models (e.g., `commerce_*`, `group.*`), disguised entity bundles (`node.type.*`, `taxonomy.vocabulary.*`, `paragraphs.paragraphs_type.*`), workflows, and automation. Flag candidate **disguised entities**, **brochureware**, **sediment**, and **drift** (where existing claims contradict or outrun code).
-   - **Access & governance**: Roles (`user.role.*`), permissions, group/tenant access models, custom route access checkers, auth/SSO flows, and audit/telemetry channels.
+   When Drush runs in a container that cannot read `{skill-dir}`, pipe the script without its `<?php` line: `tail -n +2 {skill-dir}/scripts/inventory.php | {drush} php:script - > {inventory}`. When the site does not boot, stop, and tell the user to make a local site from the committed config (for example `{drush} site:install --existing-config`). The site needs no content.
 
-   **Completion criterion**: All three lenses have returned compact syntheses identifying the product capabilities (both custom and contrib-backed), disguised entities, integrations, and access boundaries, with claims verified and candidate plumbing or sediment flagged.
+   Then compare the inventory with the catalog, and save the report to `{frontier}`:
 
-2. **Synthesize the domain model**: Translate the verified reconnaissance findings using the [Reference](#reference) rubrics into:
+   ```bash
+   php {skill-dir}/scripts/frontier.php --index={index} --state={state} < {inventory} > {frontier}
+   ```
+
+   Run it with `--help` for the fields. Keep `{frontier}` for the next steps, and read the report from a second run of the same command with `--summary`: it prints all fields except `items`. Before you continue, ask the user two questions, in ASD-STE100 Simplified Technical English:
+
+   - When `config_drift` has a config name, show the names, and ask whether to continue: the catalog then shows the local site, not the committed config. Stop when the user says no, and tell them to import the config (`{drush} config:import`).
+   - When `local` has an item that is in `frontier`, show those items, and ask which ones are **plumbing** and which ones to leave out as **local**. Keep the answers for Step 5, and take these items out of the frontier of Step 2.
+
+   **Completion criterion**: both scripts exited `0`; the user confirmed any `config_drift` and answered for each local frontier item, after questions in ASD-STE100 Simplified Technical English; and `{inventory}` is the only source for what the site has.
+
+2. **Inspect the frontier**: The frontier is the `frontier` list of `{frontier}`: the items that the catalog does not map and the state file does not exclude. With no catalog, it is every item. Read [LENSES.md](LENSES.md): it splits the frontier into slices, one for each lens and batch. When the harness has sub-agents, give each slice that has frontier items to a parallel sub-agent. Else inspect the slices yourself, one at a time, with the same rules. Verify each claim of `{index}` about a frontier item, and each `dangling` token, against the inventory.
+
+   **Completion criterion**: every frontier item has a record with evidence from the inventory or a file of a named item, and every `dangling` token is either found in ground truth or recorded as **drift**.
+
+3. **Synthesize the domain model**: Translate the records with the [Reference](#reference) rubrics, together with the settled glossary terms, personas, value loops, and `./{feature-slug}.md` links of `INDEX.md`, into:
    - A **Domain Glossary** promoting every **disguised entity** alongside custom entities and core domain nouns.
    - A **Persona Catalog** across all four actor dimensions.
    - **5–15 value loops**, each with a 1-line **discovery footprint**, plus an explicit list of candidate **plumbing**, **brochureware**, **sediment**, and unresolved **drift** to exclude or verify.
 
-   **Completion criterion**: Every custom module, bundle, workflow, and integration from Step 1 is mapped to a glossary term, persona, or value loop backed by ground truth, or slated as plumbing, brochureware, sediment, or drift.
+   **Completion criterion**: every item of `{frontier}` (mapped, excluded, or frontier) has one disposition: a glossary term, a persona, a value loop, **plumbing**, **brochureware**, **sediment**, **local**, or **drift**.
 
-3. **Grill the user**: Use the `grilling` skill to validate the draft model before writing the catalog. Ground every question and `➡️` recommendation in the Step 2 synthesis: persona names and boundaries, disguised entities versus brochureware, value loop granularity (merge, split, or drop as plumbing), whether suspected sediment is live or dead weight, and every **drift** or ambiguity where `docs/features/*.md`, `README`s, or external inputs conflict with the code. When updating an existing catalog, preserve verified terms, personas, value loops, and `./{feature-slug}.md` slugs, scoping the grilling frontier to newly uncovered artifacts, unmapped capabilities, and **drift**.
+4. **Grill the user**: Use the `grilling` skill to validate the draft model before writing the catalog. Ground every question and `➡️` recommendation in the Step 3 synthesis: persona names and boundaries, disguised entities versus brochureware, value loop granularity (merge, split, or drop as plumbing), whether suspected sediment is live or dead weight, and every **drift** or ambiguity where `docs/features/*.md`, `README`s, or external inputs conflict with the code. When updating an existing catalog, preserve verified terms, personas, value loops, and `./{feature-slug}.md` slugs, and scope the grilling frontier to the frontier items, the `dangling` tokens, and the `stale` exclusions.
 
-   **Completion criterion**: The grilling frontier is empty and the user has confirmed shared understanding of the glossary, personas, value loops, and resolved drift.
+   **Completion criterion**: The grilling frontier is empty and the user has confirmed shared understanding of the glossary, personas, value loops, exclusions, and resolved drift.
 
-4. **Write the catalog**: Write the confirmed catalog to `docs/features/INDEX.md` (or the user-specified path) using the [Catalog template](#catalog-template) in **ASD-STE100 Simplified Technical English** (treating **Domain Glossary** terms and **Personas** as approved Technical Names), preserving existing `./{feature-slug}.md` links for unchanged value loops. Record only the authoritative domain behavior settled in Step 3, confining Drupal machine names and module identifiers to `System Backing`, `System representation`, and `Discovery Footprint`.
+5. **Write the catalog**: Write the confirmed catalog to `{index}` using the [Catalog template](#catalog-template) in **ASD-STE100 Simplified Technical English** (treating **Domain Glossary** terms and **Personas** as approved Technical Names), preserving existing `./{feature-slug}.md` links for unchanged value loops. Record only the authoritative domain behavior settled in Step 4, confining Drupal machine names and module identifiers to `System Backing`, `System representation`, and `Discovery Footprint`. Write each machine name as its config name (`node.type.api_product`, `user.role.partner`, `workflows.workflow.editorial`), extension or project name, or route path, in backticks: `frontier.php` maps the items by these tokens.
 
-   **Completion criterion**: The catalog file exists on disk with all four sections written in capability-level **ASD-STE100** domain prose, machine identifiers confined to the three backing fields, every value loop linked to `./{feature-slug}.md` with a 1-line `Discovery Footprint`, and all plumbing, brochureware, confirmed sediment, and resolved drift notes excluded.
+   Then write the exclusions to `{state}`: one entry for each confirmed **plumbing**, **brochureware**, **sediment**, and **local** item, with its item key and a one-line reason in ASD-STE100. Remove the `stale` entries. The format is in `frontier.php --help`.
+
+   **Completion criterion**: The catalog file exists on disk with all four sections written in capability-level **ASD-STE100** domain prose, machine identifiers confined to the three backing fields, every value loop linked to `./{feature-slug}.md` with a 1-line `Discovery Footprint`, and all plumbing, brochureware, confirmed sediment, local, and resolved drift notes excluded; `{state}` has an entry with a one-line ASD-STE100 reason for each excluded item; and a new run of `frontier.php` on `{inventory}` gives an empty `frontier` and empty `dangling` and `stale` lists.
 
 ## Reference
 
 ### Disguised entities
 
-A **disguised entity** is a core domain object implemented as a Drupal content type (`node.type.*`), taxonomy vocabulary, or paragraph bundle instead of a custom entity. Promote a bundle to the Domain Glossary whenever it shows any of:
+A **disguised entity** is a core domain object implemented as a bundle of a generic entity type (a content type `node.type.*`, a taxonomy vocabulary, a paragraph, media, or ECK bundle) instead of a custom entity. Promote a bundle to the Domain Glossary whenever it shows any of:
 
-- **Business logic coupling**: Referenced in custom services, hooks (`hook_node_access`, `hook_entity_presave`), queue workers, access checkers, or API sync pipelines.
-- **Transactional or state-bearing schema**: Carries external IDs, lifecycle/status fields, tenant/organization references, or relational graphs modeling product state.
+- **Business logic coupling**: Referenced in the custom code of the inventory: services, hooks (`node_access`, `entity_presave`), event listeners, queue worker plugins, access checkers, or API sync pipelines.
+- **Transactional or state-bearing schema**: Carries external IDs, lifecycle/status fields, a `workflow`, tenant/organization references, or relational graphs modeling product state (the `fields` and `target_type` of the bundle).
 - **Core product noun**: Represents a domain object (e.g., API Product, Application, Subscription, Organization, Invoice) rather than editorial **brochureware** (marketing pages or articles).
 
 Give each disguised entity its canonical business name for product prose and record its underlying Drupal bundle in `System Backing`.
@@ -76,8 +94,9 @@ Filter out:
 - **Plumbing**: Stock CMS/admin machinery (`admin_toolbar`, standard CKEditor profiles, default `pathauto` patterns, baseline login forms, developer utilities) with no bespoke business rule.
 - **Brochureware**: Purely editorial content types and views.
 - **Sediment**: Half-implemented workflows, unreferenced config, or dead code paths confirmed with the user during grilling.
+- **Local**: Extensions that only an active `config_split` enables (development tools such as `devel` or `stage_file_proxy`): they are not part of the deployed product.
 
-Attach a 1-line **discovery footprint** to each value loop naming the custom module namespaces, entity/bundle machine names, route prefixes, and config prefixes that implement it.
+Attach a 1-line **discovery footprint** to each value loop naming the custom extensions, bundle config names, route paths, and config names that implement it, in backticks. A `*` matches many (`acme_api.type.*`, `/api/*`).
 
 ### Catalog template
 
@@ -86,32 +105,32 @@ Attach a 1-line **discovery footprint** to each value loop naming the custom mod
 
 ## Product Overview
 
-<1–2 paragraphs summarizing the product's mission, primary audiences, and system boundaries in business language.>
+{1–2 paragraphs summarizing the product's mission, primary audiences, and system boundaries in business language.}
 
 ## Domain Glossary
 
 | Term | Definition | System Backing |
 |:-----|:-----------|:---------------|
-| **<Canonical Business Term>** | <Domain definition in business language> | <Backing entity/bundle, e.g., `node.type.api_product`, custom entity, or upstream API object> |
+| **{Canonical Business Term}** | {Domain definition in business language} | `{bundle config name (node.type.api_product), custom entity type, or upstream API object}` |
 
 ## Personas & Actors
 
 ### Interactive Personas
-- **<Persona Name>**: <Business goals and responsibilities.> *(System representation: <compact list of role IDs, group roles, or auth claims>)*
+- **{Persona Name}**: {Business goals and responsibilities.} *(System representation: `{role config names, group roles, or auth claims}`)*
 
 ### Governance & Operational Personas
-- **<Persona Name>**: <Governance, security, audit, or operational goals.> *(System representation: <compact list of role IDs, telemetry channels, or CLI/ops boundaries>)*
+- **{Persona Name}**: {Governance, security, audit, or operational goals.} *(System representation: `{role config names, telemetry channels, or CLI/ops boundaries}`)*
 
 ### External System Actors
-- **<Actor Name>**: <Integration role and value loop participation.> *(System representation: <compact list of inbound/outbound API, IdP, webhook, or queue identifiers>)*
+- **{Actor Name}**: {Integration role and value loop participation.} *(System representation: `{inbound/outbound API, IdP, webhook, or queue identifiers}`)*
 
 ## High-Value Features
 
-### 1. [<Feature Title>](./{feature-slug}.md)
-- **Business Value & Outcome**: <Problem solved and outcome delivered to stakeholders.>
-- **Personas Served**: <Comma-separated personas/actors from the catalog.>
+### 1. [{Feature Title}](./{feature-slug}.md)
+- **Business Value & Outcome**: {Problem solved and outcome delivered to stakeholders.}
+- **Personas Served**: {Comma-separated personas/actors from the catalog.}
 - **Core Capabilities**:
-  - <End-to-end capability or workflow step in business language>
-  - <Business governance, access, or integration outcome in domain language>
-- **Discovery Footprint**: `<1-line list of module namespaces, entity/bundle machine names, route prefixes, or config prefixes>`
+  - {End-to-end capability or workflow step in business language}
+  - {Business governance, access, or integration outcome in domain language}
+- **Discovery Footprint**: `{1-line list of custom extensions, bundle config names, route paths, or config names}`
 ```

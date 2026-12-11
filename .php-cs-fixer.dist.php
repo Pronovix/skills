@@ -30,10 +30,14 @@ $license->save();
 $finder = PhpCsFixer\Finder::create()
     ->files()
     ->in([__DIR__ . '/skills', __DIR__ . '/tests'])
+    // A Drupal site that tests/drupal-discover-features/site-smoke.php builds: Drupal
+    // code, not skill code.
+    ->exclude('drupal-discover-features/site')
     ->append([
         __DIR__ . '/.php-cs-fixer.dist.php',
         __DIR__ . '/rector.php',
         __DIR__ . '/phpstan.php-version.php',
+        __DIR__ . '/phpstan.drupal.php',
     ]);
 
 return (new PhpCsFixer\Config())

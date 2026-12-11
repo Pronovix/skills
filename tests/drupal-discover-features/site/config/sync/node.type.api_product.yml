@@ -1,0 +1,11 @@
+uuid: 0d7f8a34-9ab7-48af-b739-9ba58a8f45ad
+langcode: en
+status: true
+dependencies: {  }
+name: 'API product'
+type: api_product
+description: null
+help: null
+new_revision: true
+preview_mode: 1
+display_submitted: true
