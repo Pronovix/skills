@@ -20,23 +20,11 @@ if [ "$tool" = "ddev-web-proxy" ]; then
   shift
 fi
 
-# Rewrite vendor/bin tools to canonical vendor/bin/<tool> if present in the project.
-case "$tool" in
-  drush|phpunit|phpstan|phpcs|phpcbf|behat)
-    if [ -f "vendor/bin/$tool" ]; then
-      cmd="vendor/bin/$tool"
-    else
-      cmd="$tool"
-    fi
-    ;;
-  *)
-    cmd="$tool"
-    ;;
-esac
-
-# Safely escape arguments for the remote shell.
+# Escape tool name and arguments for the remote shell.
+escaped_tool=$(printf "%q" "$tool")
+escaped_args=""
 for arg in "$@"; do
-  cmd="${cmd} $(printf "%q" "$arg")"
+  escaped_args="${escaped_args} $(printf "%q" "$arg")"
 done
 
 # Load baseline container environment from PID 1 so only variables added or
@@ -90,5 +78,6 @@ escaped_pwd=$(printf "%q" "$PWD")
 # 1. Export environment variables from /proc/1/environ so non-login shells inherit Docker web_environment.
 # 2. Export forwarded caller environment variables, overriding container defaults.
 # 3. Match the current working directory if it exists inside the web container, otherwise fallback to /var/www/html.
-# 4. Run the command with exit status preserved.
-exec ssh "${ssh_opts[@]}" web "if [ -r /proc/1/environ ]; then while IFS= read -r -d '' entry || [ -n \"\$entry\" ]; do if [[ \"\$entry\" =~ ^[a-zA-Z_][a-zA-Z0-9_]*= ]]; then export \"\$entry\" 2>/dev/null || true; fi; done < /proc/1/environ; fi; ${forwarded_env}cd $escaped_pwd 2>/dev/null || cd /var/www/html; $cmd"
+# 4. Resolve vendor/bin/<tool> in the target working directory if present, otherwise fallback to <tool> on $PATH.
+# 5. Run the command with exit status preserved.
+exec ssh "${ssh_opts[@]}" web "if [ -r /proc/1/environ ]; then while IFS= read -r -d '' entry || [ -n \"\$entry\" ]; do if [[ \"\$entry\" =~ ^[a-zA-Z_][a-zA-Z0-9_]*= ]]; then export \"\$entry\" 2>/dev/null || true; fi; done < /proc/1/environ; fi; ${forwarded_env}cd $escaped_pwd 2>/dev/null || cd /var/www/html; if [ -f vendor/bin/$escaped_tool ]; then vendor/bin/$escaped_tool$escaped_args; else $escaped_tool$escaped_args; fi"

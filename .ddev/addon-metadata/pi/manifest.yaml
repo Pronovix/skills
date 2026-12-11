@@ -1,9 +1,9 @@
 name: pi
 repository: mxr576/ddev-pi
-version: 1.0.0-rc7
+version: 1.0.0-rc9
 dependencies:
     - trebormc/ddev-ai-ssh
-install_date: "2026-12-10T09:53:35+01:00"
+install_date: "2026-12-11T13:49:15+01:00"
 project_files:
     - commands/host/pi
     - docker-compose.pi.yaml
