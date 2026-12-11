@@ -1,0 +1,17 @@
+name: pi-pronovix
+repository: Pronovix/ddev-pi-pronovix
+version: 1.0.0-beta4
+dependencies:
+    - mxr576/ddev-pi
+install_date: "2026-12-10T09:53:37+01:00"
+project_files:
+    - pi/entrypoint.d/50-install-litellm.sh
+    - pi/entrypoint.d/50-install-pi-permission-system.sh
+    - pi/entrypoint.d/50-litellm-check.sh
+    - pi/entrypoint.d/60-litellm-discovery.sh
+    - pi/bashrc.d/50-litellm-check.sh
+    - pi/global/agent/extensions/pronovix-compliance-tracker.ts
+    - pi/global/agent/extensions/pronovix-pi-customizations.ts
+    - docker-compose.pi_pronovix.yaml
+global_files: []
+removal_actions: []

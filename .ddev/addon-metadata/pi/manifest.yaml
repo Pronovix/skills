@@ -1,0 +1,27 @@
+name: pi
+repository: mxr576/ddev-pi
+version: 1.0.0-rc7
+dependencies:
+    - trebormc/ddev-ai-ssh
+install_date: "2026-12-10T09:53:35+01:00"
+project_files:
+    - commands/host/pi
+    - docker-compose.pi.yaml
+    - pi/.gitignore
+    - pi/Dockerfile
+    - pi/ssh-config
+    - pi/entrypoint.sh
+    - pi/ddev-web-proxy
+    - pi/build.d/.gitkeep
+    - pi/build.d/10-clipboard.sh
+    - pi/clipboard-helper.py
+    - pi/entrypoint.d/.gitkeep
+    - pi/bashrc.d/.gitkeep
+    - pi/global/agent/extensions/web-service-commands.ts
+    - pi/project-defaults/settings.json
+    - pi/project-defaults/README.md
+global_files: []
+removal_actions:
+    - |
+      rm -rf ${DDEV_APPROOT}/.ddev/pi/global
+      echo "The .pi folder from project root and the pi-agent Docker volume is not removed automatically."

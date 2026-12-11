@@ -1,0 +1,83 @@
+#ddev-generated
+services:
+  pi:
+    container_name: ddev-${DDEV_SITENAME}-pi
+    image: ${BASE_IMAGE:-ubuntu:24.04}-${DDEV_SITENAME}-built
+    build:
+      context: ${DDEV_APPROOT}/.ddev/pi
+      dockerfile: Dockerfile
+      args:
+        BASE_IMAGE: ${BASE_IMAGE:-ubuntu:24.04}
+        PI_VERSION: ${PI_VERSION:-latest}
+        YQ_VERSION: ${YQ_VERSION:-latest}
+        USERNAME: pi
+        USER_UID: ${DDEV_UID:-1000}
+        USER_GID: ${DDEV_GID:-1000}
+    profiles:
+      - pi
+    user: "${DDEV_UID:-1000}:${DDEV_GID:-1000}"
+    working_dir: /var/www/html
+    entrypoint: ["/usr/local/bin/entrypoint.sh"]
+    stdin_open: true
+    healthcheck:
+      test: ["CMD-SHELL", "[ -f /tmp/.entrypoint_finished ] && pi --version || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+      start_interval: 2s
+    networks:
+      - default
+      - ddev_default
+    depends_on:
+      web:
+        condition: service_started
+    environment:
+      HOME: /home/pi
+      NPM_CONFIG_PREFIX: /home/pi/.npm-global
+      # Use explicit network-suppression defaults.
+      # PI_OFFLINE should already suppress network-dependent checks, but we
+      # also set the granular flags so the intent stays obvious and resilient
+      # if Pi changes how offline mode is interpreted in the future.
+      PI_OFFLINE: ${PI_OFFLINE:-1}
+      PI_SKIP_VERSION_CHECK: ${PI_SKIP_VERSION_CHECK:-1}
+      PI_TELEMETRY: ${PI_TELEMETRY:-0}
+      PI_VERSION: ${PI_VERSION:-latest}
+      TZ: ${TZ:-UTC}
+      IS_DDEV_PROJECT: ${IS_DDEV_PROJECT}
+      # Remote session clipboard sync via terminal OSC 52 sequence.
+      # Disabled by default (0) to avoid dual-emission with the host clipboard helper.
+      # The ddev pi host command automatically enables this (1) when python3 is missing on the host.
+      PI_CLIPBOARD_OSC52: ${PI_CLIPBOARD_OSC52:-0}
+      # Satisfy the Pi Coding Agent's clipboard display detection on Linux.
+      # The agent guards executing xclip/xsel/wl-copy behind checks for
+      # DISPLAY or WAYLAND_DISPLAY. Defining a dummy DISPLAY enables the
+      # Linux clipboard utility path so our custom interceptors can work.
+      DISPLAY: ":0"
+    volumes:
+      - pi-agent:/home/pi/.pi
+      - ${DDEV_APPROOT}:/var/www/html
+      - ${DDEV_APPROOT}/.ddev/pi/global/agent:/home/pi/.pi/agent
+      # bashrc.d/ extensibility seam: scripts placed here are sourced by
+      # ~/.bashrc in sorted order on every interactive shell login.
+      # Changes become active after "ddev restart" without rebuilding the image.
+      - ${DDEV_APPROOT}/.ddev/pi/bashrc.d:/home/pi/.bashrc.d:ro
+      # entrypoint.d/ extensibility seam: scripts placed here are discovered
+      # and executed by entrypoint.sh in lexicographic order on every container
+      # startup. Naming convention: 00-09 core, 10-49 infrastructure,
+      # 50-89 tools, 90-99 overrides.
+      - ${DDEV_APPROOT}/.ddev/pi/entrypoint.d:/home/pi/.entrypoint.d:ro
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: "no"
+
+volumes:
+  pi-agent:
+
+networks:
+  ddev_default:
+    external: true

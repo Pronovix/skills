@@ -1,0 +1,8 @@
+# Installs the QA tools on every start. Each step skips work that is already
+# done, so a restart stays fast. See CODING_STANDARDS.md.
+hooks:
+  post-start:
+    - exec: composer install --no-interaction --no-progress
+    # npm ci reinstalls from scratch, so run it only when the lock file is newer.
+    - exec: '[ node_modules/.package-lock.json -nt package-lock.json ] || npm ci --no-fund --no-audit'
+    - exec: bin/install-qa-tools.sh

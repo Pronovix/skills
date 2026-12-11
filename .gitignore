@@ -9,3 +9,6 @@
 
 # QA binaries (bin/install-qa-tools.sh)
 /.tools/
+
+# DDEV local overrides
+/.ddev/docker-compose.pi_override.yaml

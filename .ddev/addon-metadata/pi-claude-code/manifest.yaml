@@ -1,0 +1,13 @@
+name: pi-claude-code
+repository: mxr576/ddev-pi-claude-code
+version: 1.0.0-alpha1
+dependencies:
+    - mxr576/ddev-pi
+install_date: "2026-12-10T09:53:49+01:00"
+project_files:
+    - docker-compose.pi-claude-code.yaml
+    - commands/host/pi-claude-login
+    - pi/build.d/50-claude-code.sh
+    - pi/entrypoint.d/50-pi-claude-code.sh
+global_files: []
+removal_actions: []

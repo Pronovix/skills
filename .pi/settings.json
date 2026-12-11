@@ -1,0 +1,12 @@
+{
+  "theme": "dark",
+  "enabledModels": [
+    "*"
+  ],
+  "defaultThinkingLevel": "medium",
+  "collapseChangelog": true,
+  "enableInstallTelemetry": false,
+  "terminal": {
+    "showTerminalProgress": true
+  }
+}

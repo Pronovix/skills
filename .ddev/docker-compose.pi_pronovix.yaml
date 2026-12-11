@@ -1,0 +1,19 @@
+#ddev-generated
+services:
+  pi:
+    environment:
+      PI_VERSION: ${PI_VERSION:-^1.5.0}
+      PI_PROVIDER_LITELLM_VERSION: ${PI_PROVIDER_LITELLM_VERSION:-^4.9.0}
+      PI_PERMISSION_SYSTEM_VERSION: ${PI_PERMISSION_SYSTEM_VERSION:-^42.2.0}
+      LITELLM_BASE_URL: ${LITELLM_BASE_URL:-https://llm.pronovix.net}
+      # PI_OFFLINE (set globally by ddev-pi) blocks all Pi core network calls,
+      # including automatic LiteLLM model catalog discovery. LITELLM_OFFLINE is
+      # a separate, provider-specific switch that pi-provider-litellm (>=4.9.0)
+      # honours independently of PI_OFFLINE, so model discovery against the
+      # trusted, pre-configured LiteLLM proxy can still happen explicitly (see
+      # pi/entrypoint.d/60-litellm-discovery.sh). Set to 1 to disable discovery
+      # entirely and rely on cached models only.
+      LITELLM_OFFLINE: ${LITELLM_OFFLINE:-0}
+      # Discovery fetch timeout in ms for the explicit startup refresh below;
+      # 0 disables automatic discovery entirely.
+      LITELLM_DISCOVERY_TIMEOUT_MS: ${LITELLM_DISCOVERY_TIMEOUT_MS:-5000}
