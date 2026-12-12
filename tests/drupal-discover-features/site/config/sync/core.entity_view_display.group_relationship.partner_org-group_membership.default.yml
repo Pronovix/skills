@@ -1,0 +1,23 @@
+uuid: b4bcda1f-fefe-4294-b839-178c8cc7a6ff
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.group_relationship.partner_org-group_membership.group_roles
+    - group.relationship_type.partner_org-group_membership
+id: group_relationship.partner_org-group_membership.default
+targetEntityType: group_relationship
+bundle: partner_org-group_membership
+mode: default
+content:
+  group_roles:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: false
+    third_party_settings: {  }
+    weight: -4
+    region: content
+hidden:
+  entity_id: true
+  uid: true

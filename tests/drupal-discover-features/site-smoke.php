@@ -165,6 +165,28 @@ function main(bool $update, bool $keep): int
 
         echo "ok - the inventory matches inventory.expected.json\n";
 
+        // Verify inventory.php when config_sync_directory does not exist (config_drift === null).
+        chmod(dirname($settings), 0o755);
+        chmod($settings, 0o644);
+        $settingsContent = (string) file_get_contents($settings);
+        file_put_contents($settings, str_replace("'../config/sync'", "'../config/missing'", $settingsContent));
+
+        $noSyncOutput = run([$drush, 'php:script', INVENTORY], $root);
+        $noSyncInventory = json_decode($noSyncOutput, true, 512, JSON_THROW_ON_ERROR);
+        if (!is_array($noSyncInventory)) {
+            throw new RuntimeException('inventory.php did not print a JSON object without config_sync.');
+        }
+
+        if (!array_key_exists('config_drift', $noSyncInventory) || null !== $noSyncInventory['config_drift']) {
+            throw new RuntimeException('Expected null config_drift when config_sync_directory is missing.');
+        }
+
+        if ($noSyncInventory['extensions'] !== $inventory['extensions']) {
+            throw new RuntimeException('extensions (including contrib configs/config_entities/access) changed when config_sync_directory was missing.');
+        }
+
+        echo "ok - the inventory works when config_sync is missing\n";
+
         return 0;
     } finally {
         if ($keep) {

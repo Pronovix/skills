@@ -165,8 +165,9 @@ $tests = [];
 
 $tests['without a catalog, every item is on the frontier'] = static function (): void {
     $data = frontier();
-    same(['custom' => 3, 'contrib' => 4, 'bundles' => 8, 'roles' => 3, 'workflows' => 1, 'items' => 19, 'mapped' => 0, 'excluded' => 0, 'unmapped' => 19], $data['counts'], 'counts');
-    same(['acme_api', 'acme_theme', 'acme_tools'], at($data, 'batches.0'), 'one batch of the unmapped extensions');
+    same(['custom' => 3, 'contrib' => 9, 'bundles' => 10, 'roles' => 4, 'workflows' => 1, 'items' => 27, 'mapped' => 0, 'excluded' => 0, 'unmapped' => 27], $data['counts'], 'counts');
+    same(['acme_api', 'acme_theme', 'acme_tools'], at($data, 'batches.code.0'), 'one batch of the unmapped custom extensions');
+    same(['config_split', 'eck', 'entity', 'entity_reference_revisions', 'externalauth', 'flexible_permissions', 'group', 'paragraphs', 'samlauth'], at($data, 'batches.contrib.0'), 'one batch of the unmapped contrib projects');
     same(['extension:acme_tools'], $data['local'], 'the custom module of the active split');
     same(['only_active' => [], 'only_sync' => [], 'different' => []], $data['config_drift'], 'drift passes through');
 };
@@ -182,7 +183,8 @@ $tests['catalog tokens map items by config name, machine name, alias, and glob']
     same('mapped', $statuses['workflow:editorial'] ?? null, 'workflow by config name');
     same('unmapped', $statuses['bundle:thing.gadget'] ?? null, 'a token that names another bundle');
     same(['extension:acme_theme', 'extension:acme_tools'], array_values(array_filter(is_array($data['frontier']) ? $data['frontier'] : [], static fn(mixed $key): bool => is_string($key) && str_starts_with($key, 'extension:'))), 'unmapped extensions');
-    same([['acme_theme', 'acme_tools']], $data['batches'], 'frontier batches skip mapped extensions');
+    same(['acme_theme', 'acme_tools'], at($data, 'batches.code.0'), 'frontier code batches skip mapped extensions');
+    same(['config_split', 'eck', 'entity', 'entity_reference_revisions', 'externalauth', 'flexible_permissions', 'group', 'samlauth'], at($data, 'batches.contrib.0'), 'frontier contrib batches skip mapped projects');
 };
 
 $tests['the ID of an entity type without bundles maps its bundle item'] = static function (): void {
@@ -202,6 +204,7 @@ $tests['exclusions leave the frontier, and stale exclusions are reported'] = sta
     $state = write('state.json', (string) json_encode(['excluded' => [
         ['item' => 'bundle:node.page', 'disposition' => 'brochureware', 'reason' => 'Editorial pages.'],
         ['item' => 'extension:acme_tools', 'disposition' => 'local', 'reason' => 'Local split only.'],
+        ['item' => 'contrib:config_split', 'disposition' => 'local', 'reason' => 'Local split only.'],
         ['item' => 'extension:acme_api', 'disposition' => 'plumbing', 'reason' => 'Now mapped.'],
         ['item' => 'extension:acme_gone', 'disposition' => 'sediment', 'reason' => 'Removed.'],
     ]]));
@@ -209,26 +212,120 @@ $tests['exclusions leave the frontier, and stale exclusions are reported'] = sta
     $statuses = statuses($data);
     same('excluded', $statuses['bundle:node.page'] ?? null, 'excluded bundle');
     same('excluded', $statuses['extension:acme_tools'] ?? null, 'local module');
+    same('excluded', $statuses['contrib:config_split'] ?? null, 'excluded contrib project');
     same('mapped', $statuses['extension:acme_api'] ?? null, 'the catalog wins over an exclusion');
     same(['extension:acme_api', 'extension:acme_gone'], $data['stale'], 'mapped and missing exclusions are stale');
-    same([['acme_theme']], $data['batches'], 'batches skip excluded extensions');
+    same([['acme_theme']], at($data, 'batches.code'), 'code batches skip excluded extensions');
+    same([['eck', 'entity', 'entity_reference_revisions', 'externalauth', 'flexible_permissions', 'group', 'samlauth']], at($data, 'batches.contrib'), 'contrib batches skip excluded projects');
 };
 
-$tests['--scope=all batches every custom extension, evenly'] = static function (): void {
-    same([['acme_api', 'acme_theme'], ['acme_tools']], frontier(['--scope=all', '--batch-size=2'])['batches'], 'batches of 2');
-    same([['acme_api'], ['acme_theme'], ['acme_tools']], frontier(['--scope=all', '--batch-size=1'])['batches'], 'batches of 1');
+$tests['non-core role entity types use role:{entity_type}.{id} and map by config name'] = static function (): void {
+    $inventory = json_decode((string) file_get_contents(INVENTORY), true, 512, JSON_THROW_ON_ERROR);
+    if (!is_array($inventory) || !is_array($inventory['roles'] ?? null)) {
+        throw new AssertionError('Invalid fixture inventory');
+    }
+
+    $inventory['roles'][] = [
+        'entity_type' => 'group_role',
+        'id' => 'project-outsider',
+        'label' => 'Outsider',
+        'provider' => 'group',
+        'config' => 'group.role.project-outsider',
+        'is_admin' => false,
+        'permissions' => ['view group'],
+    ];
+    $inventoryJson = json_encode($inventory, JSON_THROW_ON_ERROR);
+
+    $unmappedResult = runCli([], $inventoryJson);
+    same(0, $unmappedResult['exit'], $unmappedResult['stderr']);
+    $unmapped = json_decode($unmappedResult['stdout'], true, 512, JSON_THROW_ON_ERROR);
+    if (!is_array($unmapped)) {
+        throw new AssertionError('Not JSON');
+    }
+
+    /** @var array<string, mixed> $unmapped */
+    same('unmapped', statuses($unmapped)['role:group_role.project-outsider'] ?? null, 'non-core role key');
+
+    $index = write('GROUP_INDEX.md', "| Term | Definition | System Backing |\n|:--|:--|:--|\n| **Outsider** | Group outsider. | `group.role.project-outsider` |\n");
+    $mappedResult = runCli(['--index=' . $index], $inventoryJson);
+    same(0, $mappedResult['exit'], $mappedResult['stderr']);
+    $mapped = json_decode($mappedResult['stdout'], true, 512, JSON_THROW_ON_ERROR);
+    if (!is_array($mapped)) {
+        throw new AssertionError('Not JSON');
+    }
+
+    /** @var array<string, mixed> $mapped */
+    same('mapped', statuses($mapped)['role:group_role.project-outsider'] ?? null, 'non-core role mapped by config name');
+
+    $indexByTypeId = write('GROUP_TYPE_ID_INDEX.md', "| Term | Definition | System Backing |\n|:--|:--|:--|\n| **Outsider** | Group outsider. | `group_role.project-outsider` |\n");
+    $mappedByTypeId = runCli(['--index=' . $indexByTypeId], $inventoryJson);
+    same(0, $mappedByTypeId['exit'], $mappedByTypeId['stderr']);
+    $mappedTypeIdData = json_decode($mappedByTypeId['stdout'], true, 512, JSON_THROW_ON_ERROR);
+    if (!is_array($mappedTypeIdData)) {
+        throw new AssertionError('Not JSON');
+    }
+
+    /** @var array<string, mixed> $mappedTypeIdData */
+    same('mapped', statuses($mappedTypeIdData)['role:group_role.project-outsider'] ?? null, 'non-core role mapped by entity_type.id');
+
+    $inventory['core_config_entities'] = new \stdClass();
+    $emptyCoreResult = runCli(['--slice=data'], json_encode($inventory, JSON_THROW_ON_ERROR));
+    same(0, $emptyCoreResult['exit'], $emptyCoreResult['stderr']);
+    same(true, str_contains($emptyCoreResult['stdout'], '"core_config_entities": {}'), 'empty core_config_entities encodes as {} in --slice=data');
+
+    $liveBareIdIndex = write('LIVE_GROUP_ROLE_ID.md', "| Term | Definition | System Backing |\n|:--|:--|:--|\n| **Group Member** | Member role. | `partner_org-member` |\n");
+    same('mapped', statuses(frontier(['--index=' . $liveBareIdIndex]))['role:group_role.partner_org-member'] ?? null, 'live non-core role mapped by bare id');
+};
+
+$tests['--scope=all batches custom extensions and contrib projects evenly'] = static function (): void {
+    $byTwo = frontier(['--scope=all', '--batch-size=2']);
+    same([['acme_api', 'acme_theme'], ['acme_tools']], at($byTwo, 'batches.code'), 'code batches of 2');
+    same([['config_split', 'eck'], ['entity', 'entity_reference_revisions'], ['externalauth', 'flexible_permissions'], ['group', 'paragraphs'], ['samlauth']], at($byTwo, 'batches.contrib'), 'contrib batches of 2');
+    same([['acme_api'], ['acme_theme'], ['acme_tools']], at(frontier(['--scope=all', '--batch-size=1']), 'batches.code'), 'code batches of 1');
 };
 
 $tests['--slice gives one batch or one lens its part of the inventory'] = static function (): void {
     $code = frontier(['--scope=all', '--batch-size=2', '--slice=code:2']);
     same(['acme_tools'], array_column(is_array($code['custom']) ? $code['custom'] : [], 'name'), 'batch 2 code');
     same(['acme_tools'], array_column(is_array($code['extensions']) ? $code['extensions'] : [], 'name'), 'batch 2 extensions');
-    same(['entity_types', 'bundles', 'workflows', 'contrib'], array_keys(frontier(['--slice=data'])), 'data lens');
+    $contrib = frontier(['--scope=all', '--batch-size=2', '--slice=contrib:1']);
+    same(['contrib'], array_keys($contrib), 'contrib slice keys');
+    same(['config_split', 'eck'], array_column(is_array($contrib['contrib']) ? $contrib['contrib'] : [], 'project'), 'batch 1 contrib');
+    $data = frontier(['--slice=data']);
+    same(['entity_types', 'bundles', 'workflows', 'core_config_entities'], array_keys($data), 'data lens');
+    same(['paragraph.preview'], at($data, 'core_config_entities.entity_view_mode'), 'data lens keeps non-default core config entities');
     $access = frontier(['--slice=access']);
-    same(['roles', 'custom'], array_keys($access), 'access lens');
+    same(['roles', 'custom', 'contrib_access'], array_keys($access), 'access lens');
     same(['name', 'path', 'routes', 'permissions'], array_keys(is_array(at($access, 'custom.0')) ? at($access, 'custom.0') : []), 'access lens keeps the path, routes, and permissions only');
     same('modules/custom/acme_api', at($access, 'custom.0.path'), 'access lens gives the extension path');
     same(['acme_api'], array_column(is_array($access['custom']) ? $access['custom'] : [], 'name'), 'access lens drops extensions without routes or permissions');
+    same(['eck', 'entity', 'group'], array_column(is_array($access['contrib_access']) ? $access['contrib_access'] : [], 'project'), 'access lens keeps only contrib projects with access participants');
+    same(['project', 'path', 'extensions', 'access'], array_keys(is_array(at($access, 'contrib_access.0')) ? at($access, 'contrib_access.0') : []), 'contrib_access entries have expected keys');
+
+    $synthetic = json_decode((string) file_get_contents(INVENTORY), true, 512, JSON_THROW_ON_ERROR);
+    if (!is_array($synthetic) || !is_array($synthetic['extensions'] ?? null) || !is_array($synthetic['extensions']['contrib'] ?? null)) {
+        throw new AssertionError('Invalid fixture inventory');
+    }
+
+    foreach ($synthetic['extensions']['contrib'] as &$proj) {
+        if (!is_array($proj)) {
+            continue;
+        }
+
+        if ('config_split' === ($proj['project'] ?? null)) {
+            $proj['access'] = ['hooks' => [], 'access_checks' => ['access_check.config_split'], 'auth_providers' => []];
+        } elseif ('samlauth' === ($proj['project'] ?? null)) {
+            $proj['access'] = ['hooks' => [], 'access_checks' => [], 'auth_providers' => ['samlauth']];
+        }
+    }
+
+    unset($proj);
+    $accessSynthetic = json_decode(runCli(['--slice=access'], json_encode($synthetic, JSON_THROW_ON_ERROR))['stdout'], true, 512, JSON_THROW_ON_ERROR);
+    if (!is_array($accessSynthetic)) {
+        throw new AssertionError('Not JSON');
+    }
+
+    same(['config_split', 'eck', 'entity', 'group', 'samlauth'], array_column(is_array($accessSynthetic['contrib_access'] ?? null) ? $accessSynthetic['contrib_access'] : [], 'project'), 'contrib_access keeps access_checks-only and auth_providers-only projects');
 };
 
 $tests['--summary drops items, and keeps the rest of the report'] = static function (): void {
@@ -253,7 +350,8 @@ $tests['errors exit 1, usage errors exit 2'] = static function (): void {
     same(2, runCli(['--bogus=1'])['exit'], 'an unknown option');
     same(2, runCli(['--batch-size=0'])['exit'], 'a batch size of 0');
     same(2, runCli(['--scope=some'])['exit'], 'an unknown scope');
-    same(2, runCli(['--slice=code:9'])['exit'], 'a batch that does not exist');
+    same(2, runCli(['--slice=code:9'])['exit'], 'a code batch that does not exist');
+    same(2, runCli(['--slice=contrib:9'])['exit'], 'a contrib batch that does not exist');
     same(2, runCli(['--slice=everything'])['exit'], 'an unknown slice');
     same(2, runCli(['--summary', '--slice=data'])['exit'], '--summary with --slice');
     same(0, runCli(['--help'], '')['exit'], '--help');

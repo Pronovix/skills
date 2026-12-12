@@ -26,7 +26,9 @@ declare(strict_types=1);
  *   drupal          version, profile, config_sync (the directory as settings.php gives it,
  *                   or null).
  *   extensions      custom: [{name, type, label, package, path, dependencies}].
- *                   contrib: [{project, version, path, extensions}].
+ *                   contrib: [{project, version, path, extensions, config_entities
+ *                   [{entity_type, id, label, status, config}], configs [{name, status}],
+ *                   access {hooks, access_checks, auth_providers}}].
  *                   core: enabled core extension names.
  *                   An extension is custom when its path has no "/contrib/" segment, is
  *                   outside core/, and info.yml has no project key (Drupal.org packaging).
@@ -42,13 +44,17 @@ declare(strict_types=1);
  *                   config entity (node.type.page), or null.
  *   custom          [{name, routes [{name, path, access {requirement: value}}],
  *                   permissions, hooks, event_listeners [{event, listener}], plugins
- *                   {manager: [plugin id]}, services}]: one entry per enabled custom
+ *                   {manager: [plugin id]}, services, config_entities [{entity_type,
+ *                   id, label, status, config}]}]: one entry per enabled custom
  *                   extension. A route belongs to an extension when its controller,
  *                   form, or access class is in the extension namespace, its name starts
  *                   with "{extension}.", or it is an "entity.{type}." route of an entity
  *                   type that the extension provides.
- *   roles           [{id, label, is_admin, permissions}].
+ *   roles           [{entity_type, id, label, provider, config, is_admin, permissions}]:
+ *                   every permission-bearing config entity type.
  *   workflows       [{id, label, type, states, transitions [{id, from, to}], bundles}].
+ *   core_config_entities
+ *                   {entity_type_id: [id, ...]} for non-default core config entities.
  *   config_splits   [{id, label, status, modules, themes}].
  *   config_names    The names of the active configuration, sorted.
  *   config_drift    {only_active, only_sync, different}: the config names that differ
@@ -61,6 +67,9 @@ declare(strict_types=1);
 
 namespace DrupalDiscoverFeatures\Inventory;
 
+use Drupal\Component\Serialization\Yaml;
+use Drupal\Core\Access\CheckProviderInterface;
+use Drupal\Core\Authentication\AuthenticationCollectorInterface;
 use Drupal\Core\Config\Entity\ConfigEntityInterface;
 use Drupal\Core\Config\Entity\ConfigEntityTypeInterface;
 use Drupal\Core\Config\StorageComparer;
@@ -75,10 +84,15 @@ use Drupal\Core\Field\FieldDefinitionInterface;
 use Drupal\Core\KeyValueStore\KeyValueFactoryInterface;
 use Drupal\Core\Routing\RouteProviderInterface;
 use Drupal\Core\Site\Settings;
+use ReflectionObject;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Throwable;
 
 /** Route requirements that are not access checks. */
 const NON_ACCESS_REQUIREMENTS = ['_format', '_method', '_content_type_format', '_module_dependencies'];
+
+/** Core config entity types already represented by fields, displays, or workflows. */
+const EXCLUDED_CONFIG_ENTITY_TYPES = ['workflow', 'field_config', 'field_storage_config', 'entity_view_display', 'entity_form_display', 'base_field_override'];
 
 /**
  * The code facts of one custom extension.
@@ -103,6 +117,9 @@ final class CustomCode
     /** @var list<string> */
     public array $services = [];
 
+    /** @var list<array{entity_type: string, id: string, label: string, status: bool, config: string}> */
+    public array $configEntities = [];
+
     public function __construct(public readonly string $name) {}
 
     /**
@@ -112,6 +129,7 @@ final class CustomCode
     {
         usort($this->routes, static fn(array $a, array $b): int => $a['name'] <=> $b['name']);
         usort($this->eventListeners, static fn(array $a, array $b): int => [$a['event'], $a['listener']] <=> [$b['event'], $b['listener']]);
+        usort($this->configEntities, static fn(array $a, array $b): int => $a['config'] <=> $b['config']);
         ksort($this->plugins);
         $plugins = array_map(static function (array $ids): array {
             sort($ids);
@@ -127,6 +145,7 @@ final class CustomCode
             'event_listeners' => $this->eventListeners,
             'plugins' => (object) $plugins,
             'services' => sortedUnique($this->services),
+            'config_entities' => $this->configEntities,
         ];
     }
 }
@@ -528,26 +547,457 @@ function idOwner(string $id, array $names): ?string
 }
 
 /**
- * @return list<array<string, mixed>>
+ * @return array{roles: list<array<string, mixed>>, entity_types: list<string>}
  */
 function roles(): array
 {
     $roles = [];
-    foreach (entityTypeManager()->getStorage('user_role')->loadMultiple() as $role) {
-        $permissions = method_exists($role, 'getPermissions') ? $role->getPermissions() : [];
-        $permissions = is_array($permissions) ? array_values(array_filter($permissions, is_string(...))) : [];
-        sort($permissions);
-        $roles[] = [
-            'id' => (string) $role->id(),
-            'label' => (string) $role->label(),
-            'is_admin' => method_exists($role, 'isAdmin') && true === $role->isAdmin(),
-            'permissions' => $permissions,
+    $roleEntityTypes = [];
+    $factory = \Drupal::configFactory();
+    foreach (entityTypeManager()->getDefinitions() as $entityTypeId => $type) {
+        if (!$type instanceof ConfigEntityTypeInterface) {
+            continue;
+        }
+
+        $prefix = $type->getConfigPrefix();
+        $propertiesToExport = $type->getPropertiesToExport();
+        $exportsPermissions = is_array($propertiesToExport)
+            && (in_array('permissions', $propertiesToExport, true) || array_key_exists('permissions', $propertiesToExport));
+        $idKey = $type->getKey('id');
+        $labelKey = $type->getKey('label');
+
+        foreach ($factory->listAll($prefix . '.') as $configName) {
+            if (!is_string($configName)) {
+                continue;
+            }
+
+            $data = $factory->get($configName)->getRawData();
+            if (!array_key_exists('permissions', $data) || !is_array($data['permissions']) || !array_is_list($data['permissions'])) {
+                continue;
+            }
+
+            $permissions = [];
+            $allStrings = true;
+            foreach ($data['permissions'] as $permission) {
+                if (!is_string($permission)) {
+                    $allStrings = false;
+                    break;
+                }
+
+                $permissions[] = $permission;
+            }
+
+            if (!$allStrings || (!$exportsPermissions && [] === $permissions)) {
+                continue;
+            }
+
+            sort($permissions);
+            $id = is_string($idKey) && '' !== $idKey && is_scalar($data[$idKey] ?? null)
+                ? (string) $data[$idKey]
+                : substr($configName, strlen($prefix . '.'));
+            $label = is_string($labelKey) && '' !== $labelKey && is_scalar($data[$labelKey] ?? null)
+                ? (string) $data[$labelKey]
+                : $id;
+            $roleEntityTypes[$entityTypeId] = true;
+            $roles[] = [
+                'entity_type' => $entityTypeId,
+                'id' => $id,
+                'label' => $label,
+                'provider' => $type->getProvider(),
+                'config' => $configName,
+                'is_admin' => true === ($data['is_admin'] ?? false),
+                'permissions' => $permissions,
+            ];
+        }
+    }
+
+    usort($roles, static fn(array $a, array $b): int => [$a['entity_type'], $a['id']] <=> [$b['entity_type'], $b['id']]);
+
+    return ['roles' => $roles, 'entity_types' => array_keys($roleEntityTypes)];
+}
+
+/**
+ * Strips uuid and _core and sorts associative keys recursively for install comparison.
+ *
+ * @param array<mixed> $data
+ *
+ * @return array<mixed>
+ */
+function normalizeConfigData(array $data): array
+{
+    unset($data['uuid'], $data['_core']);
+
+    return sortAssociativeKeys($data);
+}
+
+/**
+ * @param array<mixed> $data
+ *
+ * @return array<mixed>
+ */
+function sortAssociativeKeys(array $data): array
+{
+    foreach ($data as $key => $value) {
+        if (is_array($value)) {
+            $data[$key] = sortAssociativeKeys($value);
+        }
+    }
+
+    if (!array_is_list($data)) {
+        ksort($data);
+    }
+
+    return $data;
+}
+
+/**
+ * Indexes config/install and config/optional YAML files for enabled core extensions.
+ *
+ * @param array<string, Extension> $enabled
+ *
+ * @return array<string, list<string>> config_name => [file_path, ...]
+ */
+function coreDefaultConfigFiles(array $enabled): array
+{
+    $files = [];
+    foreach ($enabled as $extension) {
+        if ('core' !== origin($extension)) {
+            continue;
+        }
+
+        foreach (['config/install', 'config/optional'] as $subDir) {
+            $dir = $extension->getPath() . '/' . $subDir;
+            if (!is_dir($dir)) {
+                continue;
+            }
+
+            $matched = glob($dir . '/*.yml');
+            foreach (is_array($matched) ? $matched : [] as $file) {
+                $name = basename($file, '.yml');
+                $files[$name][] = $file;
+            }
+        }
+    }
+
+    return $files;
+}
+
+/**
+ * Checks whether active config data matches any of the given default YAML files.
+ *
+ * @param array<mixed> $activeData
+ * @param list<string> $files
+ */
+function matchesDefaultConfig(array $activeData, array $files): bool
+{
+    $normalizedActive = normalizeConfigData($activeData);
+    foreach ($files as $file) {
+        $raw = file_get_contents($file);
+        if (false === $raw) {
+            continue;
+        }
+
+        try {
+            $decoded = Yaml::decode($raw);
+        } catch (Throwable) {
+            continue;
+        }
+
+        if (is_array($decoded) && $normalizedActive === normalizeConfigData($decoded)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * Collects non-bundle, non-role, non-workflow config entities for contrib, custom, and core.
+ *
+ * @param array<string, Extension> $enabled
+ * @param array<string, string> $contribByExt extension => project
+ * @param list<string> $roleEntityTypes
+ *
+ * @return array{
+ *   contrib: array<string, list<array{entity_type: string, id: string, label: string, status: bool, config: string}>>,
+ *   custom: array<string, list<array{entity_type: string, id: string, label: string, status: bool, config: string}>>,
+ *   core: array<string, list<string>>,
+ *   covered: array<string, true>
+ * }
+ */
+function configEntities(array $enabled, array $contribByExt, array $roleEntityTypes): array
+{
+    $excludedTypes = array_flip([...EXCLUDED_CONFIG_ENTITY_TYPES, ...$roleEntityTypes]);
+    $factory = \Drupal::configFactory();
+    $coreDefaults = null;
+    $contrib = [];
+    $custom = [];
+    $core = [];
+    $covered = [];
+
+    foreach (entityTypeManager()->getDefinitions() as $entityTypeId => $type) {
+        $entityTypeId = (string) $entityTypeId;
+        if (!$type instanceof ConfigEntityTypeInterface || null !== $type->getBundleOf() || isset($excludedTypes[$entityTypeId])) {
+            continue;
+        }
+
+        $prefix = $type->getConfigPrefix();
+        $idKey = $type->getKey('id');
+        $labelKey = $type->getKey('label');
+        $statusKey = $type->getKey('status');
+        $statusField = is_string($statusKey) && '' !== $statusKey ? $statusKey : 'status';
+        $provider = $type->getProvider();
+        $providerOrigin = isset($enabled[$provider]) ? origin($enabled[$provider]) : 'core';
+
+        foreach ($factory->listAll($prefix . '.') as $configName) {
+            if (!is_string($configName)) {
+                continue;
+            }
+
+            $data = $factory->get($configName)->getRawData();
+            $id = is_string($idKey) && '' !== $idKey && is_scalar($data[$idKey] ?? null)
+                ? (string) $data[$idKey]
+                : substr($configName, strlen($prefix . '.'));
+            $label = is_string($labelKey) && '' !== $labelKey && is_scalar($data[$labelKey] ?? null)
+                ? (string) $data[$labelKey]
+                : $id;
+            $status = is_bool($data[$statusField] ?? null) ? $data[$statusField] : true;
+
+            if ('contrib' === $providerOrigin && isset($contribByExt[$provider])) {
+                $covered[$configName] = true;
+                $contrib[$contribByExt[$provider]][] = [
+                    'entity_type' => $entityTypeId,
+                    'id' => $id,
+                    'label' => $label,
+                    'status' => $status,
+                    'config' => $configName,
+                ];
+            } elseif ('custom' === $providerOrigin) {
+                $covered[$configName] = true;
+                $custom[$provider][] = [
+                    'entity_type' => $entityTypeId,
+                    'id' => $id,
+                    'label' => $label,
+                    'status' => $status,
+                    'config' => $configName,
+                ];
+            } else {
+                $coreDefaults ??= coreDefaultConfigFiles($enabled);
+                if (!matchesDefaultConfig($data, $coreDefaults[$configName] ?? [])) {
+                    $core[$entityTypeId][] = $id;
+                }
+            }
+        }
+    }
+
+    foreach ($contrib as &$list) {
+        usort($list, static fn(array $a, array $b): int => $a['config'] <=> $b['config']);
+    }
+
+    unset($list);
+    foreach ($custom as &$list) {
+        usort($list, static fn(array $a, array $b): int => $a['config'] <=> $b['config']);
+    }
+
+    unset($list);
+    foreach ($core as &$ids) {
+        sort($ids);
+    }
+
+    unset($ids);
+    ksort($core);
+
+    return ['contrib' => $contrib, 'custom' => $custom, 'core' => $core, 'covered' => $covered];
+}
+
+/**
+ * Compares simple active configs of a contrib project's extensions against config/install.
+ *
+ * @param list<string> $projectExtensions
+ * @param array<string, Extension> $enabled
+ * @param list<string> $configNames
+ * @param array<string, true> $coveredConfigs
+ *
+ * @return list<array{name: string, status: string}>
+ */
+function contribSimpleConfigs(array $projectExtensions, array $enabled, array $configNames, array $coveredConfigs): array
+{
+    $factory = \Drupal::configFactory();
+    $configs = [];
+    foreach ($configNames as $configName) {
+        if (isset($coveredConfigs[$configName])) {
+            continue;
+        }
+
+        $matchedExt = null;
+        foreach ($projectExtensions as $extName) {
+            if (str_starts_with($configName, $extName . '.')) {
+                $matchedExt = $extName;
+                break;
+            }
+        }
+
+        if (null === $matchedExt) {
+            continue;
+        }
+
+        $installFiles = [];
+        foreach ([$matchedExt, ...$projectExtensions] as $extName) {
+            $ext = $enabled[$extName] ?? null;
+            if (null === $ext) {
+                continue;
+            }
+
+            foreach (['config/install', 'config/optional'] as $subDir) {
+                $candidate = $ext->getPath() . '/' . $subDir . '/' . $configName . '.yml';
+                if (is_file($candidate)) {
+                    $installFiles[$candidate] = $candidate;
+                }
+            }
+        }
+
+        if ([] === $installFiles) {
+            $status = 'custom';
+        } else {
+            $activeData = $factory->get($configName)->getRawData();
+            $status = matchesDefaultConfig($activeData, array_values($installFiles)) ? 'default' : 'modified';
+        }
+
+        $configs[] = ['name' => $configName, 'status' => $status];
+    }
+
+    usort($configs, static fn(array $a, array $b): int => $a['name'] <=> $b['name']);
+
+    return $configs;
+}
+
+function isAccessHook(string $hook): bool
+{
+    return str_ends_with($hook, '_access') || in_array($hook, ['node_grants', 'node_access_records'], true);
+}
+
+/**
+ * Collects access hooks, access checks, and auth providers per contrib project.
+ *
+ * @param array<string, string> $contribByExt extension => project
+ *
+ * @return array<string, array{hooks: list<string>, access_checks: list<string>, auth_providers: list<string>}>
+ */
+function contribAccess(array $contribByExt): array
+{
+    $hooks = [];
+    $accessChecks = [];
+    $authProviders = [];
+    foreach (array_unique(array_values($contribByExt)) as $project) {
+        $hooks[$project] = [];
+        $accessChecks[$project] = [];
+        $authProviders[$project] = [];
+    }
+
+    if ([] === $contribByExt) {
+        return [];
+    }
+
+    $contribNamespaces = [];
+    foreach (array_keys($contribByExt) as $extName) {
+        $contribNamespaces['Drupal\\' . $extName . '\\'] = $extName;
+    }
+
+    $contribNames = array_keys($contribByExt);
+
+    // 1. Access hooks: Drupal 11.1+ compiles OOP and procedural hooks into hook_list.
+    $keyValue = \Drupal::service('keyvalue');
+    assert($keyValue instanceof KeyValueFactoryInterface);
+    $hookList = $keyValue->get('hook_data')->get('hook_list', []);
+    if (is_array($hookList) && [] !== $hookList) {
+        foreach ($hookList as $hook => $implementations) {
+            $hook = (string) $hook;
+            if (!isAccessHook($hook)) {
+                continue;
+            }
+
+            foreach (is_array($implementations) ? $implementations : [] as $module) {
+                if (is_string($module) && isset($contribByExt[$module])) {
+                    $hooks[$contribByExt[$module]][] = $hook;
+                }
+            }
+        }
+    } else {
+        $candidateHooks = ['entity_access', 'entity_create_access', 'entity_field_access', 'node_grants', 'node_access_records'];
+        foreach (array_keys(entityTypeManager()->getDefinitions()) as $entityTypeId) {
+            $candidateHooks[] = $entityTypeId . '_access';
+            $candidateHooks[] = $entityTypeId . '_create_access';
+        }
+
+        $moduleHandler = \Drupal::moduleHandler();
+        foreach (array_unique($candidateHooks) as $hook) {
+            $moduleHandler->invokeAllWith($hook, static function (callable $callable, string $module) use ($hook, $contribByExt, &$hooks): void {
+                if (isset($contribByExt[$module])) {
+                    $hooks[$contribByExt[$module]][] = $hook;
+                }
+            });
+        }
+    }
+
+    // 2. Auth providers from authentication_collector.
+    $container = \Drupal::getContainer();
+    if ($container->has('authentication_collector')) {
+        $collector = $container->get('authentication_collector');
+        if ($collector instanceof AuthenticationCollectorInterface) {
+            foreach ($collector->getSortedProviders() as $providerId => $provider) {
+                $owner = namespaceOwner($provider::class, $contribNamespaces);
+                if (null !== $owner && isset($contribByExt[$owner])) {
+                    $authProviders[$contribByExt[$owner]][] = (string) $providerId;
+                }
+            }
+        }
+    }
+
+    // 3. Access checks from access_manager's CheckProvider (which is private in the container).
+    if ($container->has('access_manager')) {
+        $accessManager = $container->get('access_manager');
+        if (is_object($accessManager)) {
+            $managerRef = new ReflectionObject($accessManager);
+            if ($managerRef->hasProperty('checkProvider')) {
+                $checkProvider = $managerRef->getProperty('checkProvider')->getValue($accessManager);
+                if ($checkProvider instanceof CheckProviderInterface) {
+                    $providerRef = new ReflectionObject($checkProvider);
+                    $checkIds = $providerRef->hasProperty('checkIds') ? $providerRef->getProperty('checkIds')->getValue($checkProvider) : [];
+                    foreach (is_array($checkIds) ? $checkIds : [] as $serviceId) {
+                        if (!is_string($serviceId)) {
+                            continue;
+                        }
+
+                        $class = null;
+                        try {
+                            $callable = $checkProvider->loadCheck($serviceId);
+                            if (is_array($callable) && is_object($callable[0] ?? null)) {
+                                $class = $callable[0]::class;
+                            }
+                        } catch (Throwable) {
+                            $class = null;
+                        }
+
+                        $owner = namespaceOwner($class ?? $serviceId, $contribNamespaces) ?? idOwner($serviceId, $contribNames);
+                        if (null !== $owner && isset($contribByExt[$owner])) {
+                            $accessChecks[$contribByExt[$owner]][] = $serviceId;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    $access = [];
+    foreach (array_keys($hooks) as $project) {
+        $access[$project] = [
+            'hooks' => sortedUnique($hooks[$project]),
+            'access_checks' => sortedUnique($accessChecks[$project]),
+            'auth_providers' => sortedUnique($authProviders[$project]),
         ];
     }
 
-    usort($roles, static fn(array $a, array $b): int => $a['id'] <=> $b['id']);
-
-    return $roles;
+    return $access;
 }
 
 /**
@@ -697,6 +1147,60 @@ function main(): void
     $extensions = extensions($enabled);
     $customNames = array_values(array_filter(array_column($extensions['custom'], 'name'), is_string(...)));
     $workflows = workflows();
+    $bundles = bundles($customNames, workflowBundles($workflows));
+    $roleData = roles();
+    $roles = $roleData['roles'];
+    $configNames = array_values(array_filter(\Drupal::configFactory()->listAll(), is_string(...)));
+
+    $contribByExt = [];
+    foreach ($extensions['contrib'] as $contribProject) {
+        $projectName = is_string($contribProject['project'] ?? null) ? $contribProject['project'] : '';
+        foreach (is_array($contribProject['extensions'] ?? null) ? $contribProject['extensions'] : [] as $extName) {
+            if (is_string($extName) && '' !== $projectName) {
+                $contribByExt[$extName] = $projectName;
+            }
+        }
+    }
+
+    $discoveredEntities = configEntities($enabled, $contribByExt, $roleData['entity_types']);
+    $coveredConfigs = $discoveredEntities['covered'];
+    foreach ($bundles as $bundle) {
+        if (is_string($bundle['config'] ?? null)) {
+            $coveredConfigs[$bundle['config']] = true;
+        }
+    }
+
+    foreach ($roles as $role) {
+        if (is_string($role['config'] ?? null)) {
+            $coveredConfigs[$role['config']] = true;
+        }
+    }
+
+    foreach ($workflows as $workflow) {
+        if (is_string($workflow['id'] ?? null)) {
+            $coveredConfigs['workflows.workflow.' . $workflow['id']] = true;
+        }
+    }
+
+    $contribAccessMap = contribAccess($contribByExt);
+    foreach ($extensions['contrib'] as &$project) {
+        $projectName = is_string($project['project'] ?? null) ? $project['project'] : '';
+        $projectExtensions = array_values(array_filter(is_array($project['extensions'] ?? null) ? $project['extensions'] : [], is_string(...)));
+        $project['config_entities'] = $discoveredEntities['contrib'][$projectName] ?? [];
+        $project['configs'] = contribSimpleConfigs($projectExtensions, $enabled, $configNames, $coveredConfigs);
+        $project['access'] = $contribAccessMap[$projectName] ?? ['hooks' => [], 'access_checks' => [], 'auth_providers' => []];
+    }
+
+    unset($project);
+
+    $custom = customCode($customNames);
+    foreach ($custom as &$entry) {
+        $name = is_string($entry['name'] ?? null) ? $entry['name'] : '';
+        $entry['config_entities'] = $discoveredEntities['custom'][$name] ?? [];
+    }
+
+    unset($entry);
+
     $directory = Settings::get('config_sync_directory');
 
     $output = [
@@ -707,12 +1211,13 @@ function main(): void
         ],
         'extensions' => $extensions,
         'entity_types' => entityTypes($customNames),
-        'bundles' => bundles($customNames, workflowBundles($workflows)),
-        'custom' => customCode($customNames),
-        'roles' => roles(),
+        'bundles' => $bundles,
+        'custom' => $custom,
+        'roles' => $roles,
         'workflows' => $workflows,
+        'core_config_entities' => (object) $discoveredEntities['core'],
         'config_splits' => configSplits(),
-        'config_names' => \Drupal::configFactory()->listAll(),
+        'config_names' => $configNames,
         'config_drift' => configDrift(),
     ];
 

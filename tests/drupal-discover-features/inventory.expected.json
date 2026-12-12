@@ -38,7 +38,22 @@
                 "path": "modules/contrib/config_split",
                 "extensions": [
                     "config_split"
-                ]
+                ],
+                "config_entities": [
+                    {
+                        "entity_type": "config_split",
+                        "id": "local",
+                        "label": "Local",
+                        "status": true,
+                        "config": "config_split.config_split.local"
+                    }
+                ],
+                "configs": [],
+                "access": {
+                    "hooks": [],
+                    "access_checks": [],
+                    "auth_providers": []
+                }
             },
             {
                 "project": "eck",
@@ -46,7 +61,50 @@
                 "path": "modules/contrib/eck",
                 "extensions": [
                     "eck"
-                ]
+                ],
+                "config_entities": [
+                    {
+                        "entity_type": "eck_entity_type",
+                        "id": "thing",
+                        "label": "Thing",
+                        "status": true,
+                        "config": "eck.eck_entity_type.thing"
+                    }
+                ],
+                "configs": [
+                    {
+                        "name": "eck.settings",
+                        "status": "default"
+                    }
+                ],
+                "access": {
+                    "hooks": [
+                        "jsonapi_entity_filter_access"
+                    ],
+                    "access_checks": [
+                        "access_check.eck_entity.add"
+                    ],
+                    "auth_providers": []
+                }
+            },
+            {
+                "project": "entity",
+                "version": "8.x-1.8",
+                "path": "modules/contrib/entity",
+                "extensions": [
+                    "entity"
+                ],
+                "config_entities": [],
+                "configs": [],
+                "access": {
+                    "hooks": [
+                        "jsonapi_entity_filter_access"
+                    ],
+                    "access_checks": [
+                        "access_checker.entity_revision"
+                    ],
+                    "auth_providers": []
+                }
             },
             {
                 "project": "entity_reference_revisions",
@@ -54,7 +112,78 @@
                 "path": "modules/contrib/entity_reference_revisions",
                 "extensions": [
                     "entity_reference_revisions"
-                ]
+                ],
+                "config_entities": [],
+                "configs": [],
+                "access": {
+                    "hooks": [],
+                    "access_checks": [],
+                    "auth_providers": []
+                }
+            },
+            {
+                "project": "externalauth",
+                "version": "2.0.15",
+                "path": "modules/contrib/externalauth",
+                "extensions": [
+                    "externalauth"
+                ],
+                "config_entities": [],
+                "configs": [],
+                "access": {
+                    "hooks": [],
+                    "access_checks": [],
+                    "auth_providers": []
+                }
+            },
+            {
+                "project": "flexible_permissions",
+                "version": "2.0.1",
+                "path": "modules/contrib/flexible_permissions",
+                "extensions": [
+                    "flexible_permissions"
+                ],
+                "config_entities": [],
+                "configs": [],
+                "access": {
+                    "hooks": [],
+                    "access_checks": [],
+                    "auth_providers": []
+                }
+            },
+            {
+                "project": "group",
+                "version": "3.3.5",
+                "path": "modules/contrib/group",
+                "extensions": [
+                    "gnode",
+                    "group"
+                ],
+                "config_entities": [],
+                "configs": [
+                    {
+                        "name": "group.settings",
+                        "status": "default"
+                    }
+                ],
+                "access": {
+                    "hooks": [
+                        "entity_access",
+                        "entity_field_access"
+                    ],
+                    "access_checks": [
+                        "access_check.group.installed_content",
+                        "access_check.group.member",
+                        "access_check.group.owns_content",
+                        "access_check.group.permission",
+                        "access_check.group_latest_revision",
+                        "access_check.group_relationship.create",
+                        "access_check.group_relationship.create_any",
+                        "access_check.group_relationship.create_any_entity",
+                        "access_check.group_relationship.create_entity"
+                    ],
+                    "auth_providers": []
+                }
             },
             {
                 "project": "paragraphs",
@@ -62,7 +191,39 @@
                 "path": "modules/contrib/paragraphs",
                 "extensions": [
                     "paragraphs"
-                ]
+                ],
+                "config_entities": [],
+                "configs": [
+                    {
+                        "name": "paragraphs.settings",
+                        "status": "default"
+                    }
+                ],
+                "access": {
+                    "hooks": [],
+                    "access_checks": [],
+                    "auth_providers": []
+                }
+            },
+            {
+                "project": "samlauth",
+                "version": "8.x-3.17",
+                "path": "modules/contrib/samlauth",
+                "extensions": [
+                    "samlauth"
+                ],
+                "config_entities": [],
+                "configs": [
+                    {
+                        "name": "samlauth.authentication",
+                        "status": "modified"
+                    }
+                ],
+                "access": {
+                    "hooks": [],
+                    "access_checks": [],
+                    "auth_providers": []
+                }
             }
         ],
         "core": [
@@ -77,6 +238,7 @@
             "minimal",
             "node",
             "olivero",
+            "options",
             "page_cache",
             "path_alias",
             "sqlite",
@@ -116,6 +278,24 @@
             "bundle_of": null,
             "bundle_entity_type": null,
             "admin_permission": "administer acme subscriptions"
+        },
+        {
+            "id": "group_relationship_type",
+            "label": "Group relationship type",
+            "group": "configuration",
+            "provider": "group",
+            "bundle_of": "group_relationship",
+            "bundle_entity_type": null,
+            "admin_permission": "administer group"
+        },
+        {
+            "id": "group_type",
+            "label": "Group type",
+            "group": "configuration",
+            "provider": "group",
+            "bundle_of": "group",
+            "bundle_entity_type": null,
+            "admin_permission": "administer group"
         },
         {
             "id": "node_type",
@@ -276,6 +456,31 @@
             "workflow": []
         },
         {
+            "entity_type": "group",
+            "bundle": "partner_org",
+            "label": "Partner organization",
+            "provider": "group",
+            "config": "group.type.partner_org",
+            "fields": [],
+            "workflow": []
+        },
+        {
+            "entity_type": "group_relationship",
+            "bundle": "partner_org-group_membership",
+            "label": "INTERNAL USE ONLY -- Partner organization -- Group membership",
+            "provider": "group",
+            "config": "group.relationship_type.partner_org-group_membership",
+            "fields": [
+                {
+                    "name": "group_roles",
+                    "type": "entity_reference",
+                    "target_type": "group_role",
+                    "provider": "field"
+                }
+            ],
+            "workflow": []
+        },
+        {
             "entity_type": "node",
             "bundle": "api_product",
             "label": "API product",
@@ -407,7 +612,8 @@
                 "Drupal\\acme_api\\EventSubscriber\\SyncSubscriber",
                 "Drupal\\acme_api\\Hook\\NodeHooks",
                 "acme_api.client"
-            ]
+            ],
+            "config_entities": []
         },
         {
             "name": "acme_theme",
@@ -416,7 +622,8 @@
             "hooks": [],
             "event_listeners": [],
             "plugins": [],
-            "services": []
+            "services": [],
+            "config_entities": []
         },
         {
             "name": "acme_tools",
@@ -425,29 +632,51 @@
             "hooks": [],
             "event_listeners": [],
             "plugins": [],
-            "services": []
+            "services": [],
+            "config_entities": []
         }
     ],
     "roles": [
         {
+            "entity_type": "group_role",
+            "id": "partner_org-member",
+            "label": "Member",
+            "provider": "group",
+            "config": "group.role.partner_org-member",
+            "is_admin": false,
+            "permissions": [
+                "edit own group",
+                "view group"
+            ]
+        },
+        {
+            "entity_type": "user_role",
             "id": "anonymous",
             "label": "Anonymous user",
+            "provider": "user",
+            "config": "user.role.anonymous",
             "is_admin": false,
             "permissions": [
                 "access content"
             ]
         },
         {
+            "entity_type": "user_role",
             "id": "authenticated",
             "label": "Authenticated user",
+            "provider": "user",
+            "config": "user.role.authenticated",
             "is_admin": false,
             "permissions": [
                 "access content"
             ]
         },
         {
+            "entity_type": "user_role",
             "id": "partner",
             "label": "Partner",
+            "provider": "user",
+            "config": "user.role.partner",
             "is_admin": false,
             "permissions": [
                 "access acme api",
@@ -495,6 +724,20 @@
             ]
         }
     ],
+    "core_config_entities": {
+        "block": [
+            "acme_theme_admin",
+            "acme_theme_branding",
+            "acme_theme_local_actions",
+            "acme_theme_local_tasks",
+            "acme_theme_messages",
+            "acme_theme_page_title",
+            "acme_theme_tools"
+        ],
+        "entity_view_mode": [
+            "paragraph.preview"
+        ]
+    },
     "config_splits": [
         {
             "id": "local",
@@ -547,7 +790,9 @@
         "core.date_format.medium",
         "core.date_format.olivero_medium",
         "core.date_format.short",
+        "core.entity_form_display.group_relationship.partner_org-group_membership.default",
         "core.entity_form_mode.user.register",
+        "core.entity_view_display.group_relationship.partner_org-group_membership.default",
         "core.entity_view_mode.node.full",
         "core.entity_view_mode.node.rss",
         "core.entity_view_mode.node.teaser",
@@ -561,15 +806,21 @@
         "eck.eck_entity_type.thing",
         "eck.eck_type.thing.gadget",
         "eck.settings",
+        "field.field.group_relationship.partner_org-group_membership.group_roles",
         "field.field.node.api_product.field_external_id",
         "field.field.node.api_product.field_plan",
         "field.field.paragraph.cta.field_image",
+        "field.storage.group_relationship.group_roles",
         "field.storage.node.field_external_id",
         "field.storage.node.field_plan",
         "field.storage.paragraph.field_image",
         "file.settings",
         "filter.format.plain_text",
         "filter.settings",
+        "group.relationship_type.partner_org-group_membership",
+        "group.role.partner_org-member",
+        "group.settings",
+        "group.type.partner_org",
         "image.settings",
         "image.style.large",
         "image.style.medium",
@@ -581,6 +832,7 @@
         "olivero.settings",
         "paragraphs.paragraphs_type.cta",
         "paragraphs.settings",
+        "samlauth.authentication",
         "system.action.node_delete_action",
         "system.action.node_make_sticky_action",
         "system.action.node_make_unsticky_action",

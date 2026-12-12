@@ -1,7 +1,7 @@
 _core:
   default_config_hash: z5BsBzb3kCImKtg0mI-4meZ3rMj0gKf28dYRgN0Adug
 langcode: en
-uuid: 04c4d0f4-9f96-4913-b6ae-3ccd740e255b
+uuid: 8be7b947-135d-4441-8c74-3becd547895d
 name: 'Drush Site-Install'
 mail: admin@example.com
 slogan: ''
