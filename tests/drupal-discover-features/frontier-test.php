@@ -165,7 +165,7 @@ $tests = [];
 
 $tests['without a catalog, every item is on the frontier'] = static function (): void {
     $data = frontier();
-    same(['custom' => 3, 'contrib' => 4, 'bundles' => 7, 'roles' => 3, 'workflows' => 1, 'items' => 18, 'mapped' => 0, 'excluded' => 0, 'unmapped' => 18], $data['counts'], 'counts');
+    same(['custom' => 3, 'contrib' => 4, 'bundles' => 8, 'roles' => 3, 'workflows' => 1, 'items' => 19, 'mapped' => 0, 'excluded' => 0, 'unmapped' => 19], $data['counts'], 'counts');
     same(['acme_api', 'acme_theme', 'acme_tools'], at($data, 'batches.0'), 'one batch of the unmapped extensions');
     same(['extension:acme_tools'], $data['local'], 'the custom module of the active split');
     same(['only_active' => [], 'only_sync' => [], 'different' => []], $data['config_drift'], 'drift passes through');
@@ -183,6 +183,14 @@ $tests['catalog tokens map items by config name, machine name, alias, and glob']
     same('unmapped', $statuses['bundle:thing.gadget'] ?? null, 'a token that names another bundle');
     same(['extension:acme_theme', 'extension:acme_tools'], array_values(array_filter(is_array($data['frontier']) ? $data['frontier'] : [], static fn(mixed $key): bool => is_string($key) && str_starts_with($key, 'extension:'))), 'unmapped extensions');
     same([['acme_theme', 'acme_tools']], $data['batches'], 'frontier batches skip mapped extensions');
+};
+
+$tests['the ID of an entity type without bundles maps its bundle item'] = static function (): void {
+    $index = write('INDEX.md', "| Term | Definition | System Backing |\n|:--|:--|:--|\n| **Sync Log** | A log. | `acme_sync_log`, `acme_subscription` |\n");
+    $statuses = statuses(frontier(['--index=' . $index]));
+    same('mapped', $statuses['bundle:acme_sync_log.acme_sync_log'] ?? null, 'entity type ID without bundles');
+    same('unmapped', $statuses['bundle:acme_subscription.basic'] ?? null, 'the ID of an entity type with bundles maps no bundle');
+    same('unmapped', $statuses['bundle:acme_subscription.premium'] ?? null, 'the ID of an entity type with bundles maps no bundle, second bundle');
 };
 
 $tests['dangling tokens are drift candidates from the backing fields only'] = static function (): void {
@@ -218,7 +226,9 @@ $tests['--slice gives one batch or one lens its part of the inventory'] = static
     same(['entity_types', 'bundles', 'workflows', 'contrib'], array_keys(frontier(['--slice=data'])), 'data lens');
     $access = frontier(['--slice=access']);
     same(['roles', 'custom'], array_keys($access), 'access lens');
-    same(['name', 'routes', 'permissions'], array_keys(is_array(at($access, 'custom.0')) ? at($access, 'custom.0') : []), 'access lens keeps routes and permissions only');
+    same(['name', 'path', 'routes', 'permissions'], array_keys(is_array(at($access, 'custom.0')) ? at($access, 'custom.0') : []), 'access lens keeps the path, routes, and permissions only');
+    same('modules/custom/acme_api', at($access, 'custom.0.path'), 'access lens gives the extension path');
+    same(['acme_api'], array_column(is_array($access['custom']) ? $access['custom'] : [], 'name'), 'access lens drops extensions without routes or permissions');
 };
 
 $tests['--summary drops items, and keeps the rest of the report'] = static function (): void {

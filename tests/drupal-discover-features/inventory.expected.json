@@ -109,6 +109,15 @@
             "admin_permission": null
         },
         {
+            "id": "acme_sync_log",
+            "label": "Sync log",
+            "group": "content",
+            "provider": "acme_api",
+            "bundle_of": null,
+            "bundle_entity_type": null,
+            "admin_permission": "administer acme subscriptions"
+        },
+        {
             "id": "node_type",
             "label": "Content type",
             "group": "configuration",
@@ -227,6 +236,34 @@
                     "name": "type",
                     "type": "entity_reference",
                     "target_type": "acme_subscription_type",
+                    "provider": "acme_api"
+                },
+                {
+                    "name": "uuid",
+                    "type": "uuid",
+                    "target_type": null,
+                    "provider": "acme_api"
+                }
+            ],
+            "workflow": []
+        },
+        {
+            "entity_type": "acme_sync_log",
+            "bundle": "acme_sync_log",
+            "label": "Sync log",
+            "provider": "acme_api",
+            "config": null,
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "integer",
+                    "target_type": null,
+                    "provider": "acme_api"
+                },
+                {
+                    "name": "subscription",
+                    "type": "entity_reference",
+                    "target_type": "acme_subscription",
                     "provider": "acme_api"
                 },
                 {

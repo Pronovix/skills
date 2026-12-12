@@ -36,8 +36,9 @@ const USAGE = <<<'TXT'
                           code:{n}  the custom extensions of batch {n} (1-based), with their
                                     extension facts.
                           data      the entity types, bundles, workflows, and contrib.
-                          access    the roles, and the routes and permissions of custom
-                                    extensions.
+                          access    the roles, and the path, routes, and permissions of
+                                    each custom extension that has routes or
+                                    permissions.
       --summary           Print the report without the items field. You cannot use it
                           with --slice.
 
@@ -59,7 +60,8 @@ const USAGE = <<<'TXT'
       config_drift From the inventory.
 
     Item keys: extension:{name}, contrib:{project}, bundle:{entity_type}.{bundle},
-    role:{id}, workflow:{id}.
+    role:{id}, workflow:{id}. The ID of an entity type without bundles also maps its
+    bundle item.
 
     State file: {"excluded": [{"item": "{key}", "disposition": "plumbing | brochureware |
     sediment | local", "reason": "{text}"}]}
@@ -221,10 +223,20 @@ function items(array $inventory): array
         $items['contrib:' . $id] = new Item('contrib:' . $id, 'contrib', array_values(array_unique([$id, ...$names])), $names);
     }
 
-    foreach (listOf($inventory['bundles'] ?? []) as $bundle) {
-        $id = stringValue($bundle['entity_type'] ?? null) . '.' . stringValue($bundle['bundle'] ?? null);
+    $bundles = listOf($inventory['bundles'] ?? []);
+    $bundleCounts = array_count_values(array_map(static fn(array $bundle): string => stringValue($bundle['entity_type'] ?? null), $bundles));
+    foreach ($bundles as $bundle) {
+        $entityType = stringValue($bundle['entity_type'] ?? null);
+        $bundleId = stringValue($bundle['bundle'] ?? null);
+        $id = $entityType . '.' . $bundleId;
         $config = $bundle['config'] ?? null;
-        $items['bundle:' . $id] = new Item('bundle:' . $id, 'bundle', is_string($config) ? [$config, $id] : [$id]);
+        $names = is_string($config) ? [$config, $id] : [$id];
+        // An entity type without bundles has one bundle with its own ID: its ID names the item.
+        if (null === $config && $entityType === $bundleId && 1 === $bundleCounts[$entityType]) {
+            $names[] = $entityType;
+        }
+
+        $items['bundle:' . $id] = new Item('bundle:' . $id, 'bundle', $names);
     }
 
     foreach (listOf($inventory['roles'] ?? []) as $role) {
@@ -500,14 +512,36 @@ function slice(array $inventory, string $part, array $batches): array
         ],
         'access' => [
             'roles' => $inventory['roles'] ?? [],
-            'custom' => array_map(static fn(array $code): array => [
-                'name' => $code['name'] ?? null,
-                'routes' => $code['routes'] ?? [],
-                'permissions' => $code['permissions'] ?? [],
-            ], listOf($inventory['custom'] ?? [])),
+            'custom' => accessExtensions($inventory, $extensions),
         ],
         default => throw new UsageException('--slice must be code:{n}, data, or access.'),
     };
+}
+
+/**
+ * The path, routes, and permissions of each custom extension that has routes or permissions.
+ *
+ * @param array<string, mixed> $inventory
+ * @param array<mixed> $extensions
+ *
+ * @return list<array<string, mixed>>
+ */
+function accessExtensions(array $inventory, array $extensions): array
+{
+    $paths = array_column(listOf($extensions['custom'] ?? []), 'path', 'name');
+    $access = [];
+    foreach (listOf($inventory['custom'] ?? []) as $code) {
+        $routes = $code['routes'] ?? [];
+        $permissions = $code['permissions'] ?? [];
+        if ([] === $routes && [] === $permissions) {
+            continue;
+        }
+
+        $name = stringValue($code['name'] ?? null);
+        $access[] = ['name' => $name, 'path' => $paths[$name] ?? null, 'routes' => $routes, 'permissions' => $permissions];
+    }
+
+    return $access;
 }
 
 /**
