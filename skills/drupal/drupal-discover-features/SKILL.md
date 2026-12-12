@@ -47,7 +47,7 @@ The booted site is **ground truth**: Drupal itself lists the extensions, entitie
 
    **Completion criterion**: every item of `{frontier}` (mapped, excluded, or frontier) has one disposition: a glossary term, a persona, a value loop, **plumbing**, **brochureware**, **sediment**, **local**, or **drift**.
 
-4. **Grill the user**: Use the `grilling` skill to validate the draft model before writing the catalog. Ground every question and `➡️` recommendation in the Step 3 synthesis: persona names and boundaries, disguised entities versus brochureware, value loop granularity (merge, split, or drop as plumbing), whether suspected sediment is live or dead weight, and every **drift** or ambiguity where `docs/features/*.md`, `README`s, or external inputs conflict with the code. When updating an existing catalog, preserve verified terms, personas, value loops, and `./{feature-slug}.md` slugs, and scope the grilling frontier to the frontier items, the `dangling` tokens, and the `stale` exclusions.
+4. **Grill the user**: Use the `grilling` skill to validate the draft model before writing the catalog. Ground every question and `➡️` recommendation in the Step 3 synthesis: persona names and boundaries, disguised entities versus brochureware, value loop granularity (merge, split, or drop as plumbing), every borderline **plumbing** item that could carry a value-loop signal (promote or confirm), whether suspected sediment is live or dead weight, and every **drift** or ambiguity where `docs/features/*.md`, `README`s, or external inputs conflict with the code. When updating an existing catalog, preserve verified terms, personas, value loops, and `./{feature-slug}.md` slugs, and scope the grilling frontier to the frontier items, the `dangling` tokens, and the `stale` exclusions.
 
    **Completion criterion**: The grilling frontier is empty and the user has confirmed shared understanding of the glossary, personas, value loops, exclusions, and resolved drift.
 
@@ -75,23 +75,23 @@ Derive functional personas from capability clusters across four dimensions:
 
 1. **Merged-role personas**: Multiple `user.role.*` configs that combine in practice to represent one real-world user or administrator.
 2. **Context-resolved personas**: Actors whose access depends on tenant, organization, upstream API claims, or account lifecycle state.
-3. **Governance & operational personas**: Stakeholders whose requirements shape the system without an interactive login (e.g., InfoSec Auditor, SIEM Engineer, Compliance Officer, Platform Operator).
+3. **Governance & operational personas**: Stakeholders whose requirements shape the system without an interactive login (e.g., InfoSec Auditor, SIEM Engineer, Compliance Officer, Product Analyst, Platform Operator).
 4. **External system actors**: Machine-to-machine participants that initiate or consume workflows (Identity Providers, upstream APIs, webhook consumers).
 
 ### Value loops
 
-A **value loop** is an epic-level capability (5–15 per project) delivering an end-to-end outcome for one or more personas. Absorb supporting admin forms, queues, notifications, and overrides into the parent value loop.
+A **value loop** is an epic-level capability (5–15 per project) delivering an end-to-end outcome for one or more personas. Absorb supporting admin forms, queues, notifications, overrides, and feature-scoped telemetry or secret-store wiring into the parent value loop; group site-wide security, compliance, and telemetry controls that carry a value-loop signal into one cross-cutting value loop.
 
 Every value loop must carry at least one signal:
 
-1. **Bespoke business logic**: Custom modules, domain entities, plugins, custom access policies, or interactive frontend apps.
-2. **External integration**: SSO/IdP claims mapping, upstream API orchestration, webhooks, or external data/search pipelines.
-3. **Domain workflows & governance**: Multi-step moderation or approval lifecycles, InfoSec/audit telemetry, compliance controls, or scheduled automation.
+1. **Bespoke business logic**: Custom modules with domain logic, domain entities, plugins, custom access policies, or interactive frontend apps.
+2. **External integration**: SSO/IdP claims mapping, upstream API orchestration, webhooks, external data/search pipelines, secret stores, or domain-coupled product telemetry.
+3. **Domain workflows & governance**: Multi-step moderation or approval lifecycles, InfoSec/audit telemetry, policy-configured security or compliance controls (CSP, headers, MFA, password or session rules), or scheduled automation.
 4. **Composed site-building**: Multiple bundles, views, and configurations combined to deliver a distinct product capability.
 
 Filter out:
 
-- **Plumbing**: Stock CMS/admin machinery (`admin_toolbar`, standard CKEditor profiles, default `pathauto` patterns, baseline login forms, developer utilities) with no bespoke business rule.
+- **Plumbing**: Stock CMS/admin machinery (`admin_toolbar`, standard CKEditor profiles, default `pathauto` patterns, baseline login forms, developer utilities) that carries no value-loop signal, whether custom extension or contrib project.
 - **Brochureware**: Purely editorial content types and views.
 - **Sediment**: Half-implemented workflows, unreferenced config, or dead code paths confirmed with the user during grilling.
 - **Local**: Extensions that only an active `config_split` enables (development tools such as `devel` or `stage_file_proxy`): they are not part of the deployed product.
