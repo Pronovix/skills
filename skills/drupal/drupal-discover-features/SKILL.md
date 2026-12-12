@@ -51,7 +51,7 @@ The booted site is **ground truth**: Drupal itself lists the extensions, entitie
 
    **Completion criterion**: The grilling frontier is empty and the user has confirmed shared understanding of the glossary, personas, value loops, exclusions, and resolved drift.
 
-5. **Write the catalog**: Write the confirmed catalog to `{index}` using the [Catalog template](#catalog-template) in **ASD-STE100 Simplified Technical English** (treating **Domain Glossary** terms and **Personas** as approved Technical Names), preserving existing `./{feature-slug}.md` links for unchanged value loops. Record only the authoritative domain behavior settled in Step 4, confining Drupal machine names and module identifiers to `System Backing`, `System representation`, and `Discovery Footprint`. Write each machine name as its config name (`node.type.api_product`, `user.role.partner`, `workflows.workflow.editorial`), the ID of an entity type without bundles, extension or project name, or route path, in backticks: `frontier.php` maps the items by these tokens.
+5. **Write the catalog**: Write the confirmed catalog to `{index}` using the [Catalog template](#catalog-template) in **ASD-STE100 Simplified Technical English** (treating **Domain Glossary** terms and **Personas** as approved Technical Names), preserving existing `./{feature-slug}.md` links for unchanged value loops. Record only the authoritative domain behavior settled in Step 4, confining Drupal machine names and module identifiers to `System Backing`, `System representation`, and `Discovery Footprint`. Write each machine name as its config name (`node.type.api_product`, `user.role.partner`, `group.role.outsider`, `workflows.workflow.editorial`), the ID of an entity type without bundles, extension or project name, or route path, in backticks: `frontier.php` maps the items by these tokens.
 
    Then write the exclusions to `{state}`: one entry for each confirmed **plumbing**, **brochureware**, **sediment**, and **local** item, with its item key and a one-line reason in ASD-STE100. Remove the `stale` entries. The format is in `frontier.php --help`.
 
@@ -73,7 +73,7 @@ Give each disguised entity its canonical business name for product prose and rec
 
 Derive functional personas from capability clusters across four dimensions:
 
-1. **Merged-role personas**: Multiple `user.role.*` configs that combine in practice to represent one real-world user or administrator.
+1. **Merged-role personas**: Multiple role configs (`user.role.*` or non-core role entities such as `group.role.*`) that combine in practice to represent one real-world user or administrator.
 2. **Context-resolved personas**: Actors whose access depends on tenant, organization, upstream API claims, or account lifecycle state.
 3. **Governance & operational personas**: Stakeholders whose requirements shape the system without an interactive login (e.g., InfoSec Auditor, SIEM Engineer, Compliance Officer, Product Analyst, Platform Operator).
 4. **External system actors**: Machine-to-machine participants that initiate or consume workflows (Identity Providers, upstream APIs, webhook consumers).

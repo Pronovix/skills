@@ -29,16 +29,21 @@ const USAGE = <<<'TXT'
                           items. A missing file is an empty catalog.
       --state={path}      The discovery state file (.discover-state.json). A missing file
                           has no exclusions.
-      --batch-size={n}    The maximum custom extensions in one batch. Default: 12.
-      --scope={scope}     frontier (default): batch the unmapped custom extensions.
-                          all: batch every custom extension.
+      --batch-size={n}    The maximum custom extensions or contrib projects in one batch.
+                          Default: 12.
+      --scope={scope}     frontier (default): batch the unmapped custom extensions and
+                          contrib projects. all: batch every custom extension and contrib
+                          project.
       --slice={part}      Print one part of the inventory instead of the report:
-                          code:{n}  the custom extensions of batch {n} (1-based), with their
-                                    extension facts.
-                          data      the entity types, bundles, workflows, and contrib.
-                          access    the roles, and the path, routes, and permissions of
-                                    each custom extension that has routes or
-                                    permissions.
+                          code:{n}     the custom extensions of batch {n} (1-based), with
+                                       their extension facts.
+                          contrib:{n}  the contrib projects of batch {n} (1-based), with
+                                       their config entities, config diffs, and access.
+                          data         the entity types, bundles, workflows, and
+                                       non-default core config entities.
+                          access       the roles, the path, routes, and permissions of
+                                       each custom extension that has routes or
+                                       permissions, and contrib access participants.
       --summary           Print the report without the items field. You cannot use it
                           with --slice.
 
@@ -54,14 +59,15 @@ const USAGE = <<<'TXT'
                    extension, route, route path, or permission: drift candidates.
       stale        The excluded items of --state that are mapped in the catalog or are not
                    in the inventory.
-      batches      Lists of custom extension names.
+      batches      {"code": [...], "contrib": [...]} lists of custom extension names and
+                   contrib project names.
       local        The item keys of the custom extensions and contrib projects that only an
                    active config split enables.
       config_drift From the inventory.
 
     Item keys: extension:{name}, contrib:{project}, bundle:{entity_type}.{bundle},
-    role:{id}, workflow:{id}. The ID of an entity type without bundles also maps its
-    bundle item.
+    role:{id} (or role:{entity_type}.{id} for non-core role entity types), workflow:{id}.
+    The ID of an entity type without bundles also maps its bundle item.
 
     State file: {"excluded": [{"item": "{key}", "disposition": "plumbing | brochureware |
     sediment | local", "reason": "{text}"}]}
@@ -149,8 +155,17 @@ function main(array $argv): int
     $frontier = array_keys(array_filter($statuses, static fn(array $status): bool => 'unmapped' === $status['status']));
 
     $customNames = array_values(array_filter(array_column(listOf($extensions['custom'] ?? []), 'name'), is_string(...)));
-    $batchable = 'all' === $options['scope'] ? $customNames : array_values(array_filter($customNames, static fn(string $name): bool => in_array('extension:' . $name, $frontier, true)));
-    $batches = batches($batchable, $batchSize);
+    $contribNames = array_values(array_filter(array_column(listOf($extensions['contrib'] ?? []), 'project'), is_string(...)));
+    $batchableCode = 'all' === $options['scope']
+        ? $customNames
+        : array_values(array_filter($customNames, static fn(string $name): bool => in_array('extension:' . $name, $frontier, true)));
+    $batchableContrib = 'all' === $options['scope']
+        ? $contribNames
+        : array_values(array_filter($contribNames, static fn(string $project): bool => in_array('contrib:' . $project, $frontier, true)));
+    $batches = [
+        'code' => batches($batchableCode, $batchSize),
+        'contrib' => batches($batchableContrib, $batchSize),
+    ];
 
     if (null !== $options['slice']) {
         echo encode(slice($inventory, $options['slice'], $batches)), "\n";
@@ -241,7 +256,17 @@ function items(array $inventory): array
 
     foreach (listOf($inventory['roles'] ?? []) as $role) {
         $id = stringValue($role['id'] ?? null);
-        $items['role:' . $id] = new Item('role:' . $id, 'role', ['user.role.' . $id, $id]);
+        $entityType = stringValue($role['entity_type'] ?? 'user_role');
+        $config = stringValue($role['config'] ?? '');
+        if ('user_role' === $entityType) {
+            $key = 'role:' . $id;
+            $names = ['' !== $config ? $config : 'user.role.' . $id, $id];
+        } else {
+            $key = 'role:' . $entityType . '.' . $id;
+            $names = array_values(array_unique(array_filter([$config, $entityType . '.' . $id, $id], static fn(string $value): bool => '' !== $value)));
+        }
+
+        $items[$key] = new Item($key, 'role', $names);
     }
 
     foreach (listOf($inventory['workflows'] ?? []) as $workflow) {
@@ -489,7 +514,7 @@ function batches(array $names, int $size): array
 
 /**
  * @param array<string, mixed> $inventory
- * @param list<list<string>> $batches
+ * @param array{code: list<list<string>>, contrib: list<list<string>>} $batches
  *
  * @return array<string, mixed>
  */
@@ -497,10 +522,17 @@ function slice(array $inventory, string $part, array $batches): array
 {
     $extensions = is_array($inventory['extensions']) ? $inventory['extensions'] : [];
     if (1 === preg_match('/^code:([1-9]\d*)$/', $part, $match)) {
-        $names = $batches[(int) $match[1] - 1] ?? throw new UsageException('No batch ' . $match[1] . ': there are ' . count($batches) . '.');
+        $names = $batches['code'][(int) $match[1] - 1] ?? throw new UsageException('No batch ' . $match[1] . ': there are ' . count($batches['code']) . '.');
         $pick = static fn(mixed $list): array => array_values(array_filter(listOf($list), static fn(array $entry): bool => in_array($entry['name'] ?? null, $names, true)));
 
         return ['extensions' => $pick($extensions['custom'] ?? []), 'custom' => $pick($inventory['custom'] ?? [])];
+    }
+
+    if (1 === preg_match('/^contrib:([1-9]\d*)$/', $part, $match)) {
+        $projects = $batches['contrib'][(int) $match[1] - 1] ?? throw new UsageException('No contrib batch ' . $match[1] . ': there are ' . count($batches['contrib']) . '.');
+        $pick = static fn(mixed $list): array => array_values(array_filter(listOf($list), static fn(array $entry): bool => in_array($entry['project'] ?? null, $projects, true)));
+
+        return ['contrib' => $pick($extensions['contrib'] ?? [])];
     }
 
     return match ($part) {
@@ -508,14 +540,49 @@ function slice(array $inventory, string $part, array $batches): array
             'entity_types' => $inventory['entity_types'] ?? [],
             'bundles' => $inventory['bundles'] ?? [],
             'workflows' => $inventory['workflows'] ?? [],
-            'contrib' => $extensions['contrib'] ?? [],
+            'core_config_entities' => is_array($inventory['core_config_entities'] ?? null) ? (object) $inventory['core_config_entities'] : (object) [],
         ],
         'access' => [
             'roles' => $inventory['roles'] ?? [],
             'custom' => accessExtensions($inventory, $extensions),
+            'contrib_access' => contribAccess($extensions),
         ],
-        default => throw new UsageException('--slice must be code:{n}, data, or access.'),
+        default => throw new UsageException('--slice must be code:{n}, contrib:{n}, data, or access.'),
     };
+}
+
+/**
+ * Contrib projects that have access hooks, access checks, or auth providers.
+ *
+ * @param array<mixed> $extensions
+ *
+ * @return list<array<string, mixed>>
+ */
+function contribAccess(array $extensions): array
+{
+    $result = [];
+    foreach (listOf($extensions['contrib'] ?? []) as $project) {
+        $access = is_array($project['access'] ?? null) ? $project['access'] : [];
+        $hooks = is_array($access['hooks'] ?? null) ? $access['hooks'] : [];
+        $checks = is_array($access['access_checks'] ?? null) ? $access['access_checks'] : [];
+        $auth = is_array($access['auth_providers'] ?? null) ? $access['auth_providers'] : [];
+        if ([] === $hooks && [] === $checks && [] === $auth) {
+            continue;
+        }
+
+        $result[] = [
+            'project' => stringValue($project['project'] ?? null),
+            'path' => $project['path'] ?? null,
+            'extensions' => $project['extensions'] ?? [],
+            'access' => [
+                'hooks' => $hooks,
+                'access_checks' => $checks,
+                'auth_providers' => $auth,
+            ],
+        ];
+    }
+
+    return $result;
 }
 
 /**

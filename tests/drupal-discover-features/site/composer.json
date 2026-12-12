@@ -15,7 +15,9 @@
         "drupal/core-composer-scaffold": "^11.5",
         "drupal/core-recommended": "^11.5",
         "drupal/eck": "^2.1",
+        "drupal/group": "^3.3",
         "drupal/paragraphs": "^1.23",
+        "drupal/samlauth": "^3.17",
         "drush/drush": "^13.8"
     },
     "conflict": {

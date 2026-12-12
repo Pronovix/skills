@@ -18,7 +18,7 @@ use Drupal\taxonomy\Entity\Vocabulary;
 use Drupal\user\Entity\Role;
 use Drupal\workflows\Entity\Workflow;
 
-\Drupal::service('module_installer')->install(['node', 'taxonomy', 'image', 'content_moderation', 'paragraphs', 'config_split', 'eck', 'acme_api', 'acme_tools']);
+\Drupal::service('module_installer')->install(['node', 'taxonomy', 'image', 'content_moderation', 'paragraphs', 'config_split', 'eck', 'group', 'gnode', 'samlauth', 'acme_api', 'acme_tools']);
 \Drupal::service('theme_installer')->install(['olivero', 'acme_theme']);
 
 NodeType::create(['type' => 'api_product', 'name' => 'API product'])->save();
@@ -57,3 +57,22 @@ $storage->getStorage('config_split')->create([
   'module' => ['acme_tools' => 0],
   'theme' => [],
 ])->save();
+
+$storage->getStorage('group_type')->create([
+  'id' => 'partner_org',
+  'label' => 'Partner organization',
+])->save();
+
+$storage->getStorage('group_role')->create([
+  'id' => 'partner_org-member',
+  'label' => 'Member',
+  'group_type' => 'partner_org',
+  'scope' => 'insider',
+  'global_role' => 'authenticated',
+  'permissions' => ['view group', 'edit own group'],
+])->save();
+
+\Drupal::configFactory()->getEditable('samlauth.authentication')
+  ->set('idp_entity_id', 'https://idp.example.com/saml')
+  ->set('map_users', TRUE)
+  ->save();

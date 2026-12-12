@@ -1,0 +1,11 @@
+uuid: eb3dc909-e4ed-43fa-a798-c062cd5b0902
+langcode: en
+status: true
+dependencies: {  }
+id: partner_org
+label: 'Partner organization'
+description: null
+new_revision: true
+creator_membership: true
+creator_wizard: true
+creator_roles: {  }
