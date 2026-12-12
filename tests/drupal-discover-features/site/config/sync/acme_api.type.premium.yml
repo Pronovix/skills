@@ -1,0 +1,8 @@
+uuid: e88998e3-124f-49ee-aa52-64d001af3258
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: 6kC6keniaL3LHzPVzZ-tKku6iewyzis1VV3Se5J5jRg
+id: premium
+label: 'Premium plan'

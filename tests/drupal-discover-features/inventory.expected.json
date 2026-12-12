@@ -1,0 +1,886 @@
+{
+    "extensions": {
+        "custom": [
+            {
+                "name": "acme_api",
+                "type": "module",
+                "label": "ACME API",
+                "package": "ACME",
+                "path": "modules/custom/acme_api",
+                "dependencies": [
+                    "drupal:node",
+                    "drupal:user"
+                ]
+            },
+            {
+                "name": "acme_theme",
+                "type": "theme",
+                "label": "ACME theme",
+                "package": null,
+                "path": "themes/custom/acme_theme",
+                "dependencies": [
+                    "olivero"
+                ]
+            },
+            {
+                "name": "acme_tools",
+                "type": "module",
+                "label": "ACME tools",
+                "package": "Other",
+                "path": "modules/custom/acme_tools",
+                "dependencies": []
+            }
+        ],
+        "contrib": [
+            {
+                "project": "config_split",
+                "version": "2.0.2",
+                "path": "modules/contrib/config_split",
+                "extensions": [
+                    "config_split"
+                ],
+                "config_entities": [
+                    {
+                        "entity_type": "config_split",
+                        "id": "local",
+                        "label": "Local",
+                        "status": true,
+                        "config": "config_split.config_split.local"
+                    }
+                ],
+                "configs": [],
+                "access": {
+                    "hooks": [],
+                    "access_checks": [],
+                    "auth_providers": []
+                }
+            },
+            {
+                "project": "eck",
+                "version": "2.1.0",
+                "path": "modules/contrib/eck",
+                "extensions": [
+                    "eck"
+                ],
+                "config_entities": [
+                    {
+                        "entity_type": "eck_entity_type",
+                        "id": "thing",
+                        "label": "Thing",
+                        "status": true,
+                        "config": "eck.eck_entity_type.thing"
+                    }
+                ],
+                "configs": [
+                    {
+                        "name": "eck.settings",
+                        "status": "default"
+                    }
+                ],
+                "access": {
+                    "hooks": [
+                        "jsonapi_entity_filter_access"
+                    ],
+                    "access_checks": [
+                        "access_check.eck_entity.add"
+                    ],
+                    "auth_providers": []
+                }
+            },
+            {
+                "project": "entity",
+                "version": "8.x-1.8",
+                "path": "modules/contrib/entity",
+                "extensions": [
+                    "entity"
+                ],
+                "config_entities": [],
+                "configs": [],
+                "access": {
+                    "hooks": [
+                        "jsonapi_entity_filter_access"
+                    ],
+                    "access_checks": [
+                        "access_checker.entity_revision"
+                    ],
+                    "auth_providers": []
+                }
+            },
+            {
+                "project": "entity_reference_revisions",
+                "version": "8.x-1.15",
+                "path": "modules/contrib/entity_reference_revisions",
+                "extensions": [
+                    "entity_reference_revisions"
+                ],
+                "config_entities": [],
+                "configs": [],
+                "access": {
+                    "hooks": [],
+                    "access_checks": [],
+                    "auth_providers": []
+                }
+            },
+            {
+                "project": "externalauth",
+                "version": "2.0.15",
+                "path": "modules/contrib/externalauth",
+                "extensions": [
+                    "externalauth"
+                ],
+                "config_entities": [],
+                "configs": [],
+                "access": {
+                    "hooks": [],
+                    "access_checks": [],
+                    "auth_providers": []
+                }
+            },
+            {
+                "project": "flexible_permissions",
+                "version": "2.0.1",
+                "path": "modules/contrib/flexible_permissions",
+                "extensions": [
+                    "flexible_permissions"
+                ],
+                "config_entities": [],
+                "configs": [],
+                "access": {
+                    "hooks": [],
+                    "access_checks": [],
+                    "auth_providers": []
+                }
+            },
+            {
+                "project": "group",
+                "version": "3.3.5",
+                "path": "modules/contrib/group",
+                "extensions": [
+                    "gnode",
+                    "group"
+                ],
+                "config_entities": [],
+                "configs": [
+                    {
+                        "name": "group.settings",
+                        "status": "default"
+                    }
+                ],
+                "access": {
+                    "hooks": [
+                        "entity_access",
+                        "entity_field_access"
+                    ],
+                    "access_checks": [
+                        "access_check.group.installed_content",
+                        "access_check.group.member",
+                        "access_check.group.owns_content",
+                        "access_check.group.permission",
+                        "access_check.group_latest_revision",
+                        "access_check.group_relationship.create",
+                        "access_check.group_relationship.create_any",
+                        "access_check.group_relationship.create_any_entity",
+                        "access_check.group_relationship.create_entity"
+                    ],
+                    "auth_providers": []
+                }
+            },
+            {
+                "project": "paragraphs",
+                "version": "8.x-1.23",
+                "path": "modules/contrib/paragraphs",
+                "extensions": [
+                    "paragraphs"
+                ],
+                "config_entities": [],
+                "configs": [
+                    {
+                        "name": "paragraphs.settings",
+                        "status": "default"
+                    }
+                ],
+                "access": {
+                    "hooks": [],
+                    "access_checks": [],
+                    "auth_providers": []
+                }
+            },
+            {
+                "project": "samlauth",
+                "version": "8.x-3.17",
+                "path": "modules/contrib/samlauth",
+                "extensions": [
+                    "samlauth"
+                ],
+                "config_entities": [],
+                "configs": [
+                    {
+                        "name": "samlauth.authentication",
+                        "status": "modified"
+                    }
+                ],
+                "access": {
+                    "hooks": [],
+                    "access_checks": [],
+                    "auth_providers": []
+                }
+            }
+        ],
+        "core": [
+            "block",
+            "content_moderation",
+            "dblog",
+            "dynamic_page_cache",
+            "field",
+            "file",
+            "filter",
+            "image",
+            "minimal",
+            "node",
+            "olivero",
+            "options",
+            "page_cache",
+            "path_alias",
+            "sqlite",
+            "stark",
+            "system",
+            "taxonomy",
+            "text",
+            "update",
+            "user",
+            "workflows"
+        ]
+    },
+    "entity_types": [
+        {
+            "id": "acme_subscription",
+            "label": "Subscription",
+            "group": "content",
+            "provider": "acme_api",
+            "bundle_of": null,
+            "bundle_entity_type": "acme_subscription_type",
+            "admin_permission": "administer acme subscriptions"
+        },
+        {
+            "id": "acme_subscription_type",
+            "label": "Subscription type",
+            "group": "configuration",
+            "provider": "acme_api",
+            "bundle_of": "acme_subscription",
+            "bundle_entity_type": null,
+            "admin_permission": null
+        },
+        {
+            "id": "acme_sync_log",
+            "label": "Sync log",
+            "group": "content",
+            "provider": "acme_api",
+            "bundle_of": null,
+            "bundle_entity_type": null,
+            "admin_permission": "administer acme subscriptions"
+        },
+        {
+            "id": "group_relationship_type",
+            "label": "Group relationship type",
+            "group": "configuration",
+            "provider": "group",
+            "bundle_of": "group_relationship",
+            "bundle_entity_type": null,
+            "admin_permission": "administer group"
+        },
+        {
+            "id": "group_type",
+            "label": "Group type",
+            "group": "configuration",
+            "provider": "group",
+            "bundle_of": "group",
+            "bundle_entity_type": null,
+            "admin_permission": "administer group"
+        },
+        {
+            "id": "node_type",
+            "label": "Content type",
+            "group": "configuration",
+            "provider": "node",
+            "bundle_of": "node",
+            "bundle_entity_type": null,
+            "admin_permission": "administer content types"
+        },
+        {
+            "id": "paragraphs_type",
+            "label": "Paragraphs type",
+            "group": "configuration",
+            "provider": "paragraphs",
+            "bundle_of": "paragraph",
+            "bundle_entity_type": null,
+            "admin_permission": "administer paragraphs types"
+        },
+        {
+            "id": "taxonomy_vocabulary",
+            "label": "Taxonomy vocabulary",
+            "group": "configuration",
+            "provider": "taxonomy",
+            "bundle_of": "taxonomy_term",
+            "bundle_entity_type": null,
+            "admin_permission": "administer taxonomy"
+        },
+        {
+            "id": "thing_type",
+            "label": "Thing type",
+            "group": "configuration",
+            "provider": "eck",
+            "bundle_of": "thing",
+            "bundle_entity_type": null,
+            "admin_permission": "administer eck entity bundles"
+        }
+    ],
+    "bundles": [
+        {
+            "entity_type": "acme_subscription",
+            "bundle": "basic",
+            "label": "Basic plan",
+            "provider": "acme_api",
+            "config": "acme_api.type.basic",
+            "fields": [
+                {
+                    "name": "external_id",
+                    "type": "string",
+                    "target_type": null,
+                    "provider": "acme_api"
+                },
+                {
+                    "name": "id",
+                    "type": "integer",
+                    "target_type": null,
+                    "provider": "acme_api"
+                },
+                {
+                    "name": "label",
+                    "type": "string",
+                    "target_type": null,
+                    "provider": "acme_api"
+                },
+                {
+                    "name": "owner",
+                    "type": "entity_reference",
+                    "target_type": "user",
+                    "provider": "acme_api"
+                },
+                {
+                    "name": "type",
+                    "type": "entity_reference",
+                    "target_type": "acme_subscription_type",
+                    "provider": "acme_api"
+                },
+                {
+                    "name": "uuid",
+                    "type": "uuid",
+                    "target_type": null,
+                    "provider": "acme_api"
+                }
+            ],
+            "workflow": []
+        },
+        {
+            "entity_type": "acme_subscription",
+            "bundle": "premium",
+            "label": "Premium plan",
+            "provider": "acme_api",
+            "config": "acme_api.type.premium",
+            "fields": [
+                {
+                    "name": "external_id",
+                    "type": "string",
+                    "target_type": null,
+                    "provider": "acme_api"
+                },
+                {
+                    "name": "id",
+                    "type": "integer",
+                    "target_type": null,
+                    "provider": "acme_api"
+                },
+                {
+                    "name": "label",
+                    "type": "string",
+                    "target_type": null,
+                    "provider": "acme_api"
+                },
+                {
+                    "name": "owner",
+                    "type": "entity_reference",
+                    "target_type": "user",
+                    "provider": "acme_api"
+                },
+                {
+                    "name": "type",
+                    "type": "entity_reference",
+                    "target_type": "acme_subscription_type",
+                    "provider": "acme_api"
+                },
+                {
+                    "name": "uuid",
+                    "type": "uuid",
+                    "target_type": null,
+                    "provider": "acme_api"
+                }
+            ],
+            "workflow": []
+        },
+        {
+            "entity_type": "acme_sync_log",
+            "bundle": "acme_sync_log",
+            "label": "Sync log",
+            "provider": "acme_api",
+            "config": null,
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "integer",
+                    "target_type": null,
+                    "provider": "acme_api"
+                },
+                {
+                    "name": "subscription",
+                    "type": "entity_reference",
+                    "target_type": "acme_subscription",
+                    "provider": "acme_api"
+                },
+                {
+                    "name": "uuid",
+                    "type": "uuid",
+                    "target_type": null,
+                    "provider": "acme_api"
+                }
+            ],
+            "workflow": []
+        },
+        {
+            "entity_type": "group",
+            "bundle": "partner_org",
+            "label": "Partner organization",
+            "provider": "group",
+            "config": "group.type.partner_org",
+            "fields": [],
+            "workflow": []
+        },
+        {
+            "entity_type": "group_relationship",
+            "bundle": "partner_org-group_membership",
+            "label": "INTERNAL USE ONLY -- Partner organization -- Group membership",
+            "provider": "group",
+            "config": "group.relationship_type.partner_org-group_membership",
+            "fields": [
+                {
+                    "name": "group_roles",
+                    "type": "entity_reference",
+                    "target_type": "group_role",
+                    "provider": "field"
+                }
+            ],
+            "workflow": []
+        },
+        {
+            "entity_type": "node",
+            "bundle": "api_product",
+            "label": "API product",
+            "provider": "node",
+            "config": "node.type.api_product",
+            "fields": [
+                {
+                    "name": "field_external_id",
+                    "type": "string",
+                    "target_type": null,
+                    "provider": "field"
+                },
+                {
+                    "name": "field_plan",
+                    "type": "entity_reference",
+                    "target_type": "acme_subscription",
+                    "provider": "field"
+                }
+            ],
+            "workflow": [
+                "editorial"
+            ]
+        },
+        {
+            "entity_type": "node",
+            "bundle": "page",
+            "label": "Basic page",
+            "provider": "node",
+            "config": "node.type.page",
+            "fields": [],
+            "workflow": []
+        },
+        {
+            "entity_type": "paragraph",
+            "bundle": "cta",
+            "label": "Call to action",
+            "provider": "paragraphs",
+            "config": "paragraphs.paragraphs_type.cta",
+            "fields": [
+                {
+                    "name": "field_image",
+                    "type": "image",
+                    "target_type": "file",
+                    "provider": "field"
+                }
+            ],
+            "workflow": []
+        },
+        {
+            "entity_type": "taxonomy_term",
+            "bundle": "regions",
+            "label": "Regions",
+            "provider": "taxonomy",
+            "config": "taxonomy.vocabulary.regions",
+            "fields": [],
+            "workflow": []
+        },
+        {
+            "entity_type": "thing",
+            "bundle": "gadget",
+            "label": "Gadget",
+            "provider": "eck",
+            "config": "eck.eck_type.thing.gadget",
+            "fields": [],
+            "workflow": []
+        }
+    ],
+    "custom": [
+        {
+            "name": "acme_api",
+            "routes": [
+                {
+                    "name": "acme_api.partner",
+                    "path": "/partner/{partner}",
+                    "access": {
+                        "_role": "partner"
+                    }
+                },
+                {
+                    "name": "acme_api.products",
+                    "path": "/api/products",
+                    "access": {
+                        "_permission": "access acme api"
+                    }
+                },
+                {
+                    "name": "acme_api.subscription",
+                    "path": "/api/subscription/{id}",
+                    "access": {
+                        "_custom_access": "\\Drupal\\acme_api\\Access\\SubscriptionAccess::access"
+                    }
+                },
+                {
+                    "name": "entity.acme_subscription.canonical",
+                    "path": "/subscription/{acme_subscription}",
+                    "access": {
+                        "_entity_access": "acme_subscription.view"
+                    }
+                }
+            ],
+            "permissions": [
+                "access acme api",
+                "edit user's plan",
+                "manage acme partner"
+            ],
+            "hooks": [
+                "cron",
+                "entity_presave",
+                "node_access"
+            ],
+            "event_listeners": [
+                {
+                    "event": "kernel.request",
+                    "listener": "Drupal\\acme_api\\EventSubscriber\\SyncSubscriber::onRequest"
+                }
+            ],
+            "plugins": {
+                "block": [
+                    "acme_partner"
+                ],
+                "condition": [
+                    "entity_bundle:acme_subscription"
+                ],
+                "queue_worker": [
+                    "acme_import"
+                ]
+            },
+            "services": [
+                "Drupal\\acme_api\\EventSubscriber\\SyncSubscriber",
+                "Drupal\\acme_api\\Hook\\NodeHooks",
+                "acme_api.client"
+            ],
+            "config_entities": []
+        },
+        {
+            "name": "acme_theme",
+            "routes": [],
+            "permissions": [],
+            "hooks": [],
+            "event_listeners": [],
+            "plugins": [],
+            "services": [],
+            "config_entities": []
+        },
+        {
+            "name": "acme_tools",
+            "routes": [],
+            "permissions": [],
+            "hooks": [],
+            "event_listeners": [],
+            "plugins": [],
+            "services": [],
+            "config_entities": []
+        }
+    ],
+    "roles": [
+        {
+            "entity_type": "group_role",
+            "id": "partner_org-member",
+            "label": "Member",
+            "provider": "group",
+            "config": "group.role.partner_org-member",
+            "is_admin": false,
+            "permissions": [
+                "edit own group",
+                "view group"
+            ]
+        },
+        {
+            "entity_type": "user_role",
+            "id": "anonymous",
+            "label": "Anonymous user",
+            "provider": "user",
+            "config": "user.role.anonymous",
+            "is_admin": false,
+            "permissions": [
+                "access content"
+            ]
+        },
+        {
+            "entity_type": "user_role",
+            "id": "authenticated",
+            "label": "Authenticated user",
+            "provider": "user",
+            "config": "user.role.authenticated",
+            "is_admin": false,
+            "permissions": [
+                "access content"
+            ]
+        },
+        {
+            "entity_type": "user_role",
+            "id": "partner",
+            "label": "Partner",
+            "provider": "user",
+            "config": "user.role.partner",
+            "is_admin": false,
+            "permissions": [
+                "access acme api",
+                "manage acme partner"
+            ]
+        }
+    ],
+    "workflows": [
+        {
+            "id": "editorial",
+            "label": "Editorial",
+            "type": "content_moderation",
+            "states": [
+                "archived",
+                "draft",
+                "published"
+            ],
+            "transitions": [
+                {
+                    "id": "archive",
+                    "from": [
+                        "published"
+                    ],
+                    "to": "archived"
+                },
+                {
+                    "id": "create_new_draft",
+                    "from": [
+                        "draft",
+                        "published"
+                    ],
+                    "to": "draft"
+                },
+                {
+                    "id": "publish",
+                    "from": [
+                        "draft",
+                        "published"
+                    ],
+                    "to": "published"
+                }
+            ],
+            "bundles": [
+                "node.api_product"
+            ]
+        }
+    ],
+    "core_config_entities": {
+        "block": [
+            "acme_theme_admin",
+            "acme_theme_branding",
+            "acme_theme_local_actions",
+            "acme_theme_local_tasks",
+            "acme_theme_messages",
+            "acme_theme_page_title",
+            "acme_theme_tools"
+        ],
+        "entity_view_mode": [
+            "paragraph.preview"
+        ]
+    },
+    "config_splits": [
+        {
+            "id": "local",
+            "label": "Local",
+            "status": true,
+            "modules": [
+                "acme_tools"
+            ],
+            "themes": []
+        }
+    ],
+    "config_names": [
+        "acme_api.type.basic",
+        "acme_api.type.premium",
+        "block.block.acme_theme_admin",
+        "block.block.acme_theme_branding",
+        "block.block.acme_theme_local_actions",
+        "block.block.acme_theme_local_tasks",
+        "block.block.acme_theme_messages",
+        "block.block.acme_theme_page_title",
+        "block.block.acme_theme_tools",
+        "block.block.olivero_account_menu",
+        "block.block.olivero_breadcrumbs",
+        "block.block.olivero_content",
+        "block.block.olivero_main_menu",
+        "block.block.olivero_messages",
+        "block.block.olivero_page_title",
+        "block.block.olivero_powered",
+        "block.block.olivero_primary_admin_actions",
+        "block.block.olivero_primary_local_tasks",
+        "block.block.olivero_secondary_local_tasks",
+        "block.block.olivero_site_branding",
+        "block.block.stark_admin",
+        "block.block.stark_branding",
+        "block.block.stark_local_actions",
+        "block.block.stark_local_tasks",
+        "block.block.stark_messages",
+        "block.block.stark_page_title",
+        "block.block.stark_tools",
+        "config_split.config_split.local",
+        "core.date_format.fallback",
+        "core.date_format.html_date",
+        "core.date_format.html_datetime",
+        "core.date_format.html_month",
+        "core.date_format.html_time",
+        "core.date_format.html_week",
+        "core.date_format.html_year",
+        "core.date_format.html_yearless_date",
+        "core.date_format.long",
+        "core.date_format.medium",
+        "core.date_format.olivero_medium",
+        "core.date_format.short",
+        "core.entity_form_display.group_relationship.partner_org-group_membership.default",
+        "core.entity_form_mode.user.register",
+        "core.entity_view_display.group_relationship.partner_org-group_membership.default",
+        "core.entity_view_mode.node.full",
+        "core.entity_view_mode.node.rss",
+        "core.entity_view_mode.node.teaser",
+        "core.entity_view_mode.paragraph.preview",
+        "core.entity_view_mode.taxonomy_term.full",
+        "core.entity_view_mode.user.compact",
+        "core.entity_view_mode.user.full",
+        "core.extension",
+        "core.menu.static_menu_link_overrides",
+        "dblog.settings",
+        "eck.eck_entity_type.thing",
+        "eck.eck_type.thing.gadget",
+        "eck.settings",
+        "field.field.group_relationship.partner_org-group_membership.group_roles",
+        "field.field.node.api_product.field_external_id",
+        "field.field.node.api_product.field_plan",
+        "field.field.paragraph.cta.field_image",
+        "field.storage.group_relationship.group_roles",
+        "field.storage.node.field_external_id",
+        "field.storage.node.field_plan",
+        "field.storage.paragraph.field_image",
+        "file.settings",
+        "filter.format.plain_text",
+        "filter.settings",
+        "group.relationship_type.partner_org-group_membership",
+        "group.role.partner_org-member",
+        "group.settings",
+        "group.type.partner_org",
+        "image.settings",
+        "image.style.large",
+        "image.style.medium",
+        "image.style.thumbnail",
+        "image.style.wide",
+        "node.settings",
+        "node.type.api_product",
+        "node.type.page",
+        "olivero.settings",
+        "paragraphs.paragraphs_type.cta",
+        "paragraphs.settings",
+        "samlauth.authentication",
+        "system.action.node_delete_action",
+        "system.action.node_make_sticky_action",
+        "system.action.node_make_unsticky_action",
+        "system.action.node_promote_action",
+        "system.action.node_publish_action",
+        "system.action.node_save_action",
+        "system.action.node_unpromote_action",
+        "system.action.node_unpublish_action",
+        "system.action.taxonomy_term_publish_action",
+        "system.action.taxonomy_term_unpublish_action",
+        "system.action.user_block_user_action",
+        "system.action.user_cancel_user_action",
+        "system.action.user_unblock_user_action",
+        "system.advisories",
+        "system.cron",
+        "system.date",
+        "system.diff",
+        "system.feature_flags",
+        "system.file",
+        "system.image",
+        "system.image.gd",
+        "system.logging",
+        "system.mail",
+        "system.maintenance",
+        "system.menu.account",
+        "system.menu.admin",
+        "system.menu.footer",
+        "system.menu.main",
+        "system.menu.tools",
+        "system.performance",
+        "system.site",
+        "system.theme",
+        "system.theme.global",
+        "taxonomy.settings",
+        "taxonomy.vocabulary.regions",
+        "text.settings",
+        "update.settings",
+        "user.flood",
+        "user.mail",
+        "user.role.anonymous",
+        "user.role.authenticated",
+        "user.role.partner",
+        "user.settings",
+        "workflows.workflow.editorial"
+    ],
+    "config_drift": {
+        "only_active": [],
+        "only_sync": [],
+        "different": []
+    }
+}

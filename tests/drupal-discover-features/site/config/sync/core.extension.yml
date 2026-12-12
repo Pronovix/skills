@@ -1,0 +1,39 @@
+_core:
+  default_config_hash: 4GIX5Esnc_umpXUBj4IIocRX7Mt5fPhm4AgXfE3E56E
+module:
+  acme_api: 0
+  block: 0
+  config_split: 0
+  content_moderation: 0
+  dblog: 0
+  dynamic_page_cache: 0
+  eck: 0
+  entity: 0
+  entity_reference_revisions: 0
+  field: 0
+  file: 0
+  filter: 0
+  flexible_permissions: 0
+  gnode: 0
+  group: 0
+  image: 0
+  node: 0
+  options: 0
+  page_cache: 0
+  path_alias: 0
+  samlauth: 0
+  sqlite: 0
+  system: 0
+  taxonomy: 0
+  text: 0
+  update: 0
+  user: 0
+  workflows: 0
+  externalauth: 10
+  paragraphs: 11
+  minimal: 1000
+theme:
+  stark: 0
+  olivero: 0
+  acme_theme: 0
+profile: minimal

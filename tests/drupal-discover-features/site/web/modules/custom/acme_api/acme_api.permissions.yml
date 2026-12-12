@@ -1,0 +1,6 @@
+'access acme api':
+  title: 'Access the ACME API'
+'edit user''s plan':
+  title: 'Edit a plan'
+permission_callbacks:
+  - '\Drupal\acme_api\AcmePermissions::permissions'

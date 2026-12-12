@@ -1,0 +1,17 @@
+uuid: 12183f4c-ac00-4bc3-91a7-aa100e767a91
+langcode: en
+status: true
+dependencies: {  }
+id: local
+label: Local
+description: ''
+weight: 0
+stackable: false
+no_patching: false
+storage: null
+folder: ../config/local
+module:
+  acme_tools: 0
+theme: {  }
+complete_list: {  }
+partial_list: {  }

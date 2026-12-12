@@ -3,6 +3,8 @@
 hooks:
   post-start:
     - exec: composer install --no-interaction --no-progress
+    # The Drupal API for PHPStan (phpstan.drupal.php). No site is built.
+    - exec: composer install --working-dir=tests/drupal-discover-features/site --no-interaction --no-progress --no-plugins --no-scripts
     # npm ci reinstalls from scratch, so run it only when the lock file is newer.
     - exec: '[ node_modules/.package-lock.json -nt package-lock.json ] || npm ci --no-fund --no-audit'
     - exec: bin/install-qa-tools.sh

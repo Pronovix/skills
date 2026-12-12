@@ -1,0 +1,15 @@
+acme_api.products:
+    path: '/api/products'
+    defaults:
+        _controller: '\Drupal\acme_api\Controller\ProductsController::list'
+        _title: 'Products'
+    requirements:
+        _permission: 'access acme api' # comment: with colon
+acme_api.subscription:
+    path: '/api/subscription/{id}'
+    defaults:
+        _form: '\Drupal\acme_api\Form\SubscriptionForm'
+    requirements:
+        _custom_access: '\Drupal\acme_api\Access\SubscriptionAccess::access'
+route_callbacks:
+    - '\Drupal\acme_api\Routing\DynamicRoutes::routes'

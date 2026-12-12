@@ -1,0 +1,15 @@
+uuid: d8a20d8f-98b3-42a5-b7c9-1652a2907686
+langcode: en
+status: true
+dependencies:
+  config:
+    - group.type.partner_org
+  module:
+    - user
+id: partner_org-group_membership
+group_type: partner_org
+content_plugin: group_membership
+plugin_config:
+  group_cardinality: 0
+  entity_cardinality: 1
+  use_creation_wizard: false

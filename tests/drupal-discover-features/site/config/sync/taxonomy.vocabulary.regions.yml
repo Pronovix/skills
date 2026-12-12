@@ -1,0 +1,9 @@
+uuid: 43d62245-cac5-4821-af2c-39fe330cb365
+langcode: en
+status: true
+dependencies: {  }
+name: Regions
+vid: regions
+description: null
+weight: 0
+new_revision: false

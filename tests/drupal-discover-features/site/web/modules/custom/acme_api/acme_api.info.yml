@@ -1,0 +1,7 @@
+name: 'ACME API'
+type: module
+package: ACME
+core_version_requirement: ^11
+dependencies:
+    - drupal:node
+    - drupal:user

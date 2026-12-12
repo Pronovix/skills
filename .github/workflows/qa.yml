@@ -28,8 +28,14 @@ jobs:
           coverage: none
           tools: none
       - uses: ramsey/composer-install@4.0.0
+      # PHPStan only: the Drupal API for the scripts that run inside Drupal
+      # (phpstan.drupal.php). No plugins or scripts, so no site is built.
+      - uses: ramsey/composer-install@4.0.0
+        with:
+          working-directory: tests/drupal-discover-features/site
+          composer-options: --no-plugins --no-scripts
       - name: Syntax check
-        run: find skills tests -name '*.php' -print0 | xargs -0 -r -n1 php -l
+        run: find skills tests -path tests/drupal-discover-features/site -prune -o -name '*.php' -print0 | xargs -0 -r -n1 php -l
       - name: Skill script tests
         run: for test in tests/*/*-test.php; do php "$test" || exit 1; done
       - name: Validate composer.json

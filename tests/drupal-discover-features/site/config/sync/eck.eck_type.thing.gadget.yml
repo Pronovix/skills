@@ -1,0 +1,9 @@
+uuid: d2922333-ad18-4e0e-bbfc-edd19aa4f5ea
+langcode: en
+status: true
+dependencies:
+  config:
+    - eck.eck_entity_type.thing
+name: Gadget
+type: gadget
+description: null

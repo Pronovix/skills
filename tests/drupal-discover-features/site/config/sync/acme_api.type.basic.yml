@@ -1,0 +1,8 @@
+uuid: ec940938-49ad-47b5-8637-c4b8fb878e34
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: D-UspouPGsqFMYdhTXbrCl8HlIZ_4P-Ws2L7Xd5jAhk
+id: basic
+label: 'Basic plan'

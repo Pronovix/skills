@@ -1,5 +1,7 @@
 # Composer
 /vendor/
+# The Drupal code of the fixture site, for PHPStan (phpstan.drupal.php)
+/tests/drupal-discover-features/site/vendor/
 
 # php-cs-fixer
 /.php-cs-fixer.cache

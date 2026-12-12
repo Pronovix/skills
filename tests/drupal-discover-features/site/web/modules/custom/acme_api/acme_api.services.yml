@@ -1,0 +1,8 @@
+services:
+  _defaults:
+    autowire: true
+  acme_api.client:
+    class: Drupal\acme_api\Client
+  Drupal\acme_api\EventSubscriber\SyncSubscriber:
+    tags:
+      - { name: event_subscriber }

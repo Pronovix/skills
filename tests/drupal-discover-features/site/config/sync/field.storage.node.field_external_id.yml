@@ -1,0 +1,21 @@
+uuid: 17277d8f-e812-4ed8-a8d1-c6bbef49b468
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+id: node.field_external_id
+field_name: field_external_id
+entity_type: node
+type: string
+settings:
+  max_length: 255
+  case_sensitive: false
+  is_ascii: false
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false
