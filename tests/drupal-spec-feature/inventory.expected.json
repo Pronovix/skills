@@ -469,7 +469,8 @@
                     "constraints": []
                 }
             ],
-            "workflow": []
+            "workflow": [],
+            "storage_audit": null
         },
         {
             "entity_type": "acme_subscription",
@@ -559,7 +560,8 @@
                     "constraints": []
                 }
             ],
-            "workflow": []
+            "workflow": [],
+            "storage_audit": null
         },
         {
             "entity_type": "acme_sync_log",
@@ -609,7 +611,8 @@
                     "constraints": []
                 }
             ],
-            "workflow": []
+            "workflow": [],
+            "storage_audit": null
         },
         {
             "entity_type": "group",
@@ -625,7 +628,8 @@
                 "EntityUntranslatableFields"
             ],
             "fields": [],
-            "workflow": []
+            "workflow": [],
+            "storage_audit": null
         },
         {
             "entity_type": "group_relationship",
@@ -656,7 +660,8 @@
                     "constraints": []
                 }
             ],
-            "workflow": []
+            "workflow": [],
+            "storage_audit": null
         },
         {
             "entity_type": "node",
@@ -725,7 +730,22 @@
             ],
             "workflow": [
                 "editorial"
-            ]
+            ],
+            "storage_audit": {
+                "default_status": true,
+                "new_revision": true,
+                "canonical_route": "entity.node.canonical",
+                "canonical_path": "/node/{node}",
+                "canonical_overridden": false,
+                "node_access_grants": [],
+                "standalone_media_url": null,
+                "content_translation": false,
+                "exposure": {
+                    "jsonapi": false,
+                    "rest": false,
+                    "graphql": false
+                }
+            }
         },
         {
             "entity_type": "node",
@@ -741,7 +761,22 @@
                 "EntityUntranslatableFields"
             ],
             "fields": [],
-            "workflow": []
+            "workflow": [],
+            "storage_audit": {
+                "default_status": true,
+                "new_revision": true,
+                "canonical_route": "entity.node.canonical",
+                "canonical_path": "/node/{node}",
+                "canonical_overridden": false,
+                "node_access_grants": [],
+                "standalone_media_url": null,
+                "content_translation": false,
+                "exposure": {
+                    "jsonapi": false,
+                    "rest": false,
+                    "graphql": false
+                }
+            }
         },
         {
             "entity_type": "paragraph",
@@ -769,7 +804,22 @@
                     "constraints": []
                 }
             ],
-            "workflow": []
+            "workflow": [],
+            "storage_audit": {
+                "default_status": true,
+                "new_revision": null,
+                "canonical_route": null,
+                "canonical_path": null,
+                "canonical_overridden": false,
+                "node_access_grants": [],
+                "standalone_media_url": null,
+                "content_translation": false,
+                "exposure": {
+                    "jsonapi": false,
+                    "rest": false,
+                    "graphql": false
+                }
+            }
         },
         {
             "entity_type": "taxonomy_term",
@@ -786,7 +836,22 @@
                 "TaxonomyHierarchy"
             ],
             "fields": [],
-            "workflow": []
+            "workflow": [],
+            "storage_audit": {
+                "default_status": true,
+                "new_revision": false,
+                "canonical_route": "entity.taxonomy_term.canonical",
+                "canonical_path": "/taxonomy/term/{taxonomy_term}",
+                "canonical_overridden": false,
+                "node_access_grants": [],
+                "standalone_media_url": null,
+                "content_translation": false,
+                "exposure": {
+                    "jsonapi": false,
+                    "rest": false,
+                    "graphql": false
+                }
+            }
         },
         {
             "entity_type": "thing",
@@ -802,7 +867,22 @@
                 "EntityUntranslatableFields"
             ],
             "fields": [],
-            "workflow": []
+            "workflow": [],
+            "storage_audit": {
+                "default_status": null,
+                "new_revision": null,
+                "canonical_route": "entity.thing.canonical",
+                "canonical_path": "/thing/{thing}",
+                "canonical_overridden": false,
+                "node_access_grants": [],
+                "standalone_media_url": null,
+                "content_translation": false,
+                "exposure": {
+                    "jsonapi": false,
+                    "rest": false,
+                    "graphql": false
+                }
+            }
         }
     ],
     "custom": [
@@ -4137,6 +4217,5064 @@
             }
         }
     ],
+    "altered_access_routes": [
+        {
+            "name": "view.api_products.page_1",
+            "path": "/api-products",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "access": {
+                "_permission": "access acme api"
+            },
+            "custom_access_checks": [],
+            "custom_permissions": [
+                "access acme api"
+            ]
+        }
+    ],
+    "service_args": {
+        ".Drupal\\Core\\DefaultContent\\Command\\ContentExportCommand.lazy": [
+            "Drupal\\Core\\DefaultContent\\Command\\ContentExportCommand"
+        ],
+        ".Drupal\\Core\\Extension\\Command\\ExtensionInstallCommand.command.lazy": [
+            "Drupal\\Core\\Extension\\Command\\ExtensionInstallCommand.command"
+        ],
+        ".Drupal\\Core\\Recipe\\Command\\RecipeCommand.lazy": [
+            "Drupal\\Core\\Recipe\\Command\\RecipeCommand"
+        ],
+        ".Drupal\\Core\\Recipe\\Command\\RecipeInfoCommand.lazy": [
+            "Drupal\\Core\\Recipe\\Command\\RecipeInfoCommand"
+        ],
+        ".Drupal\\system\\Command\\CronCommand.command.lazy": [
+            "Drupal\\system\\Command\\CronCommand.command"
+        ],
+        ".Drupal\\system\\Command\\StatusCommand.command.lazy": [
+            "Drupal\\system\\Command\\StatusCommand.command"
+        ],
+        ".Drupal\\user\\Command\\LoginCommand.command.lazy": [
+            "Drupal\\user\\Command\\LoginCommand.command"
+        ],
+        ".service_locator.tRiOYIx": [
+            "Drupal\\Core\\Template\\TwigThemeEngine"
+        ],
+        "Drupal\\Component\\DependencyInjection\\ReverseContainer": [
+            "service_container"
+        ],
+        "Drupal\\Core\\Access\\CheckProviderInterface": [
+            "private:Drupal\\Core\\Access\\CheckProviderInterface:Symfony\\Component\\DependencyInjection\\ServiceLocator"
+        ],
+        "Drupal\\Core\\Command\\EventSubscriber\\ConsoleSubscriber": [
+            "logger.console"
+        ],
+        "Drupal\\Core\\Config\\ConfigImporterFactory": [
+            "config.manager",
+            "config.typed",
+            "event_dispatcher",
+            "extension.list.module",
+            "extension.list.theme",
+            "lock.persistent",
+            "module_handler",
+            "module_installer",
+            "string_translation",
+            "theme_handler"
+        ],
+        "Drupal\\Core\\Config\\StorageManagerInterface": [
+            "config.storage",
+            "database",
+            "event_dispatcher",
+            "lock"
+        ],
+        "Drupal\\Core\\Datetime\\DatePreprocess": [
+            "date.formatter"
+        ],
+        "Drupal\\Core\\DefaultContent\\Command\\ContentExportCommand": [
+            "Drupal\\Core\\DefaultContent\\Exporter",
+            "entity_type.bundle.info",
+            "entity_type.manager",
+            "file_system"
+        ],
+        "Drupal\\Core\\DefaultContent\\Exporter": [
+            "entity.repository",
+            "entity_type.manager",
+            "event_dispatcher",
+            "file_system",
+            "logger.channel.default_content"
+        ],
+        "Drupal\\Core\\DefaultContent\\Importer": [
+            "entity.repository",
+            "entity_type.manager",
+            "event_dispatcher",
+            "file_system",
+            "language_manager",
+            "private:Drupal\\Core\\DefaultContent\\Importer:Drupal\\Core\\DefaultContent\\AdminAccountSwitcher"
+        ],
+        "Drupal\\Core\\Extension\\Command\\ExtensionInstallCommand": [
+            "extension.list.module",
+            "extension.list.theme",
+            "messenger",
+            "module_installer",
+            "theme_installer"
+        ],
+        "Drupal\\Core\\Extension\\Command\\ExtensionInstallCommand.command": [
+            "Drupal\\Core\\Extension\\Command\\ExtensionInstallCommand"
+        ],
+        "Drupal\\Core\\Extension\\ModuleWeight": [
+            "config.factory",
+            "module_handler"
+        ],
+        "Drupal\\Core\\Extension\\ThemeSettingsProvider": [
+            "cache.memory",
+            "config.factory",
+            "file_url_generator",
+            "theme.initialization",
+            "theme.manager",
+            "theme_handler"
+        ],
+        "Drupal\\Core\\Field\\FieldPurger": [
+            "entity_field.deleted_fields_repository",
+            "entity_type.manager",
+            "logger.factory",
+            "module_handler"
+        ],
+        "Drupal\\Core\\File\\EventSubscriber\\LegacyMimeTypeMapLoadedSubscriber": [
+            "module_handler"
+        ],
+        "Drupal\\Core\\File\\MimeType\\MimeTypeMapInterface": [
+            "private:Drupal\\Core\\File\\MimeType\\MimeTypeMapInterface:Drupal\\Core\\File\\MimeType\\MimeTypeMapFactory"
+        ],
+        "Drupal\\Core\\File\\UploadedFilesExtractor": [
+            "request_stack"
+        ],
+        "Drupal\\Core\\Form\\FormCacheInterface": [
+            "csrf_token",
+            "current_user",
+            "keyvalue.expirable",
+            "logger.channel.form",
+            "module_handler",
+            "page_cache_request_policy",
+            "request_stack"
+        ],
+        "Drupal\\Core\\Http\\HandlerStackConfigurator": [
+            "service_container"
+        ],
+        "Drupal\\Core\\Menu\\MenuTreeStorageInterface": [
+            "cache.menu",
+            "cache_tags.invalidator",
+            "database"
+        ],
+        "Drupal\\Core\\Pager\\PagerPreprocess": [
+            "pager.manager",
+            "request_stack"
+        ],
+        "Drupal\\Core\\Path\\PathMatcherInterface": [
+            "config.factory",
+            "current_route_match",
+            "path_alias.manager",
+            "private:Drupal\\Core\\Path\\PathMatcherInterface:Drupal\\Core\\Path\\PathMatcher"
+        ],
+        "Drupal\\Core\\Queue\\InstantQueueRunnerInterface": [
+            "logger.channel.queue",
+            "plugin.manager.queue_worker",
+            "queue"
+        ],
+        "Drupal\\Core\\Recipe\\Command\\RecipeCommand": [
+            "config.storage",
+            "config.storage.checkpoint",
+            "logger.channel.default"
+        ],
+        "Drupal\\Core\\Session\\UserSessionRepositoryInterface": [
+            "database"
+        ],
+        "Drupal\\Core\\Template\\ComponentsTwigExtension": [
+            "Drupal\\Core\\Theme\\Component\\ComponentValidator",
+            "plugin.manager.sdc"
+        ],
+        "Drupal\\Core\\Template\\IconsTwigExtension": [
+            "plugin.manager.icon_pack"
+        ],
+        "Drupal\\Core\\Template\\Loader\\ComponentLoader": [
+            "logger.channel.default",
+            "plugin.manager.sdc"
+        ],
+        "Drupal\\Core\\Template\\TwigThemeEngine": [
+            "twig"
+        ],
+        "Drupal\\Core\\Theme\\ComponentNegotiator": [
+            "theme.manager"
+        ],
+        "Drupal\\Core\\Theme\\Icon\\IconCollector": [
+            "cache.default",
+            "lock",
+            "plugin.manager.icon_extractor"
+        ],
+        "Drupal\\Core\\Theme\\Icon\\IconFinder": [
+            "file_url_generator",
+            "logger.channel.default"
+        ],
+        "Drupal\\Core\\Theme\\ImagePreprocess": [
+            "file_url_generator"
+        ],
+        "Drupal\\Core\\Theme\\ThemePreprocess": [
+            "Drupal\\Core\\Extension\\ThemeSettingsProvider",
+            "Drupal\\Core\\Path\\PathMatcherInterface",
+            "config.factory",
+            "current_route_match",
+            "language_manager",
+            "path.current",
+            "renderer",
+            "theme.manager"
+        ],
+        "Drupal\\Core\\Update\\DatabaseUpdate": [
+            "logger.factory",
+            "messenger",
+            "module_handler",
+            "update.update_hook_registry"
+        ],
+        "Drupal\\block\\Hook\\BlockHooks": [
+            "theme_handler"
+        ],
+        "Drupal\\content_moderation\\EventSubscriber\\DefaultContentSubscriber": [
+            "content_moderation.moderation_information"
+        ],
+        "Drupal\\content_moderation\\Hook\\ContentModerationViewsHooks": [
+            "content_moderation.moderation_information",
+            "entity_type.manager"
+        ],
+        "Drupal\\dblog\\DbLogFilters": [
+            "database"
+        ],
+        "Drupal\\entity_reference_revisions\\Hook\\EntityHooks": [
+            "entity_type.manager",
+            "language_manager",
+            "plugin.manager.field.field_type",
+            "queue"
+        ],
+        "Drupal\\entity_reference_revisions\\Hook\\EntityReferenceRevisionsViewsHooks": [
+            "entity_type.manager",
+            "views.field_data_provider"
+        ],
+        "Drupal\\field\\Hook\\FieldHooks": [
+            "cache.memory"
+        ],
+        "Drupal\\file\\EventSubscriber\\DefaultContentSubscriber": [
+            "logger.channel.file"
+        ],
+        "Drupal\\file\\FileReferenceResolver": [
+            "cache.memory",
+            "entity_type.manager",
+            "file.usage"
+        ],
+        "Drupal\\file\\Hook\\CronHook": [
+            "config.factory",
+            "datetime.time",
+            "entity_type.manager",
+            "file.usage",
+            "logger.channel.file",
+            "stream_wrapper_manager"
+        ],
+        "Drupal\\file\\Hook\\FileDownloadHook": [
+            "Drupal\\file\\FileReferenceResolver",
+            "current_user",
+            "file.repository",
+            "file.usage"
+        ],
+        "Drupal\\file\\Hook\\FileFormHooks": [
+            "config.factory"
+        ],
+        "Drupal\\file\\Hook\\FileThemeHooks": [
+            "file_url_generator",
+            "renderer"
+        ],
+        "Drupal\\file\\Hook\\FileViewsHooks": [
+            "entity_field.manager",
+            "entity_type.manager",
+            "views.field_data_provider"
+        ],
+        "Drupal\\file\\Hook\\TokenHooks": [
+            "date.formatter",
+            "entity_type.manager",
+            "token"
+        ],
+        "Drupal\\file\\Upload\\FormFileUploader": [
+            "Drupal\\Core\\File\\UploadedFilesExtractor",
+            "cache.memory",
+            "file.upload_handler",
+            "logger.channel.file"
+        ],
+        "Drupal\\file\\Upload\\ManagedFileElementHelper": [
+            "Drupal\\Core\\File\\UploadedFilesExtractor",
+            "Drupal\\file\\Upload\\FormFileUploader",
+            "file_system",
+            "logger.channel.file",
+            "messenger",
+            "renderer"
+        ],
+        "Drupal\\filter\\FilterFormatRepositoryInterface": [
+            "cache.default",
+            "cache.memory",
+            "config.factory",
+            "current_user",
+            "entity_type.manager",
+            "language_manager"
+        ],
+        "Drupal\\filter\\Hook\\FilterThemeHooks": [
+            "Drupal\\filter\\FilterFormatRepositoryInterface",
+            "current_user"
+        ],
+        "Drupal\\image\\Hook\\ImageHooks": [
+            "Drupal\\image\\ImageDerivativeUtilities"
+        ],
+        "Drupal\\image\\Hook\\ImageRequirements": [
+            "image.toolkit.manager"
+        ],
+        "Drupal\\image\\Hook\\ImageThemeHooks": [
+            "config.factory",
+            "datetime.time",
+            "file_url_generator",
+            "image.factory",
+            "logger.channel.image"
+        ],
+        "Drupal\\image\\Hook\\ImageViewsHooks": [
+            "entity_field.manager"
+        ],
+        "Drupal\\node\\Hook\\NodeFieldHooks": [
+            "plugin.manager.field.field_type"
+        ],
+        "Drupal\\node\\Hook\\NodeFormHooks": [
+            "config.factory"
+        ],
+        "Drupal\\node\\Hook\\NodeHelpHooks": [
+            "Drupal\\node\\NodeAccessRebuild",
+            "entity_display.repository"
+        ],
+        "Drupal\\node\\Hook\\NodeModuleHooks": [
+            "Drupal\\node\\NodeAccessRebuild",
+            "module_handler"
+        ],
+        "Drupal\\node\\Hook\\NodeRequirements": [
+            "entity_type.manager",
+            "extension.list.module",
+            "module_handler",
+            "string_translation"
+        ],
+        "Drupal\\node\\Hook\\NodeThemeHooks": [
+            "Drupal\\Core\\Extension\\ThemeSettingsProvider",
+            "current_route_match",
+            "entity_type.manager",
+            "renderer"
+        ],
+        "Drupal\\node\\Hook\\NodeUserHooks": [
+            "Drupal\\node\\NodeBulkUpdate",
+            "entity_type.manager"
+        ],
+        "Drupal\\node\\NodeAccessRebuild": [
+            "entity_type.manager",
+            "messenger",
+            "module_handler",
+            "node.grant_storage",
+            "state"
+        ],
+        "Drupal\\node\\NodeBulkUpdate": [
+            "entity_type.manager",
+            "messenger"
+        ],
+        "Drupal\\node\\NodeGrantsHelper": [
+            "module_handler"
+        ],
+        "Drupal\\olivero\\Hook\\OliveroPagePreprocessHooks": [
+            "Drupal\\Core\\Extension\\ThemeSettingsProvider",
+            "asset.query_string",
+            "extension.list.theme",
+            "request_stack"
+        ],
+        "Drupal\\options\\OptionsAllowedValuesInterface": [
+            "cache.memory"
+        ],
+        "Drupal\\samlauth\\RouteProcessor\\SamlLogoutCsrfRouteProcessor": [
+            "current_user"
+        ],
+        "Drupal\\system\\Command\\CronCommand": [
+            "cron"
+        ],
+        "Drupal\\system\\Command\\CronCommand.command": [
+            "Drupal\\system\\Command\\CronCommand"
+        ],
+        "Drupal\\system\\Command\\StatusCommand": [
+            "config.factory"
+        ],
+        "Drupal\\system\\Command\\StatusCommand.command": [
+            "Drupal\\system\\Command\\StatusCommand"
+        ],
+        "Drupal\\system\\Hook\\PageAttachmentsHook": [
+            "bare_html_page_renderer"
+        ],
+        "Drupal\\system\\Theme\\SystemAdminThemePreprocess": [
+            "current_user",
+            "extension.list.module",
+            "extension.list.theme",
+            "module_handler",
+            "renderer"
+        ],
+        "Drupal\\taxonomy\\Hook\\TaxonomyFieldHooks": [
+            "plugin.manager.field.field_type"
+        ],
+        "Drupal\\taxonomy\\Hook\\TaxonomyThemeHooks": [
+            "current_route_match"
+        ],
+        "Drupal\\text\\TextSummary": [
+            "entity_type.manager"
+        ],
+        "Drupal\\update\\Hook\\UpdateCronHooks": [
+            "Drupal\\update\\MailHandler",
+            "config.factory",
+            "datetime.time",
+            "module_handler",
+            "state",
+            "update.manager",
+            "update.processor"
+        ],
+        "Drupal\\update\\Hook\\UpdateExtensionHooks": [
+            "update.manager"
+        ],
+        "Drupal\\update\\Hook\\UpdateRequirements": [
+            "module_handler",
+            "update.manager"
+        ],
+        "Drupal\\update\\Hook\\UpdateThemeHooks": [
+            "current_user",
+            "date.formatter",
+            "module_handler",
+            "redirect.destination",
+            "state"
+        ],
+        "Drupal\\update\\MailHandler": [
+            "entity_type.manager",
+            "language_manager",
+            "plugin.manager.mail"
+        ],
+        "Drupal\\update\\UpdateCalculator": [
+            "logger.channel.update"
+        ],
+        "Drupal\\user\\AccountCancellation": [
+            "Drupal\\user\\NotificationHandler",
+            "config.factory",
+            "current_user",
+            "entity_type.manager",
+            "logger.channel.user",
+            "messenger",
+            "module_handler",
+            "session"
+        ],
+        "Drupal\\user\\Command\\LoginCommand": [
+            "Drupal\\user\\OneTimeAuthentication",
+            "entity_type.manager"
+        ],
+        "Drupal\\user\\Command\\LoginCommand.command": [
+            "Drupal\\user\\Command\\LoginCommand"
+        ],
+        "Drupal\\user\\Hook\\UserFieldHooks": [
+            "plugin.manager.field.field_type"
+        ],
+        "Drupal\\user\\Hook\\UserRequirements": [
+            "database",
+            "entity_type.manager"
+        ],
+        "Drupal\\user\\Hook\\UserThemeHooks": [
+            "Drupal\\Core\\Extension\\ThemeSettingsProvider",
+            "config.factory",
+            "current_user"
+        ],
+        "Drupal\\user\\LoginFinalizer": [
+            "current_user",
+            "datetime.time",
+            "entity_type.manager",
+            "logger.channel.user",
+            "module_handler",
+            "request_stack"
+        ],
+        "Drupal\\user\\LogoutFinalizer": [
+            "current_user",
+            "logger.channel.user",
+            "module_handler",
+            "session_manager"
+        ],
+        "Drupal\\user\\NotificationHandler": [
+            "config.factory",
+            "language_manager",
+            "logger.channel.user",
+            "plugin.manager.mail"
+        ],
+        "Drupal\\user\\OneTimeAuthentication": [
+            "datetime.time",
+            "language_manager"
+        ],
+        "Drupal\\views\\ContextualLinksHelper": [
+            "entity_type.manager",
+            "module_handler",
+            "plugin.manager.views.display"
+        ],
+        "Drupal\\views\\Hook\\ViewsThemeHooks": [
+            "config.factory",
+            "datetime.time",
+            "extension.list.module",
+            "language_manager",
+            "module_handler",
+            "pager.manager",
+            "path.current",
+            "renderer",
+            "request_stack",
+            "router.route_provider"
+        ],
+        "Drupal\\views\\ViewsConfigUpdater": [
+            "config.typed",
+            "entity_display.repository",
+            "entity_field.manager",
+            "entity_type.manager",
+            "plugin.manager.field.formatter",
+            "views.views_data"
+        ],
+        "GuzzleHttp\\HandlerStack": [
+            "Drupal\\Core\\Http\\HandlerStackConfigurator"
+        ],
+        "Twig\\Loader\\LoaderInterface": [
+            "Drupal\\Core\\Template\\Loader\\ComponentLoader",
+            "twig.loader.filesystem",
+            "twig.loader.string",
+            "twig.loader.theme_registry"
+        ],
+        "access_check.admin_menu_block_page": [
+            "menu.link_tree",
+            "plugin.manager.menu.link",
+            "router"
+        ],
+        "access_check.admin_overview_page": [
+            "menu.link_tree",
+            "plugin.manager.menu.link",
+            "router"
+        ],
+        "access_check.csrf": [
+            "csrf_token"
+        ],
+        "access_check.custom": [
+            "access_arguments_resolver_factory",
+            "callable_resolver"
+        ],
+        "access_check.eck_entity.add": [
+            "entity_type.manager"
+        ],
+        "access_check.entity_create": [
+            "entity_type.manager"
+        ],
+        "access_check.entity_create_any": [
+            "entity_type.bundle.info",
+            "entity_type.manager"
+        ],
+        "access_check.entity_delete_multiple": [
+            "entity_type.manager",
+            "request_stack",
+            "tempstore.private"
+        ],
+        "access_check.group_latest_revision": [
+            "content_moderation.moderation_information",
+            "entity_type.manager"
+        ],
+        "access_check.group_relationship.create": [
+            "entity_type.manager"
+        ],
+        "access_check.group_relationship.create_any": [
+            "entity_type.manager"
+        ],
+        "access_check.header.csrf": [
+            "csrf_token",
+            "session_configuration"
+        ],
+        "access_check.latest_revision": [
+            "content_moderation.moderation_information"
+        ],
+        "access_check.node.preview": [
+            "entity_type.manager"
+        ],
+        "access_check.update.manager_access": [
+            "settings"
+        ],
+        "access_checker.entity_revision": [
+            "current_route_match",
+            "entity_type.manager"
+        ],
+        "access_manager": [
+            "Drupal\\Core\\Access\\CheckProviderInterface",
+            "access_arguments_resolver_factory",
+            "current_user",
+            "paramconverter_manager",
+            "router.route_provider"
+        ],
+        "access_policy.flexible_permissions": [
+            "flexible_permissions.chain_calculator"
+        ],
+        "access_policy.user_roles": [
+            "entity_type.manager"
+        ],
+        "access_policy_processor": [
+            "access_policy.flexible_permissions",
+            "access_policy.super_user",
+            "access_policy.user_roles",
+            "account_switcher",
+            "cache.access_policy_memory",
+            "current_user",
+            "variation_cache.access_policy",
+            "variation_cache.access_policy_memory"
+        ],
+        "account_switcher": [
+            "current_user",
+            "session_handler.write_safe"
+        ],
+        "ajax_response.attachments_processor": [
+            "asset.css.collection_renderer",
+            "asset.js.collection_renderer",
+            "asset.resolver",
+            "config.factory",
+            "language_manager",
+            "module_handler",
+            "renderer",
+            "request_stack"
+        ],
+        "ajax_response.subscriber": [
+            "ajax_response.attachments_processor"
+        ],
+        "anonymous_user_response_subscriber": [
+            "current_user"
+        ],
+        "asset.css.collection_optimizer": [
+            "asset.css.collection_grouper",
+            "asset.css.optimizer",
+            "config.factory",
+            "datetime.time",
+            "file_system",
+            "file_url_generator",
+            "language_manager",
+            "library.dependency_resolver",
+            "request_stack",
+            "theme.manager"
+        ],
+        "asset.css.collection_renderer": [
+            "asset.query_string",
+            "file_url_generator"
+        ],
+        "asset.css.dumper": [
+            "file_system"
+        ],
+        "asset.css.optimizer": [
+            "file_url_generator"
+        ],
+        "asset.js.collection_optimizer": [
+            "asset.js.collection_grouper",
+            "asset.js.optimizer",
+            "config.factory",
+            "datetime.time",
+            "file_system",
+            "file_url_generator",
+            "language_manager",
+            "library.dependency_resolver",
+            "request_stack",
+            "theme.manager"
+        ],
+        "asset.js.collection_renderer": [
+            "asset.query_string",
+            "datetime.time",
+            "file_url_generator"
+        ],
+        "asset.js.dumper": [
+            "file_system"
+        ],
+        "asset.js.optimizer": [
+            "logger.channel.default"
+        ],
+        "asset.query_string": [
+            "datetime.time",
+            "state"
+        ],
+        "asset.resolver": [
+            "language_manager",
+            "library.dependency_resolver",
+            "library.discovery",
+            "module_handler",
+            "private:asset.resolver:Drupal\\Core\\Cache\\BackendChain",
+            "theme.manager",
+            "theme_handler"
+        ],
+        "authentication": [
+            "authentication_collector"
+        ],
+        "authentication_collector": [
+            "user.authentication.cookie"
+        ],
+        "authentication_subscriber": [
+            "authentication",
+            "current_user"
+        ],
+        "bare_html_page_renderer": [
+            "service_container"
+        ],
+        "batch.storage": [
+            "service_container"
+        ],
+        "block.repository": [
+            "context.handler",
+            "entity_type.manager",
+            "theme.manager"
+        ],
+        "breadcrumb": [
+            "group_relationship_type.breadcrumb",
+            "module_handler",
+            "system.breadcrumb.default",
+            "taxonomy_term.breadcrumb"
+        ],
+        "cache.access_policy": [
+            "cache_factory"
+        ],
+        "cache.access_policy_memory": [
+            "cache_factory"
+        ],
+        "cache.backend.apcu": [
+            "cache_tags.invalidator.checksum",
+            "datetime.time"
+        ],
+        "cache.backend.chainedfast": [
+            "service_container",
+            "settings"
+        ],
+        "cache.backend.database": [
+            "cache_tags.invalidator.checksum",
+            "database",
+            "datetime.time",
+            "serialization.phpserialize",
+            "settings"
+        ],
+        "cache.backend.memory": [
+            "datetime.time"
+        ],
+        "cache.backend.memory.memory": [
+            "datetime.time"
+        ],
+        "cache.backend.php": [
+            "cache_tags.invalidator.checksum",
+            "datetime.time"
+        ],
+        "cache.bootstrap": [
+            "cache_factory"
+        ],
+        "cache.config": [
+            "cache_factory"
+        ],
+        "cache.data": [
+            "cache_factory"
+        ],
+        "cache.default": [
+            "cache_factory"
+        ],
+        "cache.discovery": [
+            "cache_factory"
+        ],
+        "cache.dynamic_page_cache": [
+            "cache_factory"
+        ],
+        "cache.entity": [
+            "cache_factory"
+        ],
+        "cache.file_parsing": [
+            "cache_factory"
+        ],
+        "cache.flexible_permissions": [
+            "cache_factory"
+        ],
+        "cache.flexible_permissions_memory": [
+            "cache_factory"
+        ],
+        "cache.group_memberships": [
+            "cache_factory"
+        ],
+        "cache.group_memberships_chained": [
+            "cache.group_memberships",
+            "cache.group_memberships_memory"
+        ],
+        "cache.group_memberships_memory": [
+            "cache_factory"
+        ],
+        "cache.memory": [
+            "cache_factory"
+        ],
+        "cache.menu": [
+            "cache_factory"
+        ],
+        "cache.page": [
+            "cache_factory"
+        ],
+        "cache.render": [
+            "cache_factory"
+        ],
+        "cache.routes": [
+            "cache_factory"
+        ],
+        "cache.static": [
+            "cache_factory"
+        ],
+        "cache_context.cookies": [
+            "request_stack"
+        ],
+        "cache_context.exception_status_code": [
+            "request_stack"
+        ],
+        "cache_context.headers": [
+            "request_stack"
+        ],
+        "cache_context.ip": [
+            "request_stack"
+        ],
+        "cache_context.languages": [
+            "language_manager"
+        ],
+        "cache_context.protocol_version": [
+            "request_stack"
+        ],
+        "cache_context.request_format": [
+            "request_stack"
+        ],
+        "cache_context.route": [
+            "current_route_match"
+        ],
+        "cache_context.route.group": [
+            "current_route_match",
+            "entity_type.manager"
+        ],
+        "cache_context.route.menu_active_trails": [
+            "menu.active_trail"
+        ],
+        "cache_context.route.name": [
+            "current_route_match"
+        ],
+        "cache_context.session": [
+            "request_stack"
+        ],
+        "cache_context.session.exists": [
+            "request_stack",
+            "session_configuration"
+        ],
+        "cache_context.theme": [
+            "theme.manager"
+        ],
+        "cache_context.url": [
+            "request_stack"
+        ],
+        "cache_context.url.path": [
+            "request_stack"
+        ],
+        "cache_context.url.path.is_front": [
+            "Drupal\\Core\\Path\\PathMatcherInterface"
+        ],
+        "cache_context.url.path.parent": [
+            "request_stack"
+        ],
+        "cache_context.url.query_args": [
+            "request_stack"
+        ],
+        "cache_context.url.query_args.pagers": [
+            "pager.parameters"
+        ],
+        "cache_context.url.site": [
+            "request_stack"
+        ],
+        "cache_context.user": [
+            "current_user"
+        ],
+        "cache_context.user.group_permissions": [
+            "current_user",
+            "group_permission.hash_generator"
+        ],
+        "cache_context.user.is_group_member": [
+            "current_user",
+            "entity_type.manager",
+            "group.membership_loader"
+        ],
+        "cache_context.user.is_super_user": [
+            "current_user"
+        ],
+        "cache_context.user.node_grants": [
+            "Drupal\\node\\NodeGrantsHelper",
+            "current_user",
+            "entity_type.manager"
+        ],
+        "cache_context.user.permissions": [
+            "current_user",
+            "user_permissions_hash_generator"
+        ],
+        "cache_context.user.roles": [
+            "current_user"
+        ],
+        "cache_contexts_manager": [
+            "service_container"
+        ],
+        "cache_factory": [
+            "service_container",
+            "settings"
+        ],
+        "cache_prewarmer": [
+            "class_resolver"
+        ],
+        "cache_tags.invalidator": [
+            "cache.access_policy",
+            "cache.access_policy_memory",
+            "cache.bootstrap",
+            "cache.config",
+            "cache.data",
+            "cache.default",
+            "cache.discovery",
+            "cache.dynamic_page_cache",
+            "cache.entity",
+            "cache.flexible_permissions",
+            "cache.flexible_permissions_memory",
+            "cache.group_memberships",
+            "cache.group_memberships_chained",
+            "cache.group_memberships_memory",
+            "cache.memory",
+            "cache.menu",
+            "cache.page",
+            "cache.render",
+            "cache.routes",
+            "cache.static",
+            "cache_tags.invalidator.checksum"
+        ],
+        "cache_tags.invalidator.checksum": [
+            "database"
+        ],
+        "cache_tags.preloader": [
+            "cache_tags.invalidator.checksum"
+        ],
+        "callable_resolver": [
+            "class_resolver"
+        ],
+        "class_resolver": [
+            "service_container"
+        ],
+        "config.checkpoints": [
+            "datetime.time",
+            "state"
+        ],
+        "config.factory": [
+            "acme_tools.local_override",
+            "config.storage",
+            "config.typed",
+            "config_split.status_config_factory_override",
+            "event_dispatcher"
+        ],
+        "config.import_transformer": [
+            "database",
+            "event_dispatcher",
+            "lock",
+            "lock.persistent"
+        ],
+        "config.installer": [
+            "config.factory",
+            "config.manager",
+            "config.storage",
+            "config.typed",
+            "event_dispatcher",
+            "extension.path.resolver"
+        ],
+        "config.manager": [
+            "config.factory",
+            "config.storage",
+            "config.typed",
+            "entity.repository",
+            "entity_type.manager",
+            "event_dispatcher",
+            "extension.path.resolver",
+            "string_translation"
+        ],
+        "config.parsing_cache": [
+            "cache.file_parsing",
+            "datetime.time",
+            "lock"
+        ],
+        "config.storage": [
+            "cache.config",
+            "private:config.storage:Drupal\\Core\\Config\\DatabaseStorage"
+        ],
+        "config.storage.checkpoint": [
+            "config.checkpoints",
+            "config.storage",
+            "keyvalue"
+        ],
+        "config.storage.export": [
+            "Drupal\\Core\\Config\\StorageManagerInterface"
+        ],
+        "config.storage.schema": [
+            "config.storage"
+        ],
+        "config.storage.snapshot": [
+            "database"
+        ],
+        "config.storage.sync": [
+            "private:config.storage.sync:Drupal\\Core\\Config\\SyncFactory"
+        ],
+        "config.typed": [
+            "cache.discovery",
+            "class_resolver",
+            "config.storage",
+            "config.storage.schema",
+            "module_handler",
+            "validation.constraint"
+        ],
+        "config_exclude_modules_subscriber": [
+            "Drupal\\Core\\Extension\\ModuleWeight",
+            "config.manager",
+            "config.storage",
+            "settings"
+        ],
+        "config_import_subscriber": [
+            "content_uninstall_validator",
+            "database",
+            "database_driver_uninstall_validator",
+            "drupal.proxy_original_service.group.uninstall_validator.group_relationship",
+            "entity.bundle_plugin.uninstall_validator",
+            "extension.list.module",
+            "extension.list.theme",
+            "field.uninstall_validator",
+            "filter.uninstall_validator",
+            "install_profile_uninstall_validator",
+            "module_required_by_themes_uninstall_validator",
+            "required_module_uninstall_validator"
+        ],
+        "config_snapshot_subscriber": [
+            "config.manager",
+            "config.storage",
+            "config.storage.snapshot"
+        ],
+        "config_split.cli": [
+            "config.storage",
+            "config.storage.sync",
+            "config_split.manager",
+            "config_split.status_override"
+        ],
+        "config_split.event_subscriber": [
+            "config.factory",
+            "config_split.manager"
+        ],
+        "config_split.manager": [
+            "config.factory",
+            "config.manager",
+            "config.storage",
+            "config.storage.export",
+            "config.storage.sync",
+            "config_split.patch_merge",
+            "database"
+        ],
+        "config_split.patch_merge": [
+            "config.typed",
+            "config_split.sorter"
+        ],
+        "config_split.sorter": [
+            "config.storage",
+            "config.typed"
+        ],
+        "config_split.status_config_factory_override": [
+            "state"
+        ],
+        "config_split.status_override": [
+            "cache_tags.invalidator",
+            "state"
+        ],
+        "console.command_loader": [
+            "private:console.command_loader:Symfony\\Component\\DependencyInjection\\ServiceLocator"
+        ],
+        "content_moderation.config_import_subscriber": [
+            "config.manager",
+            "entity_type.manager"
+        ],
+        "content_moderation.moderation_information": [
+            "entity_type.bundle.info",
+            "entity_type.manager"
+        ],
+        "content_moderation.route_subscriber": [
+            "entity_type.manager"
+        ],
+        "content_moderation.state_transition_validation": [
+            "content_moderation.moderation_information"
+        ],
+        "content_moderation.workspace_subscriber": [
+            "entity_type.manager"
+        ],
+        "content_uninstall_validator": [
+            "entity_type.manager",
+            "string_translation"
+        ],
+        "context.repository": [
+            "service_container"
+        ],
+        "controller.entity_form": [
+            "entity_type.manager",
+            "form_builder",
+            "http_kernel.controller.argument_resolver"
+        ],
+        "controller.form": [
+            "class_resolver",
+            "form_builder",
+            "http_kernel.controller.argument_resolver"
+        ],
+        "controller_resolver": [
+            "callable_resolver"
+        ],
+        "country_manager": [
+            "module_handler"
+        ],
+        "cron": [
+            "account_switcher",
+            "datetime.time",
+            "lock",
+            "logger.channel.cron",
+            "module_handler",
+            "plugin.manager.queue_worker",
+            "queue",
+            "state"
+        ],
+        "csrf_token": [
+            "private_key",
+            "session_manager.metadata_bag"
+        ],
+        "current_route_match": [
+            "request_stack"
+        ],
+        "current_user": [
+            "event_dispatcher"
+        ],
+        "database.replica_kill_switch": [
+            "datetime.time",
+            "session",
+            "settings"
+        ],
+        "database_driver_uninstall_validator": [
+            "database",
+            "extension.list.module",
+            "string_translation"
+        ],
+        "date.formatter": [
+            "config.factory",
+            "entity_type.manager",
+            "language_manager",
+            "request_stack",
+            "string_translation"
+        ],
+        "datetime.time": [
+            "request_stack"
+        ],
+        "diff.formatter": [
+            "config.factory"
+        ],
+        "drupal.proxy_original_service.bare_html_page_renderer": [
+            "Drupal\\Core\\Extension\\ThemeSettingsProvider",
+            "html_response.attachments_processor",
+            "renderer"
+        ],
+        "drupal.proxy_original_service.batch.storage": [
+            "csrf_token",
+            "database",
+            "datetime.time",
+            "session"
+        ],
+        "drupal.proxy_original_service.dynamic_page_cache_response_policy": [
+            "page_cache_kill_switch",
+            "page_cache_no_cache_routes",
+            "page_cache_no_server_error",
+            "private:drupal.proxy_original_service.dynamic_page_cache_response_policy:Drupal\\dynamic_page_cache\\PageCache\\ResponsePolicy\\DenyAdminRoutes"
+        ],
+        "drupal.proxy_original_service.group.uninstall_validator.group_relationship": [
+            "entity_type.manager",
+            "group_relation_type.manager",
+            "string_translation"
+        ],
+        "drupal.proxy_original_service.menu.active_trail": [
+            "Drupal\\Core\\Path\\PathMatcherInterface",
+            "cache.menu",
+            "current_route_match",
+            "lock",
+            "plugin.manager.menu.link"
+        ],
+        "drupal.proxy_original_service.page_cache_response_policy": [
+            "page_cache_kill_switch",
+            "page_cache_no_cache_routes",
+            "page_cache_no_server_error"
+        ],
+        "drupal.proxy_original_service.router.builder": [
+            "Drupal\\Core\\Access\\CheckProviderInterface",
+            "event_dispatcher",
+            "lock",
+            "router.dumper"
+        ],
+        "drupal.proxy_original_service.router.dumper": [
+            "database",
+            "logger.channel.router",
+            "state"
+        ],
+        "dynamic_page_cache_response_policy": [
+            "service_container"
+        ],
+        "dynamic_page_cache_subscriber": [
+            "cache_contexts_manager",
+            "dynamic_page_cache_request_policy",
+            "dynamic_page_cache_response_policy",
+            "variation_cache.dynamic_page_cache"
+        ],
+        "early_rendering_controller_wrapper_subscriber": [
+            "http_kernel.controller.argument_resolver",
+            "renderer"
+        ],
+        "eck.admin_path.route_subscriber": [
+            "config.factory"
+        ],
+        "eck.entity.entity_update_service": [
+            "entity.definition_update_manager",
+            "entity.last_installed_schema.repository",
+            "entity_field.manager",
+            "entity_type.listener",
+            "entity_type.manager",
+            "field_storage_definition.listener",
+            "plugin.cache_clearer"
+        ],
+        "eck.entity_type.bundle.info": [
+            "cache.discovery",
+            "entity_type.manager",
+            "language_manager",
+            "module_handler",
+            "typed_data_manager"
+        ],
+        "entity.autocomplete_matcher": [
+            "plugin.manager.entity_reference_selection"
+        ],
+        "entity.bundle_config_import_validator": [
+            "config.manager",
+            "entity_type.manager"
+        ],
+        "entity.bundle_entity_duplicator": [
+            "entity_type.manager"
+        ],
+        "entity.bundle_plugin.uninstall_validator": [
+            "entity_type.manager",
+            "string_translation"
+        ],
+        "entity.bundle_plugin_installer": [
+            "entity_bundle.listener",
+            "entity_type.manager",
+            "field_definition.listener",
+            "field_storage_definition.listener"
+        ],
+        "entity.definition_update_manager": [
+            "entity.last_installed_schema.repository",
+            "entity_field.manager",
+            "entity_type.listener",
+            "entity_type.manager",
+            "field_storage_definition.listener"
+        ],
+        "entity.entity_duplicate_subscriber": [
+            "entity.bundle_entity_duplicator"
+        ],
+        "entity.form_builder": [
+            "entity_type.manager",
+            "form_builder"
+        ],
+        "entity.last_installed_schema.repository": [
+            "cache.discovery",
+            "keyvalue"
+        ],
+        "entity.memory_cache": [
+            "datetime.time"
+        ],
+        "entity.query.config": [
+            "config.factory",
+            "config.manager",
+            "keyvalue"
+        ],
+        "entity.query.keyvalue": [
+            "keyvalue"
+        ],
+        "entity.query.sql": [
+            "database"
+        ],
+        "entity.repository": [
+            "context.repository",
+            "entity_type.manager",
+            "language_manager"
+        ],
+        "entity_bundle.listener": [
+            "entity_field.manager",
+            "entity_type.bundle.info",
+            "entity_type.manager",
+            "module_handler"
+        ],
+        "entity_display.repository": [
+            "cache.discovery",
+            "entity_type.manager",
+            "language_manager",
+            "module_handler"
+        ],
+        "entity_field.deleted_fields_repository": [
+            "state"
+        ],
+        "entity_field.manager": [
+            "cache.discovery",
+            "entity.last_installed_schema.repository",
+            "entity_display.repository",
+            "entity_type.bundle.info",
+            "entity_type.manager",
+            "keyvalue",
+            "language_manager",
+            "module_handler",
+            "typed_data_manager"
+        ],
+        "entity_reference_revisions.orphan_purger": [
+            "database",
+            "date.formatter",
+            "datetime.time",
+            "entity_field.manager",
+            "entity_type.manager",
+            "messenger"
+        ],
+        "entity_route_subscriber": [
+            "entity_type.manager"
+        ],
+        "entity_type.bundle.info": [
+            "cache.discovery",
+            "entity_type.manager",
+            "language_manager",
+            "module_handler",
+            "typed_data_manager"
+        ],
+        "entity_type.listener": [
+            "entity.last_installed_schema.repository",
+            "entity_field.manager",
+            "entity_type.manager",
+            "event_dispatcher"
+        ],
+        "entity_type.manager": [
+            "cache.discovery",
+            "class_resolver",
+            "container.namespaces",
+            "entity.last_installed_schema.repository",
+            "module_handler",
+            "service_container",
+            "string_translation"
+        ],
+        "entity_type.repository": [
+            "entity_type.bundle.info",
+            "entity_type.manager"
+        ],
+        "event_dispatcher": [
+            "Drupal\\Core\\Command\\EventSubscriber\\ConsoleSubscriber",
+            "Drupal\\Core\\Database\\EventSubscriber\\StatementExecutionSubscriber",
+            "Drupal\\Core\\EventSubscriber\\CsrfExceptionSubscriber",
+            "Drupal\\Core\\File\\EventSubscriber\\LegacyMimeTypeMapLoadedSubscriber",
+            "Drupal\\acme_api\\EventSubscriber\\SyncSubscriber",
+            "Drupal\\content_moderation\\EventSubscriber\\DefaultContentSubscriber",
+            "Drupal\\file\\EventSubscriber\\DefaultContentSubscriber",
+            "ajax_response.subscriber",
+            "anonymous_user_response_subscriber",
+            "authentication_subscriber",
+            "block.page_display_variant_subscriber",
+            "cache_router_rebuild_subscriber",
+            "cache_tags.preloader",
+            "client_error_response_subscriber",
+            "config.factory",
+            "config.importer_subscriber",
+            "config.storage.checkpoint",
+            "config_exclude_modules_subscriber",
+            "config_import_subscriber",
+            "config_snapshot_subscriber",
+            "config_split.event_subscriber",
+            "content_moderation.config_import_subscriber",
+            "content_moderation.route_subscriber",
+            "content_moderation.workspace_subscriber",
+            "database.replica_kill_switch",
+            "dynamic_page_cache_subscriber",
+            "early_rendering_controller_wrapper_subscriber",
+            "eck.admin_path.route_subscriber",
+            "entity.bundle_config_import_validator",
+            "entity.entity_duplicate_subscriber",
+            "entity.query.config",
+            "entity_route_subscriber",
+            "exception.custom_page_html",
+            "exception.default_html",
+            "exception.default_json",
+            "exception.enforced_form_response",
+            "exception.fast_404_html",
+            "exception.final",
+            "exception.logger",
+            "exception.needs_installer",
+            "file.event.subscriber",
+            "finish_response_subscriber",
+            "form_ajax_subscriber",
+            "gnode.route_subscriber",
+            "group.admin_path.route_subscriber",
+            "group.anonymous_user_response_subscriber",
+            "group.config_subscriber",
+            "group.latest_revision.route_subscriber",
+            "group.revision.route_subscriber",
+            "html_response.placeholder_strategy_subscriber",
+            "html_response.subscriber",
+            "htmx_content_view_subscriber",
+            "main_content_view_subscriber",
+            "maintenance_mode_subscriber",
+            "menu.rebuild_subscriber",
+            "node.admin_path.route_subscriber",
+            "node.route_subscriber",
+            "options_request_listener",
+            "paramconverter_subscriber",
+            "psr_response_view_subscriber",
+            "redirect_leading_slashes_subscriber",
+            "redirect_response_subscriber",
+            "renderer_non_html",
+            "response_filter.active_link",
+            "response_filter.rss.relative_url",
+            "response_generator_subscriber",
+            "route_access_response_subscriber",
+            "route_enhancer.param_conversion",
+            "route_http_method_subscriber",
+            "route_special_attributes_subscriber",
+            "route_subscriber.entity",
+            "route_subscriber.module",
+            "router.builder.attributes",
+            "router.builder.yaml",
+            "router.path_roots_subscriber",
+            "router.route_provider",
+            "router.route_provider.lazy_builder",
+            "router_listener",
+            "samlauth.event_subscriber.redirect_user_login",
+            "samlauth.event_subscriber.user_access_denied",
+            "samlauth.event_subscriber.user_sync",
+            "samlauth.route_subscriber.redirect_user_logout",
+            "system.access_route_alter_subscriber",
+            "system.admin_path.route_subscriber",
+            "system.advisories_config_subscriber",
+            "system.config_cache_tag",
+            "system.config_subscriber",
+            "system.file_event.subscriber",
+            "system.menus.route_subscriber",
+            "system.timezone_resolver",
+            "update.post_update_registry",
+            "user.authentication.cookie",
+            "user.flood_subscriber",
+            "user_access_denied_subscriber",
+            "user_last_access_subscriber",
+            "user_maintenance_mode_subscriber",
+            "views.entity_schema_subscriber",
+            "views.route_subscriber"
+        ],
+        "exception.custom_page_html": [
+            "access_manager",
+            "config.factory",
+            "http_kernel",
+            "logger.channel.php",
+            "redirect.destination",
+            "router.no_access_checks"
+        ],
+        "exception.default_html": [
+            "http_kernel",
+            "logger.channel.php",
+            "redirect.destination",
+            "router.no_access_checks"
+        ],
+        "exception.fast_404_html": [
+            "cache_tags.invalidator",
+            "config.factory"
+        ],
+        "exception.final": [
+            "config.factory"
+        ],
+        "exception.logger": [
+            "logger.factory"
+        ],
+        "exception.needs_installer": [
+            "database"
+        ],
+        "extension.list.database_driver": [
+            "cache.default"
+        ],
+        "extension.list.module": [
+            "cache.default",
+            "config.factory",
+            "extension.list.profile",
+            "info_parser",
+            "module_handler",
+            "state"
+        ],
+        "extension.list.profile": [
+            "cache.default",
+            "info_parser",
+            "module_handler",
+            "state"
+        ],
+        "extension.list.theme": [
+            "cache.bootstrap",
+            "config.factory",
+            "extension.list.theme_engine",
+            "info_parser",
+            "module_handler",
+            "state"
+        ],
+        "extension.list.theme_engine": [
+            "cache.default",
+            "info_parser",
+            "module_handler",
+            "state"
+        ],
+        "extension.path.resolver": [
+            "extension.list.module",
+            "extension.list.profile",
+            "extension.list.theme",
+            "extension.list.theme_engine"
+        ],
+        "externalauth.authmap": [
+            "database"
+        ],
+        "externalauth.externalauth": [
+            "entity_type.manager",
+            "event_dispatcher",
+            "externalauth.authmap",
+            "logger.channel.externalauth"
+        ],
+        "field.uninstall_validator": [
+            "entity_type.manager",
+            "plugin.manager.field.field_type",
+            "string_translation"
+        ],
+        "field_definition.listener": [
+            "cache.discovery",
+            "entity_field.manager",
+            "entity_type.manager",
+            "keyvalue"
+        ],
+        "field_storage_definition.listener": [
+            "entity.last_installed_schema.repository",
+            "entity_field.deleted_fields_repository",
+            "entity_field.manager",
+            "entity_type.manager",
+            "event_dispatcher"
+        ],
+        "file.event.subscriber": [
+            "config.factory",
+            "language_manager",
+            "transliteration"
+        ],
+        "file.htaccess_writer": [
+            "logger.channel.security",
+            "settings",
+            "stream_wrapper_manager"
+        ],
+        "file.input_stream_file_writer": [
+            "file_system"
+        ],
+        "file.mime_type.guesser": [
+            "file.mime_type.guesser.extension",
+            "stream_wrapper_manager"
+        ],
+        "file.mime_type.guesser.extension": [
+            "Drupal\\Core\\File\\MimeType\\MimeTypeMapInterface"
+        ],
+        "file.recursive_validator": [
+            "file.recursive_validator_factory"
+        ],
+        "file.recursive_validator_factory": [
+            "class_resolver",
+            "typed_data_manager"
+        ],
+        "file.repository": [
+            "current_user",
+            "entity_type.manager",
+            "file.usage",
+            "file_system",
+            "module_handler",
+            "stream_wrapper_manager"
+        ],
+        "file.upload_handler": [
+            "current_user",
+            "entity_type.manager",
+            "event_dispatcher",
+            "file.mime_type.guesser",
+            "file.repository",
+            "file.validator",
+            "file_system",
+            "lock",
+            "request_stack",
+            "stream_wrapper_manager",
+            "validation.basic_recursive_validator_factory"
+        ],
+        "file.usage": [
+            "config.factory",
+            "database"
+        ],
+        "file.validator": [
+            "event_dispatcher",
+            "file.recursive_validator",
+            "module_handler",
+            "validation.constraint"
+        ],
+        "file_system": [
+            "settings",
+            "stream_wrapper_manager"
+        ],
+        "file_url_generator": [
+            "module_handler",
+            "request_stack",
+            "stream_wrapper_manager"
+        ],
+        "filter.uninstall_validator": [
+            "entity_type.manager",
+            "plugin.manager.filter",
+            "string_translation"
+        ],
+        "finish_response_subscriber": [
+            "cache_contexts_manager",
+            "config.factory",
+            "datetime.time",
+            "language_manager",
+            "page_cache_request_policy",
+            "page_cache_response_policy"
+        ],
+        "flexible_permissions.chain_calculator": [
+            "account_switcher",
+            "cache.flexible_permissions_memory",
+            "group_permission.individual_calculator",
+            "group_permission.synchronized_calculator",
+            "variation_cache.flexible_permissions",
+            "variation_cache.flexible_permissions_memory"
+        ],
+        "flexible_permissions.checker": [
+            "flexible_permissions.chain_calculator"
+        ],
+        "flood": [
+            "database",
+            "datetime.time",
+            "request_stack"
+        ],
+        "form_ajax_response_builder": [
+            "callable_resolver",
+            "current_route_match",
+            "main_content_renderer.ajax"
+        ],
+        "form_ajax_subscriber": [
+            "form_ajax_response_builder",
+            "messenger",
+            "string_translation"
+        ],
+        "form_builder": [
+            "Drupal\\Core\\Form\\FormCacheInterface",
+            "callable_resolver",
+            "class_resolver",
+            "csrf_token",
+            "event_dispatcher",
+            "form_submitter",
+            "form_validator",
+            "module_handler",
+            "plugin.manager.element_info",
+            "request_stack",
+            "theme.manager"
+        ],
+        "form_submitter": [
+            "callable_resolver",
+            "redirect_response_subscriber",
+            "request_stack",
+            "url_generator"
+        ],
+        "form_validator": [
+            "callable_resolver",
+            "csrf_token",
+            "form_error_handler",
+            "logger.channel.form",
+            "request_stack",
+            "string_translation"
+        ],
+        "group.admin_path.route_subscriber": [
+            "config.factory"
+        ],
+        "group.anonymous_user_response_subscriber": [
+            "current_user",
+            "group_permission.calculator"
+        ],
+        "group.config_subscriber": [
+            "entity_type.manager",
+            "group_relation_type.manager"
+        ],
+        "group.group_route_context": [
+            "current_route_match",
+            "entity_type.manager",
+            "string_translation"
+        ],
+        "group.membership_loader": [
+            "current_user",
+            "entity_type.manager"
+        ],
+        "group.permissions": [
+            "controller_resolver",
+            "extension.list.module",
+            "group_relation_type.manager",
+            "module_handler",
+            "string_translation"
+        ],
+        "group.relation_handler.access_control": [
+            "entity_type.manager",
+            "group_relation_type.manager"
+        ],
+        "group.relation_handler.access_control.group_membership": [
+            "private:group.relation_handler.access_control.group_membership:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\AccessControl"
+        ],
+        "group.relation_handler.access_control.group_node": [
+            "private:group.relation_handler.access_control.group_node:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\AccessControl"
+        ],
+        "group.relation_handler.entity_reference.group_membership": [
+            "private:group.relation_handler.entity_reference.group_membership:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\EntityReference"
+        ],
+        "group.relation_handler.entity_reference.group_node": [
+            "private:group.relation_handler.entity_reference.group_node:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\EntityReference"
+        ],
+        "group.relation_handler.operation_provider": [
+            "current_user",
+            "entity_type.manager",
+            "group_relation_type.manager",
+            "module_handler",
+            "string_translation"
+        ],
+        "group.relation_handler.operation_provider.group_membership": [
+            "current_user",
+            "private:group.relation_handler.operation_provider.group_membership:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\OperationProvider",
+            "string_translation"
+        ],
+        "group.relation_handler.operation_provider.group_node": [
+            "private:group.relation_handler.operation_provider.group_node:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\OperationProvider"
+        ],
+        "group.relation_handler.permission_provider": [
+            "entity_type.manager",
+            "group_relation_type.manager"
+        ],
+        "group.relation_handler.permission_provider.group_membership": [
+            "private:group.relation_handler.permission_provider.group_membership:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\PermissionProvider"
+        ],
+        "group.relation_handler.permission_provider.group_node": [
+            "private:group.relation_handler.permission_provider.group_node:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\PermissionProvider"
+        ],
+        "group.relation_handler.post_install.group_membership": [
+            "entity_type.manager",
+            "private:group.relation_handler.post_install.group_membership:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\PostInstall",
+            "string_translation"
+        ],
+        "group.relation_handler.post_install.group_node": [
+            "private:group.relation_handler.post_install.group_node:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\PostInstall"
+        ],
+        "group.relation_handler.ui_text_provider": [
+            "entity_type.manager",
+            "string_translation"
+        ],
+        "group.relation_handler.ui_text_provider.group_membership": [
+            "private:group.relation_handler.ui_text_provider.group_membership:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\UiTextProvider"
+        ],
+        "group.relation_handler.ui_text_provider.group_node": [
+            "private:group.relation_handler.ui_text_provider.group_node:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\UiTextProvider"
+        ],
+        "group.uninstall_validator.group_relationship": [
+            "service_container"
+        ],
+        "group_permission.calculator": [
+            "flexible_permissions.chain_calculator"
+        ],
+        "group_permission.checker": [
+            "group.membership_loader",
+            "group_permission.calculator"
+        ],
+        "group_permission.hash_generator": [
+            "cache.static",
+            "database",
+            "entity_type.manager",
+            "group_permission.calculator",
+            "private_key"
+        ],
+        "group_permission.individual_calculator": [
+            "entity_type.manager",
+            "group.membership_loader"
+        ],
+        "group_permission.synchronized_calculator": [
+            "entity_type.manager"
+        ],
+        "group_relation_type.manager": [
+            "cache.discovery",
+            "container.namespaces",
+            "entity_type.manager",
+            "module_handler",
+            "private:group_relation_type.manager:Symfony\\Component\\DependencyInjection\\ServiceLocator"
+        ],
+        "html_response.attachments_processor": [
+            "asset.css.collection_renderer",
+            "asset.js.collection_renderer",
+            "asset.resolver",
+            "config.factory",
+            "file_url_generator",
+            "language_manager",
+            "module_handler",
+            "renderer",
+            "request_stack"
+        ],
+        "html_response.placeholder_strategy_subscriber": [
+            "placeholder_strategy"
+        ],
+        "html_response.subscriber": [
+            "html_response.attachments_processor"
+        ],
+        "htmx_content_view_subscriber": [
+            "current_route_match",
+            "main_content_renderer.htmx"
+        ],
+        "http_client": [
+            "http_client_factory"
+        ],
+        "http_client_factory": [
+            "GuzzleHttp\\HandlerStack"
+        ],
+        "http_kernel": [
+            "http_kernel.basic",
+            "http_middleware.ajax_page_state",
+            "http_middleware.content_length",
+            "http_middleware.kernel_pre_handle",
+            "http_middleware.negotiation",
+            "http_middleware.page_cache",
+            "http_middleware.reverse_proxy",
+            "http_middleware.session"
+        ],
+        "http_kernel.basic": [
+            "controller_resolver",
+            "event_dispatcher",
+            "http_kernel.controller.argument_resolver"
+        ],
+        "http_kernel.controller.argument_resolver": [
+            "Symfony\\Component\\HttpKernel\\ControllerMetadata\\ArgumentMetadataFactoryInterface",
+            "private:http_kernel.controller.argument_resolver:Drupal\\Core\\Controller\\ArgumentResolver\\Psr7RequestValueResolver",
+            "private:http_kernel.controller.argument_resolver:Drupal\\Core\\Controller\\ArgumentResolver\\RouteMatchValueResolver",
+            "private:http_kernel.controller.argument_resolver:Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\DefaultValueResolver",
+            "private:http_kernel.controller.argument_resolver:Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\QueryParameterValueResolver",
+            "private:http_kernel.controller.argument_resolver:Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestAttributeValueResolver",
+            "private:http_kernel.controller.argument_resolver:Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestValueResolver"
+        ],
+        "http_middleware.ajax_page_state": [
+            "http_middleware.negotiation"
+        ],
+        "http_middleware.content_length": [
+            "http_middleware.kernel_pre_handle"
+        ],
+        "http_middleware.kernel_pre_handle": [
+            "http_middleware.session",
+            "kernel",
+            "request_stack"
+        ],
+        "http_middleware.negotiation": [
+            "http_middleware.reverse_proxy"
+        ],
+        "http_middleware.page_cache": [
+            "cache.page",
+            "http_middleware.content_length",
+            "page_cache_request_policy",
+            "page_cache_response_policy"
+        ],
+        "http_middleware.reverse_proxy": [
+            "http_middleware.page_cache",
+            "settings"
+        ],
+        "http_middleware.session": [
+            "http_kernel.basic",
+            "session"
+        ],
+        "image.factory": [
+            "image.toolkit.manager"
+        ],
+        "image.toolkit.manager": [
+            "cache.discovery",
+            "config.factory",
+            "container.namespaces",
+            "module_handler"
+        ],
+        "image.toolkit.operation.manager": [
+            "cache.discovery",
+            "container.namespaces",
+            "image.toolkit.manager",
+            "module_handler"
+        ],
+        "install_profile_uninstall_validator": [
+            "extension.list.module",
+            "extension.list.theme",
+            "string_translation"
+        ],
+        "keyvalue": [
+            "service_container"
+        ],
+        "keyvalue.database": [
+            "database",
+            "serialization.phpserialize"
+        ],
+        "keyvalue.expirable": [
+            "service_container"
+        ],
+        "keyvalue.expirable.database": [
+            "database",
+            "datetime.time",
+            "serialization.phpserialize"
+        ],
+        "language.current_language_context": [
+            "language_manager"
+        ],
+        "language_manager": [
+            "language.default"
+        ],
+        "library.dependency_resolver": [
+            "library.discovery"
+        ],
+        "library.discovery": [
+            "cache.discovery",
+            "library.discovery.parser",
+            "lock",
+            "theme.manager"
+        ],
+        "library.discovery.collector": [
+            "cache.discovery",
+            "library.discovery.parser",
+            "lock",
+            "theme.manager"
+        ],
+        "library.discovery.parser": [
+            "extension.path.resolver",
+            "library.libraries_directory_file_finder",
+            "library.parsing_cache",
+            "module_handler",
+            "plugin.manager.sdc",
+            "stream_wrapper_manager",
+            "theme.manager"
+        ],
+        "library.libraries_directory_file_finder": [
+            "extension.list.profile"
+        ],
+        "library.parsing_cache": [
+            "cache.file_parsing",
+            "datetime.time",
+            "lock"
+        ],
+        "link_generator": [
+            "module_handler",
+            "renderer",
+            "url_generator"
+        ],
+        "local_action.yaml_cache_collector": [
+            "cache.file_parsing",
+            "datetime.time",
+            "lock"
+        ],
+        "local_task.yaml_cache_collector": [
+            "cache.file_parsing",
+            "datetime.time",
+            "lock"
+        ],
+        "lock": [
+            "database"
+        ],
+        "lock.persistent": [
+            "database"
+        ],
+        "logger.channel.cron": [
+            "logger.factory"
+        ],
+        "logger.channel.default": [
+            "logger.factory"
+        ],
+        "logger.channel.default_content": [
+            "logger.factory"
+        ],
+        "logger.channel.externalauth": [
+            "logger.factory"
+        ],
+        "logger.channel.file": [
+            "logger.factory"
+        ],
+        "logger.channel.form": [
+            "logger.factory"
+        ],
+        "logger.channel.image": [
+            "logger.factory"
+        ],
+        "logger.channel.mail": [
+            "logger.factory"
+        ],
+        "logger.channel.menu": [
+            "logger.factory"
+        ],
+        "logger.channel.php": [
+            "logger.factory"
+        ],
+        "logger.channel.queue": [
+            "logger.factory"
+        ],
+        "logger.channel.router": [
+            "logger.factory"
+        ],
+        "logger.channel.samlauth": [
+            "logger.factory"
+        ],
+        "logger.channel.security": [
+            "logger.factory"
+        ],
+        "logger.channel.system": [
+            "logger.factory"
+        ],
+        "logger.channel.update": [
+            "logger.factory"
+        ],
+        "logger.channel.user": [
+            "logger.factory"
+        ],
+        "logger.console": [
+            "logger.log_message_parser"
+        ],
+        "logger.dblog": [
+            "database",
+            "logger.log_message_parser"
+        ],
+        "logger.drupaltodrush": [
+            "logger.log_message_parser"
+        ],
+        "logger.factory": [
+            "current_user",
+            "logger.console",
+            "logger.dblog",
+            "logger.drupaltodrush",
+            "request_stack"
+        ],
+        "main_content_renderer.ajax": [
+            "plugin.manager.element_info",
+            "renderer"
+        ],
+        "main_content_renderer.dialog": [
+            "renderer",
+            "title_resolver"
+        ],
+        "main_content_renderer.html": [
+            "event_dispatcher",
+            "module_handler",
+            "plugin.manager.display_variant",
+            "render_cache",
+            "renderer",
+            "theme.manager",
+            "title_resolver"
+        ],
+        "main_content_renderer.htmx": [
+            "render_cache",
+            "renderer",
+            "title_resolver"
+        ],
+        "main_content_renderer.modal": [
+            "renderer",
+            "title_resolver"
+        ],
+        "main_content_renderer.off_canvas": [
+            "renderer",
+            "title_resolver"
+        ],
+        "main_content_renderer.off_canvas_top": [
+            "renderer",
+            "title_resolver"
+        ],
+        "main_content_view_subscriber": [
+            "current_route_match",
+            "private:main_content_view_subscriber:Symfony\\Component\\DependencyInjection\\ServiceLocator"
+        ],
+        "maintenance_mode": [
+            "config.factory",
+            "state"
+        ],
+        "maintenance_mode_subscriber": [
+            "bare_html_page_renderer",
+            "config.factory",
+            "current_user",
+            "event_dispatcher",
+            "logger.channel.default",
+            "maintenance_mode",
+            "messenger",
+            "state",
+            "string_translation",
+            "url_generator"
+        ],
+        "menu.active_trail": [
+            "service_container"
+        ],
+        "menu.default_tree_manipulators": [
+            "access_manager",
+            "current_user",
+            "entity_type.manager",
+            "module_handler"
+        ],
+        "menu.link_tree": [
+            "Drupal\\Core\\Menu\\MenuTreeStorageInterface",
+            "callable_resolver",
+            "menu.active_trail",
+            "plugin.manager.menu.link",
+            "router.route_provider"
+        ],
+        "menu.parent_form_selector": [
+            "entity_type.manager",
+            "menu.link_tree",
+            "string_translation"
+        ],
+        "menu.rebuild_subscriber": [
+            "database",
+            "database.replica_kill_switch",
+            "lock",
+            "logger.channel.menu",
+            "plugin.manager.menu.link"
+        ],
+        "menu_link.static.overrides": [
+            "config.factory"
+        ],
+        "menu_link.yaml_cache_collector": [
+            "cache.file_parsing",
+            "datetime.time",
+            "lock"
+        ],
+        "messenger": [
+            "Symfony\\Component\\HttpFoundation\\Session\\Flash\\FlashBagInterface",
+            "page_cache_kill_switch"
+        ],
+        "module_handler": [
+            "cache.bootstrap",
+            "callable_resolver",
+            "keyvalue"
+        ],
+        "module_installer": [
+            "Drupal\\Core\\Extension\\ModuleWeight",
+            "content_uninstall_validator",
+            "database",
+            "database_driver_uninstall_validator",
+            "drupal.proxy_original_service.group.uninstall_validator.group_relationship",
+            "entity.bundle_plugin.uninstall_validator",
+            "field.uninstall_validator",
+            "filter.uninstall_validator",
+            "install_profile_uninstall_validator",
+            "kernel",
+            "logger.channel.default",
+            "module_handler",
+            "module_required_by_themes_uninstall_validator",
+            "required_module_uninstall_validator",
+            "update.update_hook_registry"
+        ],
+        "module_installer.uninstall_validators": [
+            "content_uninstall_validator",
+            "database_driver_uninstall_validator",
+            "drupal.proxy_original_service.group.uninstall_validator.group_relationship",
+            "entity.bundle_plugin.uninstall_validator",
+            "field.uninstall_validator",
+            "filter.uninstall_validator",
+            "install_profile_uninstall_validator",
+            "module_required_by_themes_uninstall_validator",
+            "required_module_uninstall_validator"
+        ],
+        "module_required_by_themes_uninstall_validator": [
+            "extension.list.module",
+            "extension.list.theme",
+            "string_translation"
+        ],
+        "node.admin_path.route_subscriber": [
+            "config.factory",
+            "router.builder"
+        ],
+        "node.grant_storage": [
+            "Drupal\\node\\NodeGrantsHelper",
+            "database",
+            "language_manager",
+            "module_handler",
+            "node.view_all_nodes_memory_cache"
+        ],
+        "node.node_route_context": [
+            "current_route_match"
+        ],
+        "node.view_all_nodes_memory_cache": [
+            "datetime.time"
+        ],
+        "node_preview": [
+            "tempstore.private"
+        ],
+        "options_request_listener": [
+            "router.route_provider"
+        ],
+        "page_cache_no_cache_routes": [
+            "current_route_match"
+        ],
+        "page_cache_request_policy": [
+            "session_configuration"
+        ],
+        "page_cache_response_policy": [
+            "service_container"
+        ],
+        "pager.manager": [
+            "pager.parameters"
+        ],
+        "pager.parameters": [
+            "request_stack"
+        ],
+        "paragraphs_type.uuid_lookup": [
+            "cache.bootstrap",
+            "entity_type.manager",
+            "lock"
+        ],
+        "paramconverter.configentity_admin": [
+            "config.factory",
+            "entity.repository",
+            "entity_type.manager",
+            "router.admin_context"
+        ],
+        "paramconverter.entity": [
+            "entity.repository",
+            "entity_type.manager"
+        ],
+        "paramconverter.entity_revision": [
+            "entity.repository",
+            "entity_type.manager"
+        ],
+        "paramconverter.menu_link": [
+            "plugin.manager.menu.link"
+        ],
+        "paramconverter_manager": [
+            "private:paramconverter_manager:Symfony\\Component\\DependencyInjection\\ServiceLocator"
+        ],
+        "paramconverter_subscriber": [
+            "paramconverter_manager"
+        ],
+        "path.current": [
+            "request_stack"
+        ],
+        "path.validator": [
+            "current_user",
+            "path_processor_manager",
+            "router",
+            "router.no_access_checks"
+        ],
+        "path_alias.manager": [
+            "cache.data",
+            "datetime.time",
+            "language_manager",
+            "path_alias.prefix_list",
+            "path_alias.repository"
+        ],
+        "path_alias.path_processor": [
+            "path_alias.manager"
+        ],
+        "path_alias.prefix_list": [
+            "cache.bootstrap",
+            "lock",
+            "path_alias.repository",
+            "state"
+        ],
+        "path_alias.repository": [
+            "database"
+        ],
+        "path_alias.whitelist": [
+            "cache.bootstrap",
+            "lock",
+            "path_alias.repository",
+            "state"
+        ],
+        "path_processor.image_styles": [
+            "stream_wrapper_manager"
+        ],
+        "path_processor_front": [
+            "config.factory"
+        ],
+        "path_processor_manager": [
+            "path_alias.path_processor",
+            "path_processor.files",
+            "path_processor.image_styles",
+            "path_processor_decode",
+            "path_processor_front"
+        ],
+        "permission_checker": [
+            "access_policy_processor"
+        ],
+        "pgsql.entity.query.sql": [
+            "database"
+        ],
+        "placeholder_strategy": [
+            "placeholder_strategy.cached",
+            "placeholder_strategy.single_flush"
+        ],
+        "placeholder_strategy.cached": [
+            "placeholder_strategy",
+            "render_cache"
+        ],
+        "plugin.cache_clearer": [
+            "config.typed",
+            "entity_type.manager",
+            "group_relation_type.manager",
+            "image.toolkit.manager",
+            "image.toolkit.operation.manager",
+            "plugin.manager.action",
+            "plugin.manager.archiver",
+            "plugin.manager.block",
+            "plugin.manager.condition",
+            "plugin.manager.config_action",
+            "plugin.manager.design_token",
+            "plugin.manager.design_token_value",
+            "plugin.manager.display_variant",
+            "plugin.manager.element_info",
+            "plugin.manager.entity_reference_selection",
+            "plugin.manager.field.field_type",
+            "plugin.manager.field.field_type_category",
+            "plugin.manager.field.formatter",
+            "plugin.manager.field.widget",
+            "plugin.manager.filter",
+            "plugin.manager.icon_extractor",
+            "plugin.manager.icon_pack",
+            "plugin.manager.image.effect",
+            "plugin.manager.link_relation_type",
+            "plugin.manager.mail",
+            "plugin.manager.menu.contextual_link",
+            "plugin.manager.menu.local_action",
+            "plugin.manager.menu.local_task",
+            "plugin.manager.paragraphs.behavior",
+            "plugin.manager.paragraphs.conversion",
+            "plugin.manager.queue_worker",
+            "plugin.manager.sdc",
+            "plugin.manager.views.access",
+            "plugin.manager.views.area",
+            "plugin.manager.views.argument",
+            "plugin.manager.views.argument_default",
+            "plugin.manager.views.argument_validator",
+            "plugin.manager.views.cache",
+            "plugin.manager.views.display",
+            "plugin.manager.views.display_extender",
+            "plugin.manager.views.exposed_form",
+            "plugin.manager.views.field",
+            "plugin.manager.views.filter",
+            "plugin.manager.views.join",
+            "plugin.manager.views.pager",
+            "plugin.manager.views.query",
+            "plugin.manager.views.relationship",
+            "plugin.manager.views.row",
+            "plugin.manager.views.sort",
+            "plugin.manager.views.style",
+            "plugin.manager.views.wizard",
+            "plugin.manager.workflows.type",
+            "typed_data_manager",
+            "validation.constraint"
+        ],
+        "plugin.manager.action": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler"
+        ],
+        "plugin.manager.archiver": [
+            "cache.discovery",
+            "container.namespaces",
+            "file_system",
+            "module_handler"
+        ],
+        "plugin.manager.block": [
+            "cache.discovery",
+            "container.namespaces",
+            "logger.channel.default",
+            "module_handler"
+        ],
+        "plugin.manager.condition": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler"
+        ],
+        "plugin.manager.config_action": [
+            "cache.discovery",
+            "config.factory",
+            "config.manager",
+            "config.storage",
+            "config.typed",
+            "container.namespaces",
+            "module_handler"
+        ],
+        "plugin.manager.design_token": [
+            "cache.discovery",
+            "module_handler",
+            "plugin.manager.design_token_value",
+            "theme_handler"
+        ],
+        "plugin.manager.design_token_value": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler"
+        ],
+        "plugin.manager.display_variant": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler"
+        ],
+        "plugin.manager.element_info": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler",
+            "theme.manager",
+            "theme_handler"
+        ],
+        "plugin.manager.entity_reference_selection": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler"
+        ],
+        "plugin.manager.field.field_type": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler",
+            "plugin.manager.field.field_type_category",
+            "typed_data_manager"
+        ],
+        "plugin.manager.field.field_type_category": [
+            "cache.discovery",
+            "module_handler"
+        ],
+        "plugin.manager.field.formatter": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler",
+            "plugin.manager.field.field_type"
+        ],
+        "plugin.manager.field.widget": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler",
+            "plugin.manager.field.field_type"
+        ],
+        "plugin.manager.filter": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler"
+        ],
+        "plugin.manager.icon_extractor": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler",
+            "plugin_form.factory"
+        ],
+        "plugin.manager.icon_pack": [
+            "Drupal\\Core\\Theme\\Icon\\IconCollector",
+            "cache.discovery",
+            "module_handler",
+            "plugin.manager.icon_extractor",
+            "theme_handler"
+        ],
+        "plugin.manager.image.effect": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler"
+        ],
+        "plugin.manager.link_relation_type": [
+            "cache.discovery",
+            "module_handler"
+        ],
+        "plugin.manager.mail": [
+            "cache.discovery",
+            "config.factory",
+            "container.namespaces",
+            "logger.factory",
+            "module_handler",
+            "renderer",
+            "string_translation"
+        ],
+        "plugin.manager.menu.contextual_link": [
+            "access_manager",
+            "cache.discovery",
+            "controller_resolver",
+            "current_user",
+            "language_manager",
+            "module_handler",
+            "request_stack"
+        ],
+        "plugin.manager.menu.link": [
+            "Drupal\\Core\\Menu\\MenuTreeStorageInterface",
+            "menu_link.static.overrides",
+            "menu_link.yaml_cache_collector",
+            "module_handler"
+        ],
+        "plugin.manager.menu.local_action": [
+            "access_manager",
+            "cache.discovery",
+            "current_route_match",
+            "current_user",
+            "http_kernel.controller.argument_resolver",
+            "language_manager",
+            "local_action.yaml_cache_collector",
+            "module_handler",
+            "request_stack",
+            "router.route_provider"
+        ],
+        "plugin.manager.menu.local_task": [
+            "access_manager",
+            "cache.discovery",
+            "current_route_match",
+            "current_user",
+            "http_kernel.controller.argument_resolver",
+            "language_manager",
+            "local_task.yaml_cache_collector",
+            "module_handler",
+            "request_stack",
+            "router.route_provider"
+        ],
+        "plugin.manager.paragraphs.behavior": [
+            "cache.discovery",
+            "config.factory",
+            "container.namespaces",
+            "entity_type.manager",
+            "module_handler"
+        ],
+        "plugin.manager.paragraphs.conversion": [
+            "cache.discovery",
+            "container.namespaces",
+            "entity_type.manager",
+            "module_handler"
+        ],
+        "plugin.manager.queue_worker": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler"
+        ],
+        "plugin.manager.sdc": [
+            "Drupal\\Core\\Theme\\ComponentNegotiator",
+            "Drupal\\Core\\Theme\\Component\\ComponentValidator",
+            "Drupal\\Core\\Theme\\Component\\SchemaCompatibilityChecker",
+            "cache.discovery",
+            "config.factory",
+            "file_system",
+            "module_handler",
+            "theme.manager",
+            "theme_handler"
+        ],
+        "plugin.manager.views.access": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler"
+        ],
+        "plugin.manager.views.area": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler",
+            "views.views_data"
+        ],
+        "plugin.manager.views.argument": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler",
+            "views.views_data"
+        ],
+        "plugin.manager.views.argument_default": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler"
+        ],
+        "plugin.manager.views.argument_validator": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler"
+        ],
+        "plugin.manager.views.cache": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler"
+        ],
+        "plugin.manager.views.display": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler"
+        ],
+        "plugin.manager.views.display_extender": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler"
+        ],
+        "plugin.manager.views.exposed_form": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler"
+        ],
+        "plugin.manager.views.field": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler",
+            "views.views_data"
+        ],
+        "plugin.manager.views.filter": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler",
+            "views.views_data"
+        ],
+        "plugin.manager.views.join": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler",
+            "views.views_data"
+        ],
+        "plugin.manager.views.pager": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler"
+        ],
+        "plugin.manager.views.query": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler"
+        ],
+        "plugin.manager.views.relationship": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler",
+            "views.views_data"
+        ],
+        "plugin.manager.views.row": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler"
+        ],
+        "plugin.manager.views.sort": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler",
+            "views.views_data"
+        ],
+        "plugin.manager.views.style": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler"
+        ],
+        "plugin.manager.views.wizard": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler"
+        ],
+        "plugin.manager.workflows.type": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler"
+        ],
+        "plugin_form.factory": [
+            "class_resolver"
+        ],
+        "private:Drupal\\Core\\Access\\CheckProviderInterface:Symfony\\Component\\DependencyInjection\\ServiceLocator": [
+            "access_check.admin_menu_block_page",
+            "access_check.admin_overview_page",
+            "access_check.cron",
+            "access_check.csrf",
+            "access_check.custom",
+            "access_check.db_update",
+            "access_check.default",
+            "access_check.eck_entity.add",
+            "access_check.entity",
+            "access_check.entity_create",
+            "access_check.entity_create_any",
+            "access_check.entity_delete_multiple",
+            "access_check.group.installed_content",
+            "access_check.group.member",
+            "access_check.group.owns_content",
+            "access_check.group.permission",
+            "access_check.group_latest_revision",
+            "access_check.group_relationship.create",
+            "access_check.group_relationship.create_any",
+            "access_check.group_relationship.create_any_entity",
+            "access_check.group_relationship.create_entity",
+            "access_check.header.csrf",
+            "access_check.latest_revision",
+            "access_check.node.preview",
+            "access_check.permission",
+            "access_check.theme",
+            "access_check.update.manager_access",
+            "access_check.user.login_status",
+            "access_check.user.register",
+            "access_check.user.role",
+            "access_checker.entity_revision",
+            "workflows.access_check.extended_permissions"
+        ],
+        "private:Drupal\\Core\\DefaultContent\\Importer:Drupal\\Core\\DefaultContent\\AdminAccountSwitcher": [
+            "account_switcher",
+            "entity_type.manager"
+        ],
+        "private:Drupal\\Core\\File\\MimeType\\MimeTypeMapInterface:Drupal\\Core\\File\\MimeType\\MimeTypeMapFactory": [
+            "event_dispatcher"
+        ],
+        "private:Drupal\\Core\\Path\\PathMatcherInterface:Drupal\\Core\\Path\\PathMatcher": [
+            "config.factory",
+            "current_route_match"
+        ],
+        "private:asset.resolver:Drupal\\Core\\Cache\\BackendChain": [
+            "cache.data",
+            "cache.memory"
+        ],
+        "private:config.storage.sync:Drupal\\Core\\Config\\SyncFactory": [
+            "config.parsing_cache",
+            "config.storage",
+            "extension.list.module",
+            "extension.list.theme",
+            "settings"
+        ],
+        "private:config.storage:Drupal\\Core\\Config\\DatabaseStorage": [
+            "database"
+        ],
+        "private:console.command_loader:Symfony\\Component\\DependencyInjection\\ServiceLocator": [
+            ".Drupal\\Core\\DefaultContent\\Command\\ContentExportCommand.lazy",
+            ".Drupal\\Core\\Extension\\Command\\ExtensionInstallCommand.command.lazy",
+            ".Drupal\\Core\\Recipe\\Command\\RecipeCommand.lazy",
+            ".Drupal\\Core\\Recipe\\Command\\RecipeInfoCommand.lazy",
+            ".Drupal\\system\\Command\\CronCommand.command.lazy",
+            ".Drupal\\system\\Command\\StatusCommand.command.lazy",
+            ".Drupal\\user\\Command\\LoginCommand.command.lazy"
+        ],
+        "private:drupal.proxy_original_service.dynamic_page_cache_response_policy:Drupal\\dynamic_page_cache\\PageCache\\ResponsePolicy\\DenyAdminRoutes": [
+            "current_route_match"
+        ],
+        "private:group.relation_handler.access_control.group_membership:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\AccessControl": [
+            "entity_type.manager",
+            "group_relation_type.manager"
+        ],
+        "private:group.relation_handler.access_control.group_node:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\AccessControl": [
+            "entity_type.manager",
+            "group_relation_type.manager"
+        ],
+        "private:group.relation_handler.operation_provider.group_membership:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\OperationProvider": [
+            "current_user",
+            "entity_type.manager",
+            "group_relation_type.manager",
+            "module_handler",
+            "string_translation"
+        ],
+        "private:group.relation_handler.operation_provider.group_node:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\OperationProvider": [
+            "current_user",
+            "entity_type.manager",
+            "group_relation_type.manager",
+            "module_handler",
+            "string_translation"
+        ],
+        "private:group.relation_handler.permission_provider.group_membership:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\PermissionProvider": [
+            "entity_type.manager",
+            "group_relation_type.manager"
+        ],
+        "private:group.relation_handler.permission_provider.group_node:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\PermissionProvider": [
+            "entity_type.manager",
+            "group_relation_type.manager"
+        ],
+        "private:group.relation_handler.ui_text_provider.group_membership:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\UiTextProvider": [
+            "entity_type.manager",
+            "string_translation"
+        ],
+        "private:group.relation_handler.ui_text_provider.group_node:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\UiTextProvider": [
+            "entity_type.manager",
+            "string_translation"
+        ],
+        "private:group_relation_type.manager:Symfony\\Component\\DependencyInjection\\ServiceLocator": [
+            "group.relation_handler.access_control.group_membership",
+            "group.relation_handler.access_control.group_node",
+            "group.relation_handler.entity_reference.group_membership",
+            "group.relation_handler.entity_reference.group_node",
+            "group.relation_handler.operation_provider.group_membership",
+            "group.relation_handler.operation_provider.group_node",
+            "group.relation_handler.permission_provider.group_membership",
+            "group.relation_handler.permission_provider.group_node",
+            "group.relation_handler.post_install.group_membership",
+            "group.relation_handler.post_install.group_node",
+            "group.relation_handler.ui_text_provider.group_membership",
+            "group.relation_handler.ui_text_provider.group_node"
+        ],
+        "private:http_kernel.controller.argument_resolver:Drupal\\Core\\Controller\\ArgumentResolver\\Psr7RequestValueResolver": [
+            "psr7.http_message_factory"
+        ],
+        "private:main_content_view_subscriber:Symfony\\Component\\DependencyInjection\\ServiceLocator": [
+            "main_content_renderer.ajax",
+            "main_content_renderer.dialog",
+            "main_content_renderer.html",
+            "main_content_renderer.htmx",
+            "main_content_renderer.modal",
+            "main_content_renderer.off_canvas",
+            "main_content_renderer.off_canvas_top"
+        ],
+        "private:paramconverter_manager:Symfony\\Component\\DependencyInjection\\ServiceLocator": [
+            "node_preview",
+            "paramconverter.configentity_admin",
+            "paramconverter.entity",
+            "paramconverter.entity_revision",
+            "paramconverter.menu_link"
+        ],
+        "private:queue:Symfony\\Component\\DependencyInjection\\ServiceLocator": [
+            "queue.database"
+        ],
+        "private:stream_wrapper_manager:Symfony\\Component\\DependencyInjection\\ServiceLocator": [
+            "stream_wrapper.assets",
+            "stream_wrapper.module",
+            "stream_wrapper.public",
+            "stream_wrapper.temporary",
+            "stream_wrapper.theme"
+        ],
+        "private:update.post_update_registry:Drupal\\Core\\KeyValueStore\\KeyValueStoreInterface": [
+            "keyvalue"
+        ],
+        "private:url_generator:Drupal\\Core\\Routing\\UrlGenerator": [
+            "path_processor_manager",
+            "request_stack",
+            "route_processor_manager",
+            "router.request_context",
+            "router.route_provider"
+        ],
+        "private_key": [
+            "state"
+        ],
+        "psr7.http_message_factory": [
+            "Psr\\Http\\Message\\ResponseFactoryInterface",
+            "Psr\\Http\\Message\\ServerRequestFactoryInterface",
+            "Psr\\Http\\Message\\StreamFactoryInterface",
+            "Psr\\Http\\Message\\UploadedFileFactoryInterface"
+        ],
+        "psr_response_view_subscriber": [
+            "psr7.http_foundation_factory"
+        ],
+        "queue": [
+            "private:queue:Symfony\\Component\\DependencyInjection\\ServiceLocator",
+            "settings"
+        ],
+        "queue.database": [
+            "database"
+        ],
+        "redirect.destination": [
+            "request_stack",
+            "url_generator"
+        ],
+        "redirect_response_subscriber": [
+            "logger.channel.php",
+            "router.request_context",
+            "unrouted_url_assembler"
+        ],
+        "render_cache": [
+            "cache_contexts_manager",
+            "render_placeholder_generator",
+            "request_stack",
+            "variation_cache_factory"
+        ],
+        "render_placeholder_generator": [
+            "cache_contexts_manager"
+        ],
+        "renderer": [
+            "callable_resolver",
+            "plugin.manager.element_info",
+            "render_cache",
+            "render_placeholder_generator",
+            "request_stack",
+            "theme.manager"
+        ],
+        "required_module_uninstall_validator": [
+            "extension.list.module",
+            "string_translation"
+        ],
+        "resolver_manager.entity": [
+            "class_resolver",
+            "entity_type.manager"
+        ],
+        "response_filter.active_link": [
+            "Drupal\\Core\\Path\\PathMatcherInterface",
+            "current_user",
+            "language_manager",
+            "path.current"
+        ],
+        "route_enhancer.entity_bundle": [
+            "entity_type.manager"
+        ],
+        "route_enhancer.param_conversion": [
+            "paramconverter_manager"
+        ],
+        "route_processor_csrf": [
+            "csrf_token",
+            "request_stack"
+        ],
+        "route_processor_current": [
+            "current_route_match"
+        ],
+        "route_processor_manager": [
+            "Drupal\\samlauth\\RouteProcessor\\SamlLogoutCsrfRouteProcessor",
+            "route_processor_csrf",
+            "route_processor_current"
+        ],
+        "route_subscriber.entity": [
+            "resolver_manager.entity"
+        ],
+        "route_subscriber.module": [
+            "module_handler"
+        ],
+        "router": [
+            "access_manager",
+            "current_user",
+            "router.no_access_checks"
+        ],
+        "router.admin_context": [
+            "current_route_match"
+        ],
+        "router.builder": [
+            "service_container"
+        ],
+        "router.builder.attributes": [
+            "container.namespaces"
+        ],
+        "router.builder.yaml": [
+            "controller_resolver",
+            "module_handler",
+            "router.yaml_cache_collector"
+        ],
+        "router.dumper": [
+            "service_container"
+        ],
+        "router.no_access_checks": [
+            "content_type_header_matcher",
+            "method_filter",
+            "path.current",
+            "request_format_route_filter",
+            "route_enhancer.entity",
+            "route_enhancer.entity_bundle",
+            "route_enhancer.entity_revision",
+            "route_enhancer.form",
+            "route_enhancer.param_conversion",
+            "router.request_context",
+            "router.route_provider"
+        ],
+        "router.path_roots_subscriber": [
+            "state"
+        ],
+        "router.request_context": [
+            "request_stack"
+        ],
+        "router.route_provider": [
+            "cache.data",
+            "cache.routes",
+            "cache_tags.invalidator",
+            "database",
+            "language_manager",
+            "path.current",
+            "path_processor_manager",
+            "state"
+        ],
+        "router.route_provider.lazy_builder": [
+            "router.builder",
+            "router.route_provider"
+        ],
+        "router.yaml_cache_collector": [
+            "cache.file_parsing",
+            "datetime.time",
+            "lock"
+        ],
+        "router_listener": [
+            "request_stack",
+            "router",
+            "router.request_context"
+        ],
+        "samlauth.event_subscriber.redirect_user_login": [
+            "config.factory",
+            "current_route_match",
+            "current_user"
+        ],
+        "samlauth.event_subscriber.user_access_denied": [
+            "current_user"
+        ],
+        "samlauth.event_subscriber.user_sync": [
+            "config.factory",
+            "email.validator",
+            "entity_type.manager",
+            "logger.channel.samlauth",
+            "messenger",
+            "string_translation",
+            "typed_data_manager"
+        ],
+        "samlauth.route_subscriber.redirect_user_logout": [
+            "config.factory"
+        ],
+        "samlauth.saml": [
+            "config.factory",
+            "current_user",
+            "datetime.time",
+            "entity_type.manager",
+            "event_dispatcher",
+            "externalauth.authmap",
+            "externalauth.externalauth",
+            "flood",
+            "keyvalue.expirable",
+            "logger.channel.samlauth",
+            "messenger",
+            "path.validator",
+            "request_stack",
+            "string_translation",
+            "tempstore.private",
+            "token"
+        ],
+        "session": [
+            "Symfony\\Component\\HttpFoundation\\Session\\Attribute\\AttributeBagInterface",
+            "Symfony\\Component\\HttpFoundation\\Session\\Flash\\FlashBagInterface",
+            "session_manager"
+        ],
+        "session_handler.storage": [
+            "database",
+            "datetime.time",
+            "request_stack"
+        ],
+        "session_handler.write_safe": [
+            "session_handler.storage"
+        ],
+        "session_manager": [
+            "Drupal\\Core\\Session\\UserSessionRepositoryInterface",
+            "datetime.time",
+            "request_stack",
+            "session_configuration",
+            "session_handler.write_safe",
+            "session_manager.metadata_bag"
+        ],
+        "session_manager.metadata_bag": [
+            "settings"
+        ],
+        "state": [
+            "cache.bootstrap",
+            "keyvalue",
+            "lock"
+        ],
+        "stream_wrapper_manager": [
+            "private:stream_wrapper_manager:Symfony\\Component\\DependencyInjection\\ServiceLocator"
+        ],
+        "string_translation": [
+            "language.default",
+            "string_translator.custom_strings"
+        ],
+        "string_translator.custom_strings": [
+            "settings"
+        ],
+        "system.advisories_config_subscriber": [
+            "system.sa_fetcher"
+        ],
+        "system.breadcrumb.default": [
+            "Drupal\\Core\\Path\\PathMatcherInterface",
+            "access_manager",
+            "config.factory",
+            "current_user",
+            "path.current",
+            "path_processor_manager",
+            "router",
+            "router.request_context",
+            "title_resolver"
+        ],
+        "system.config_cache_tag": [
+            "cache_tags.invalidator",
+            "theme.registry",
+            "theme_handler"
+        ],
+        "system.config_subscriber": [
+            "router.builder"
+        ],
+        "system.file_event.subscriber": [
+            "config.factory"
+        ],
+        "system.manager": [
+            "menu.active_trail",
+            "menu.link_tree",
+            "module_handler",
+            "request_stack"
+        ],
+        "system.menus.route_subscriber": [
+            "config.factory",
+            "router.builder"
+        ],
+        "system.module_admin_links_helper": [
+            "cache.memory",
+            "menu.link_tree"
+        ],
+        "system.module_admin_links_memory_cache": [
+            "datetime.time"
+        ],
+        "system.sa_fetcher": [
+            "config.factory",
+            "extension.list.module",
+            "extension.list.profile",
+            "extension.list.theme",
+            "http_client",
+            "keyvalue.expirable",
+            "logger.channel.system",
+            "settings"
+        ],
+        "system.timezone_resolver": [
+            "config.factory",
+            "current_user"
+        ],
+        "taxonomy_term.breadcrumb": [
+            "entity.repository",
+            "entity_type.manager"
+        ],
+        "taxonomy_term.taxonomy_term_route_context": [
+            "current_route_match"
+        ],
+        "tempstore.private": [
+            "current_user",
+            "keyvalue.expirable",
+            "lock",
+            "request_stack"
+        ],
+        "tempstore.shared": [
+            "current_user",
+            "keyvalue.expirable",
+            "lock",
+            "request_stack"
+        ],
+        "theme.initialization": [
+            ".service_locator.tRiOYIx",
+            "cache.bootstrap",
+            "module_handler",
+            "theme_handler"
+        ],
+        "theme.manager": [
+            ".service_locator.tRiOYIx",
+            "cache.bootstrap",
+            "callable_resolver",
+            "keyvalue",
+            "module_handler",
+            "theme.initialization",
+            "theme.negotiator",
+            "theme.registry"
+        ],
+        "theme.negotiator": [
+            "access_check.theme",
+            "class_resolver"
+        ],
+        "theme.negotiator.admin_theme": [
+            "config.factory",
+            "current_user",
+            "router.admin_context"
+        ],
+        "theme.negotiator.ajax_base_page": [
+            "config.factory",
+            "csrf_token",
+            "request_stack"
+        ],
+        "theme.negotiator.default": [
+            "config.factory"
+        ],
+        "theme.negotiator.system.batch": [
+            "batch.storage",
+            "request_stack"
+        ],
+        "theme.negotiator.system.db_update": [
+            "config.factory",
+            "theme_handler"
+        ],
+        "theme.registry": [
+            "cache.bootstrap",
+            "cache.default",
+            "extension.list.module",
+            "kernel",
+            "keyvalue",
+            "lock",
+            "module_handler",
+            "theme.initialization",
+            "theme.manager",
+            "theme_handler"
+        ],
+        "theme_handler": [
+            "config.factory",
+            "extension.list.theme"
+        ],
+        "theme_installer": [
+            "asset.css.collection_optimizer",
+            "config.factory",
+            "config.installer",
+            "config.manager",
+            "extension.list.module",
+            "extension.list.theme",
+            "kernel",
+            "logger.channel.default",
+            "module_handler",
+            "router.builder",
+            "state",
+            "theme.registry",
+            "theme_handler"
+        ],
+        "title_resolver": [
+            "controller_resolver",
+            "http_kernel.controller.argument_resolver",
+            "string_translation"
+        ],
+        "token": [
+            "cache.default",
+            "cache_tags.invalidator",
+            "language_manager",
+            "module_handler",
+            "renderer"
+        ],
+        "transliteration": [
+            "module_handler"
+        ],
+        "twig": [
+            "Drupal\\Core\\Template\\ComponentsTwigExtension",
+            "Drupal\\Core\\Template\\IconsTwigExtension",
+            "Twig\\Extra\\Html\\HtmlExtension",
+            "Twig\\Loader\\LoaderInterface",
+            "cache.default",
+            "state",
+            "twig.extension",
+            "twig.extension.debug",
+            "twig.extension.varDumper"
+        ],
+        "twig.extension": [
+            "date.formatter",
+            "file_url_generator",
+            "renderer",
+            "theme.manager",
+            "url_generator"
+        ],
+        "twig.loader.filesystem": [
+            "module_handler",
+            "theme_handler"
+        ],
+        "twig.loader.theme_registry": [
+            "theme.registry"
+        ],
+        "typed_data_manager": [
+            "cache.discovery",
+            "class_resolver",
+            "container.namespaces",
+            "module_handler",
+            "validation.constraint"
+        ],
+        "unrouted_url_assembler": [
+            "path_processor_manager",
+            "request_stack"
+        ],
+        "update.fetcher": [
+            "config.factory",
+            "http_client",
+            "logger.channel.update",
+            "settings"
+        ],
+        "update.manager": [
+            "Drupal\\update\\UpdateCalculator",
+            "config.factory",
+            "extension.list.module",
+            "extension.list.theme",
+            "keyvalue.expirable",
+            "module_handler",
+            "string_translation",
+            "theme_handler",
+            "update.processor"
+        ],
+        "update.post_update_registry": [
+            "cache.memory",
+            "private:update.post_update_registry:Drupal\\Core\\KeyValueStore\\KeyValueStoreInterface",
+            "theme_handler"
+        ],
+        "update.processor": [
+            "config.factory",
+            "datetime.time",
+            "keyvalue",
+            "keyvalue.expirable",
+            "private_key",
+            "queue",
+            "state",
+            "update.fetcher"
+        ],
+        "update.root": [
+            "kernel",
+            "request_stack"
+        ],
+        "update.update_hook_registry": [
+            "keyvalue"
+        ],
+        "url_generator": [
+            "private:url_generator:Drupal\\Core\\Routing\\UrlGenerator",
+            "renderer",
+            "router.request_context"
+        ],
+        "user.auth": [
+            "entity_type.manager",
+            "password"
+        ],
+        "user.authentication.cookie": [
+            "database",
+            "messenger",
+            "session_configuration"
+        ],
+        "user.current_user_context": [
+            "current_user",
+            "entity_type.manager"
+        ],
+        "user.data": [
+            "database"
+        ],
+        "user.flood_control": [
+            "event_dispatcher",
+            "flood",
+            "request_stack"
+        ],
+        "user.flood_subscriber": [
+            "logger.channel.user"
+        ],
+        "user.module_permissions_link_helper": [
+            "access_manager",
+            "extension.list.module",
+            "user.permissions"
+        ],
+        "user.name_validator": [
+            "validation.basic_recursive_validator_factory",
+            "validation.constraint"
+        ],
+        "user.permissions": [
+            "callable_resolver",
+            "extension.list.module",
+            "module_handler",
+            "string_translation"
+        ],
+        "user_access_denied_subscriber": [
+            "current_user"
+        ],
+        "user_last_access_subscriber": [
+            "current_user",
+            "datetime.time",
+            "entity_type.manager"
+        ],
+        "user_maintenance_mode_subscriber": [
+            "Drupal\\user\\LogoutFinalizer",
+            "current_user",
+            "maintenance_mode"
+        ],
+        "user_permissions_hash_generator": [
+            "access_policy_processor",
+            "cache.memory",
+            "private_key"
+        ],
+        "validation.basic_recursive_validator_factory": [
+            "class_resolver"
+        ],
+        "validation.constraint": [
+            "cache.discovery",
+            "container.namespaces",
+            "module_handler"
+        ],
+        "variation_cache.access_policy": [
+            "variation_cache_factory"
+        ],
+        "variation_cache.access_policy_memory": [
+            "variation_cache_factory"
+        ],
+        "variation_cache.dynamic_page_cache": [
+            "variation_cache_factory"
+        ],
+        "variation_cache.flexible_permissions": [
+            "variation_cache_factory"
+        ],
+        "variation_cache.flexible_permissions_memory": [
+            "variation_cache_factory"
+        ],
+        "variation_cache_factory": [
+            "cache_contexts_manager",
+            "cache_factory",
+            "request_stack"
+        ],
+        "views.analyzer": [
+            "module_handler"
+        ],
+        "views.date_sql": [
+            "database"
+        ],
+        "views.entity_schema_subscriber": [
+            "entity_type.manager",
+            "logger.channel.default"
+        ],
+        "views.executable": [
+            "current_user",
+            "plugin.manager.views.display",
+            "request_stack",
+            "router.route_provider",
+            "views.views_data"
+        ],
+        "views.field_data_provider": [
+            "entity_field.manager",
+            "entity_type.manager",
+            "plugin.manager.field.field_type"
+        ],
+        "views.plugin_managers": [
+            "plugin.manager.views.access",
+            "plugin.manager.views.area",
+            "plugin.manager.views.argument",
+            "plugin.manager.views.argument_default",
+            "plugin.manager.views.argument_validator",
+            "plugin.manager.views.cache",
+            "plugin.manager.views.display",
+            "plugin.manager.views.display_extender",
+            "plugin.manager.views.exposed_form",
+            "plugin.manager.views.field",
+            "plugin.manager.views.filter",
+            "plugin.manager.views.join",
+            "plugin.manager.views.pager",
+            "plugin.manager.views.query",
+            "plugin.manager.views.relationship",
+            "plugin.manager.views.row",
+            "plugin.manager.views.sort",
+            "plugin.manager.views.style",
+            "plugin.manager.views.wizard"
+        ],
+        "views.route_subscriber": [
+            "entity_type.manager",
+            "state"
+        ],
+        "views.views_data": [
+            "cache.default",
+            "language_manager",
+            "module_handler"
+        ],
+        "views.views_data_helper": [
+            "views.views_data"
+        ]
+    },
+    "service_aliases": {
+        ".service_locator.mX0nkzx": "views.plugin_managers",
+        "Drupal\\Component\\Datetime\\TimeInterface": "datetime.time",
+        "Drupal\\Component\\Serialization\\ObjectAwareSerializationInterface": "serialization.phpserialize",
+        "Drupal\\Component\\Utility\\EmailValidatorInterface": "email.validator",
+        "Drupal\\Component\\Uuid\\UuidInterface": "uuid",
+        "Drupal\\Core\\Access\\AccessArgumentsResolverFactoryInterface": "access_arguments_resolver_factory",
+        "Drupal\\Core\\Access\\AccessManagerInterface": "access_manager",
+        "Drupal\\Core\\Access\\CsrfTokenGenerator": "csrf_token",
+        "Drupal\\Core\\Asset\\AssetQueryStringInterface": "asset.query_string",
+        "Drupal\\Core\\Asset\\AssetResolverInterface": "asset.resolver",
+        "Drupal\\Core\\Asset\\LibrariesDirectoryFileFinder": "library.libraries_directory_file_finder",
+        "Drupal\\Core\\Asset\\LibraryDependencyResolverInterface": "library.dependency_resolver",
+        "Drupal\\Core\\Asset\\LibraryDiscoveryInterface": "library.discovery",
+        "Drupal\\Core\\Asset\\LibraryDiscoveryParser": "library.discovery.parser",
+        "Drupal\\Core\\Authentication\\AuthenticationCollectorInterface": "authentication_collector",
+        "Drupal\\Core\\Authentication\\AuthenticationProviderInterface": "authentication",
+        "Drupal\\Core\\Batch\\BatchStorageInterface": "batch.storage",
+        "Drupal\\Core\\Block\\BlockManagerInterface": "plugin.manager.block",
+        "Drupal\\Core\\Breadcrumb\\ChainBreadcrumbBuilderInterface": "breadcrumb",
+        "Drupal\\Core\\Cache\\CacheFactoryInterface": "cache_factory",
+        "Drupal\\Core\\Cache\\CacheTagsChecksumInterface": "cache_tags.invalidator.checksum",
+        "Drupal\\Core\\Cache\\CacheTagsInvalidatorInterface": "cache_tags.invalidator",
+        "Drupal\\Core\\Cache\\Context\\CacheContextsManager": "cache_contexts_manager",
+        "Drupal\\Core\\Cache\\MemoryCache\\MemoryCacheInterface": "entity.memory_cache",
+        "Drupal\\Core\\Cache\\VariationCacheFactory": "variation_cache_factory",
+        "Drupal\\Core\\Command\\DrupalConsoleLogger": "logger.console",
+        "Drupal\\Core\\Config\\Checkpoint\\CheckpointListInterface": "config.checkpoints",
+        "Drupal\\Core\\Config\\Checkpoint\\CheckpointStorageInterface": "config.storage.checkpoint",
+        "Drupal\\Core\\Config\\ConfigFactoryInterface": "config.factory",
+        "Drupal\\Core\\Config\\ConfigInstallerInterface": "config.installer",
+        "Drupal\\Core\\Config\\ConfigManagerInterface": "config.manager",
+        "Drupal\\Core\\Config\\FileStorageFactory": "config.file_storage.factory",
+        "Drupal\\Core\\Config\\ImportStorageTransformer": "config.import_transformer",
+        "Drupal\\Core\\Config\\StorageCacheInterface": "config.storage",
+        "Drupal\\Core\\Config\\TypedConfigManagerInterface": "config.typed",
+        "Drupal\\Core\\Controller\\ControllerResolverInterface": "controller_resolver",
+        "Drupal\\Core\\Controller\\HtmlFormController": "controller.form",
+        "Drupal\\Core\\Controller\\TitleResolverInterface": "title_resolver",
+        "Drupal\\Core\\CronInterface": "cron",
+        "Drupal\\Core\\Database\\Connection": "database",
+        "Drupal\\Core\\Database\\ReplicaKillSwitch": "database.replica_kill_switch",
+        "Drupal\\Core\\Datetime\\DateFormatterInterface": "date.formatter",
+        "Drupal\\Core\\DependencyInjection\\ClassResolverInterface": "class_resolver",
+        "Drupal\\Core\\Diff\\DiffFormatter": "diff.formatter",
+        "Drupal\\Core\\DrupalKernelInterface": "kernel",
+        "Drupal\\Core\\Entity\\EntityAutocompleteMatcherInterface": "entity.autocomplete_matcher",
+        "Drupal\\Core\\Entity\\EntityBundleListenerInterface": "entity_bundle.listener",
+        "Drupal\\Core\\Entity\\EntityDefinitionUpdateManagerInterface": "entity.definition_update_manager",
+        "Drupal\\Core\\Entity\\EntityDisplayRepositoryInterface": "entity_display.repository",
+        "Drupal\\Core\\Entity\\EntityFieldManagerInterface": "entity_field.manager",
+        "Drupal\\Core\\Entity\\EntityFormBuilderInterface": "entity.form_builder",
+        "Drupal\\Core\\Entity\\EntityLastInstalledSchemaRepositoryInterface": "entity.last_installed_schema.repository",
+        "Drupal\\Core\\Entity\\EntityReferenceSelection\\SelectionPluginManagerInterface": "plugin.manager.entity_reference_selection",
+        "Drupal\\Core\\Entity\\EntityRepositoryInterface": "entity.repository",
+        "Drupal\\Core\\Entity\\EntityResolverManager": "resolver_manager.entity",
+        "Drupal\\Core\\Entity\\EntityTypeBundleInfoInterface": "entity_type.bundle.info",
+        "Drupal\\Core\\Entity\\EntityTypeListenerInterface": "entity_type.listener",
+        "Drupal\\Core\\Entity\\EntityTypeManagerInterface": "entity_type.manager",
+        "Drupal\\Core\\Entity\\EntityTypeRepositoryInterface": "entity_type.repository",
+        "Drupal\\Core\\Entity\\HtmlEntityFormController": "controller.entity_form",
+        "Drupal\\Core\\Executable\\ExecutableManagerInterface": "plugin.manager.condition",
+        "Drupal\\Core\\Extension\\DatabaseDriverList": "extension.list.database_driver",
+        "Drupal\\Core\\Extension\\ExtensionPathResolver": "extension.path.resolver",
+        "Drupal\\Core\\Extension\\InfoParserInterface": "info_parser",
+        "Drupal\\Core\\Extension\\ModuleExtensionList": "extension.list.module",
+        "Drupal\\Core\\Extension\\ModuleHandlerInterface": "module_handler",
+        "Drupal\\Core\\Extension\\ModuleInstallerInterface": "module_installer",
+        "Drupal\\Core\\Extension\\ProfileExtensionList": "extension.list.profile",
+        "Drupal\\Core\\Extension\\ThemeEngineExtensionList": "extension.list.theme_engine",
+        "Drupal\\Core\\Extension\\ThemeExtensionList": "extension.list.theme",
+        "Drupal\\Core\\Extension\\ThemeHandlerInterface": "theme_handler",
+        "Drupal\\Core\\Extension\\ThemeInstallerInterface": "theme_installer",
+        "Drupal\\Core\\Field\\DeletedFieldsRepositoryInterface": "entity_field.deleted_fields_repository",
+        "Drupal\\Core\\Field\\FieldDefinitionListenerInterface": "field_definition.listener",
+        "Drupal\\Core\\Field\\FieldStorageDefinitionListenerInterface": "field_storage_definition.listener",
+        "Drupal\\Core\\Field\\FieldTypeCategoryManagerInterface": "plugin.manager.field.field_type_category",
+        "Drupal\\Core\\Field\\FieldTypePluginManagerInterface": "plugin.manager.field.field_type",
+        "Drupal\\Core\\File\\FileSystemInterface": "file_system",
+        "Drupal\\Core\\File\\FileUrlGeneratorInterface": "file_url_generator",
+        "Drupal\\Core\\File\\HtaccessWriterInterface": "file.htaccess_writer",
+        "Drupal\\Core\\Flood\\FloodInterface": "flood",
+        "Drupal\\Core\\Form\\FormAjaxResponseBuilderInterface": "form_ajax_response_builder",
+        "Drupal\\Core\\Form\\FormBuilderInterface": "form_builder",
+        "Drupal\\Core\\Form\\FormErrorHandlerInterface": "form_error_handler",
+        "Drupal\\Core\\Form\\FormSubmitterInterface": "form_submitter",
+        "Drupal\\Core\\Form\\FormValidatorInterface": "form_validator",
+        "Drupal\\Core\\Http\\ClientFactory": "http_client_factory",
+        "Drupal\\Core\\ImageToolkit\\ImageToolkitManager": "image.toolkit.manager",
+        "Drupal\\Core\\ImageToolkit\\ImageToolkitOperationManagerInterface": "image.toolkit.operation.manager",
+        "Drupal\\Core\\Image\\ImageFactory": "image.factory",
+        "Drupal\\Core\\KeyValueStore\\KeyValueExpirableFactoryInterface": "keyvalue.expirable",
+        "Drupal\\Core\\KeyValueStore\\KeyValueFactoryInterface": "keyvalue",
+        "Drupal\\Core\\Language\\LanguageDefault": "language.default",
+        "Drupal\\Core\\Language\\LanguageManagerInterface": "language_manager",
+        "Drupal\\Core\\Locale\\CountryManagerInterface": "country_manager",
+        "Drupal\\Core\\Logger\\LogMessageParserInterface": "logger.log_message_parser",
+        "Drupal\\Core\\Logger\\LoggerChannelFactoryInterface": "logger.factory",
+        "Drupal\\Core\\Mail\\MailManagerInterface": "plugin.manager.mail",
+        "Drupal\\Core\\Menu\\ContextualLinkManagerInterface": "plugin.manager.menu.contextual_link",
+        "Drupal\\Core\\Menu\\DefaultMenuLinkTreeManipulators": "menu.default_tree_manipulators",
+        "Drupal\\Core\\Menu\\LocalActionManagerInterface": "plugin.manager.menu.local_action",
+        "Drupal\\Core\\Menu\\LocalTaskManagerInterface": "plugin.manager.menu.local_task",
+        "Drupal\\Core\\Menu\\MenuActiveTrailInterface": "menu.active_trail",
+        "Drupal\\Core\\Menu\\MenuLinkManagerInterface": "plugin.manager.menu.link",
+        "Drupal\\Core\\Menu\\MenuLinkTreeInterface": "menu.link_tree",
+        "Drupal\\Core\\Menu\\MenuParentFormSelectorInterface": "menu.parent_form_selector",
+        "Drupal\\Core\\Menu\\StaticMenuLinkOverridesInterface": "menu_link.static.overrides",
+        "Drupal\\Core\\Messenger\\MessengerInterface": "messenger",
+        "Drupal\\Core\\PageCache\\RequestPolicyInterface": "page_cache_request_policy",
+        "Drupal\\Core\\PageCache\\ResponsePolicyInterface": "page_cache_response_policy",
+        "Drupal\\Core\\PageCache\\ResponsePolicy\\KillSwitch": "page_cache_kill_switch",
+        "Drupal\\Core\\Pager\\PagerManagerInterface": "pager.manager",
+        "Drupal\\Core\\Pager\\PagerParametersInterface": "pager.parameters",
+        "Drupal\\Core\\ParamConverter\\ParamConverterManagerInterface": "paramconverter_manager",
+        "Drupal\\Core\\Password\\PasswordGeneratorInterface": "password_generator",
+        "Drupal\\Core\\Password\\PasswordInterface": "password",
+        "Drupal\\Core\\PathProcessor\\InboundPathProcessorInterface": "path_processor_manager",
+        "Drupal\\Core\\PathProcessor\\OutboundPathProcessorInterface": "path_processor_manager",
+        "Drupal\\Core\\Path\\CurrentPathStack": "path.current",
+        "Drupal\\Core\\Path\\PathValidatorInterface": "path.validator",
+        "Drupal\\Core\\Plugin\\CachedDiscoveryClearerInterface": "plugin.cache_clearer",
+        "Drupal\\Core\\Plugin\\Context\\ContextHandlerInterface": "context.handler",
+        "Drupal\\Core\\Plugin\\Context\\ContextRepositoryInterface": "context.repository",
+        "Drupal\\Core\\Plugin\\PluginFormFactoryInterface": "plugin_form.factory",
+        "Drupal\\Core\\PreWarm\\CachePreWarmerInterface": "cache_prewarmer",
+        "Drupal\\Core\\PrivateKey": "private_key",
+        "Drupal\\Core\\Queue\\QueueDatabaseFactory": "queue.database",
+        "Drupal\\Core\\Queue\\QueueFactory": "queue",
+        "Drupal\\Core\\Queue\\QueueWorkerManagerInterface": "plugin.manager.queue_worker",
+        "Drupal\\Core\\Render\\BareHtmlPageRendererInterface": "bare_html_page_renderer",
+        "Drupal\\Core\\Render\\ElementInfoManagerInterface": "plugin.manager.element_info",
+        "Drupal\\Core\\Render\\PlaceholderGeneratorInterface": "render_placeholder_generator",
+        "Drupal\\Core\\Render\\Placeholder\\PlaceholderStrategyInterface": "placeholder_strategy",
+        "Drupal\\Core\\Render\\RenderCacheInterface": "render_cache",
+        "Drupal\\Core\\Render\\RendererInterface": "renderer",
+        "Drupal\\Core\\RouteProcessor\\OutboundRouteProcessorInterface": "route_processor_manager",
+        "Drupal\\Core\\Routing\\AccessAwareRouterInterface": "router",
+        "Drupal\\Core\\Routing\\AdminContext": "router.admin_context",
+        "Drupal\\Core\\Routing\\MatcherDumperInterface": "router.dumper",
+        "Drupal\\Core\\Routing\\RedirectDestinationInterface": "redirect.destination",
+        "Drupal\\Core\\Routing\\RequestContext": "router.request_context",
+        "Drupal\\Core\\Routing\\RouteBuilderInterface": "router.builder",
+        "Drupal\\Core\\Routing\\RouteMatchInterface": "current_route_match",
+        "Drupal\\Core\\Routing\\RouteProviderInterface": "router.route_provider",
+        "Drupal\\Core\\Routing\\UrlGeneratorInterface": "url_generator",
+        "Drupal\\Core\\Session\\AccessPolicyProcessorInterface": "access_policy_processor",
+        "Drupal\\Core\\Session\\AccountInterface": "current_user",
+        "Drupal\\Core\\Session\\AccountProxyInterface": "current_user",
+        "Drupal\\Core\\Session\\AccountSwitcherInterface": "account_switcher",
+        "Drupal\\Core\\Session\\MetadataBag": "session_manager.metadata_bag",
+        "Drupal\\Core\\Session\\PermissionCheckerInterface": "permission_checker",
+        "Drupal\\Core\\Session\\PermissionsHashGeneratorInterface": "user_permissions_hash_generator",
+        "Drupal\\Core\\Session\\SessionConfigurationInterface": "session_configuration",
+        "Drupal\\Core\\Session\\SessionManagerInterface": "session_manager",
+        "Drupal\\Core\\Session\\SuperUserAccessPolicy": "access_policy.super_user",
+        "Drupal\\Core\\Session\\UserRolesAccessPolicy": "access_policy.user_roles",
+        "Drupal\\Core\\Session\\WriteSafeSessionHandlerInterface": "session_handler.write_safe",
+        "Drupal\\Core\\Site\\MaintenanceModeInterface": "maintenance_mode",
+        "Drupal\\Core\\Site\\Settings": "settings",
+        "Drupal\\Core\\State\\StateInterface": "state",
+        "Drupal\\Core\\StreamWrapper\\AssetsStream": "stream_wrapper.assets",
+        "Drupal\\Core\\StreamWrapper\\StreamWrapperManagerInterface": "stream_wrapper_manager",
+        "Drupal\\Core\\StringTranslation\\TranslationInterface": "string_translation",
+        "Drupal\\Core\\TempStore\\PrivateTempStoreFactory": "tempstore.private",
+        "Drupal\\Core\\TempStore\\SharedTempStoreFactory": "tempstore.shared",
+        "Drupal\\Core\\Template\\TwigEnvironment": "twig",
+        "Drupal\\Core\\Theme\\ComponentPluginManager": "plugin.manager.sdc",
+        "Drupal\\Core\\Theme\\DesignToken\\DesignTokenPluginManagerInterface": "plugin.manager.design_token",
+        "Drupal\\Core\\Theme\\DesignToken\\DesignTokenValuePluginManagerInterface": "plugin.manager.design_token_value",
+        "Drupal\\Core\\Theme\\Icon\\IconExtractorPluginManager": "plugin.manager.icon_extractor",
+        "Drupal\\Core\\Theme\\Icon\\Plugin\\IconPackManagerInterface": "plugin.manager.icon_pack",
+        "Drupal\\Core\\Theme\\Registry": "theme.registry",
+        "Drupal\\Core\\Theme\\ThemeInitializationInterface": "theme.initialization",
+        "Drupal\\Core\\Theme\\ThemeManagerInterface": "theme.manager",
+        "Drupal\\Core\\Theme\\ThemeNegotiatorInterface": "theme.negotiator",
+        "Drupal\\Core\\TypedData\\TypedDataManagerInterface": "typed_data_manager",
+        "Drupal\\Core\\Update\\UpdateHookRegistry": "update.update_hook_registry",
+        "Drupal\\Core\\Update\\UpdateRegistry": "update.post_update_registry",
+        "Drupal\\Core\\Utility\\CallableResolver": "callable_resolver",
+        "Drupal\\Core\\Utility\\LinkGeneratorInterface": "link_generator",
+        "Drupal\\Core\\Utility\\Token": "token",
+        "Drupal\\Core\\Utility\\UnroutedUrlAssemblerInterface": "unrouted_url_assembler",
+        "Drupal\\Core\\Validation\\BasicRecursiveValidatorFactory": "validation.basic_recursive_validator_factory",
+        "Drupal\\block\\BlockRepositoryInterface": "block.repository",
+        "Drupal\\content_moderation\\ModerationInformationInterface": "content_moderation.moderation_information",
+        "Drupal\\content_moderation\\StateTransitionValidationInterface": "content_moderation.state_transition_validation",
+        "Drupal\\entity_reference_revisions\\EntityReferenceRevisionsOrphanPurger": "entity_reference_revisions.orphan_purger",
+        "Drupal\\externalauth\\AuthmapInterface": "externalauth.authmap",
+        "Drupal\\externalauth\\ExternalAuthInterface": "externalauth.externalauth",
+        "Drupal\\file\\FileRepositoryInterface": "file.repository",
+        "Drupal\\file\\FileUsage\\FileUsageInterface": "file.usage",
+        "Drupal\\file\\Upload\\FileUploadHandler": "file.upload_handler",
+        "Drupal\\file\\Upload\\FileUploadHandlerInterface": "file.upload_handler",
+        "Drupal\\file\\Upload\\InputStreamFileWriterInterface": "file.input_stream_file_writer",
+        "Drupal\\file\\Validation\\FileValidatorInterface": "file.validator",
+        "Drupal\\file\\Validation\\RecursiveValidatorFactory": "file.recursive_validator_factory",
+        "Drupal\\node\\NodeGrantDatabaseStorageInterface": "node.grant_storage",
+        "Drupal\\path_alias\\AliasManagerInterface": "path_alias.manager",
+        "Drupal\\path_alias\\AliasPrefixListInterface": "path_alias.prefix_list",
+        "Drupal\\path_alias\\AliasRepositoryInterface": "path_alias.repository",
+        "Drupal\\path_alias\\AliasWhitelistInterface": "path_alias.whitelist",
+        "Drupal\\system\\ModuleAdminLinksHelper": "system.module_admin_links_helper",
+        "Drupal\\system\\Routing\\MenuLinksetRoutes": "system.menus.route_subscriber",
+        "Drupal\\system\\SecurityAdvisories\\SecurityAdvisoriesFetcher": "system.sa_fetcher",
+        "Drupal\\system\\SystemManager": "system.manager",
+        "Drupal\\update\\UpdateFetcherInterface": "update.fetcher",
+        "Drupal\\update\\UpdateManagerInterface": "update.manager",
+        "Drupal\\update\\UpdateProcessorInterface": "update.processor",
+        "Drupal\\user\\ModulePermissionsLinkHelper": "user.module_permissions_link_helper",
+        "Drupal\\user\\PermissionHandlerInterface": "user.permissions",
+        "Drupal\\user\\UserAuthInterface": "user.auth",
+        "Drupal\\user\\UserAuthenticationInterface": "user.auth",
+        "Drupal\\user\\UserDataInterface": "user.data",
+        "Drupal\\user\\UserFloodControlInterface": "user.flood_control",
+        "Drupal\\user\\UserNameValidator": "user.name_validator",
+        "Drupal\\views\\Analyzer": "views.analyzer",
+        "Drupal\\views\\ExposedFormCache": "views.exposed_form_cache",
+        "Drupal\\views\\FieldViewsDataProvider": "views.field_data_provider",
+        "Drupal\\views\\Plugin\\views\\query\\CastSqlInterface": "views.cast_sql",
+        "Drupal\\views\\ViewExecutableFactory": "views.executable",
+        "Drupal\\views\\ViewsData": "views.views_data",
+        "Drupal\\views\\ViewsDataHelper": "views.views_data_helper",
+        "GuzzleHttp\\ClientInterface": "http_client",
+        "Psr\\EventDispatcher\\EventDispatcherInterface": "event_dispatcher",
+        "Psr\\Http\\Client\\ClientInterface": "http_client",
+        "Symfony\\Bridge\\PsrHttpMessage\\HttpFoundationFactoryInterface": "psr7.http_foundation_factory",
+        "Symfony\\Bridge\\PsrHttpMessage\\HttpMessageFactoryInterface": "psr7.http_message_factory",
+        "Symfony\\Component\\DependencyInjection\\ContainerInterface": "service_container",
+        "Symfony\\Component\\EventDispatcher\\EventDispatcherInterface": "event_dispatcher",
+        "Symfony\\Component\\HttpFoundation\\RequestStack": "request_stack",
+        "Symfony\\Component\\HttpFoundation\\Session\\SessionInterface": "session",
+        "Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolverInterface": "http_kernel.controller.argument_resolver",
+        "Symfony\\Component\\HttpKernel\\Controller\\ControllerResolverInterface": "controller_resolver",
+        "Symfony\\Component\\HttpKernel\\HttpKernelInterface": "http_kernel",
+        "Symfony\\Component\\Routing\\Generator\\UrlGeneratorInterface": "url_generator",
+        "Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface": "event_dispatcher",
+        "acme_api.client_alias": "acme_api.client",
+        "element_info": "plugin.manager.element_info",
+        "http_middleware.ajax_page_state.http_middleware_inner": "http_middleware.negotiation",
+        "http_middleware.content_length.http_middleware_inner": "http_middleware.kernel_pre_handle",
+        "http_middleware.kernel_pre_handle.http_middleware_inner": "http_middleware.session",
+        "http_middleware.negotiation.http_middleware_inner": "http_middleware.reverse_proxy",
+        "http_middleware.page_cache.http_middleware_inner": "http_middleware.content_length",
+        "http_middleware.reverse_proxy.http_middleware_inner": "http_middleware.page_cache",
+        "http_middleware.session.http_middleware_inner": "http_kernel.basic",
+        "path.matcher": "Drupal\\Core\\Path\\PathMatcherInterface",
+        "session_handler": "session_handler.write_safe"
+    },
+    "service_tags": {
+        "Drupal\\Core\\Command\\EventSubscriber\\ConsoleSubscriber": [
+            "event_subscriber"
+        ],
+        "Drupal\\Core\\Database\\EventSubscriber\\StatementExecutionSubscriber": [
+            "event_subscriber"
+        ],
+        "Drupal\\Core\\EventSubscriber\\CsrfExceptionSubscriber": [
+            "event_subscriber"
+        ],
+        "Drupal\\Core\\File\\EventSubscriber\\LegacyMimeTypeMapLoadedSubscriber": [
+            "event_subscriber"
+        ],
+        "Drupal\\Core\\Queue\\InstantQueueRunnerInterface": [
+            "needs_destruction"
+        ],
+        "Drupal\\Core\\Session\\UserSessionRepositoryInterface": [
+            "backend_overridable"
+        ],
+        "Drupal\\Core\\Template\\ComponentsTwigExtension": [
+            "twig.extension"
+        ],
+        "Drupal\\Core\\Template\\IconsTwigExtension": [
+            "twig.extension"
+        ],
+        "Drupal\\Core\\Template\\Loader\\ComponentLoader": [
+            "twig.loader"
+        ],
+        "Drupal\\Core\\Template\\TwigThemeEngine": [
+            "theme_engine"
+        ],
+        "Drupal\\Core\\Theme\\Icon\\IconCollector": [
+            "needs_destruction"
+        ],
+        "Drupal\\acme_api\\EventSubscriber\\SyncSubscriber": [
+            "event_subscriber"
+        ],
+        "Drupal\\content_moderation\\EventSubscriber\\DefaultContentSubscriber": [
+            "event_subscriber"
+        ],
+        "Drupal\\file\\EventSubscriber\\DefaultContentSubscriber": [
+            "event_subscriber"
+        ],
+        "Drupal\\samlauth\\RouteProcessor\\SamlLogoutCsrfRouteProcessor": [
+            "route_processor_outbound"
+        ],
+        "Twig\\Extra\\Html\\HtmlExtension": [
+            "twig.extension"
+        ],
+        "access_check.admin_menu_block_page": [
+            "access_check"
+        ],
+        "access_check.admin_overview_page": [
+            "access_check"
+        ],
+        "access_check.cron": [
+            "access_check"
+        ],
+        "access_check.csrf": [
+            "access_check"
+        ],
+        "access_check.custom": [
+            "access_check"
+        ],
+        "access_check.db_update": [
+            "access_check"
+        ],
+        "access_check.default": [
+            "access_check"
+        ],
+        "access_check.eck_entity.add": [
+            "access_check"
+        ],
+        "access_check.entity": [
+            "access_check"
+        ],
+        "access_check.entity_create": [
+            "access_check"
+        ],
+        "access_check.entity_create_any": [
+            "access_check"
+        ],
+        "access_check.entity_delete_multiple": [
+            "access_check"
+        ],
+        "access_check.group.installed_content": [
+            "access_check"
+        ],
+        "access_check.group.member": [
+            "access_check"
+        ],
+        "access_check.group.owns_content": [
+            "access_check"
+        ],
+        "access_check.group.permission": [
+            "access_check"
+        ],
+        "access_check.group_latest_revision": [
+            "access_check"
+        ],
+        "access_check.group_relationship.create": [
+            "access_check"
+        ],
+        "access_check.group_relationship.create_any": [
+            "access_check"
+        ],
+        "access_check.group_relationship.create_any_entity": [
+            "access_check"
+        ],
+        "access_check.group_relationship.create_entity": [
+            "access_check"
+        ],
+        "access_check.header.csrf": [
+            "access_check"
+        ],
+        "access_check.latest_revision": [
+            "access_check"
+        ],
+        "access_check.node.preview": [
+            "access_check"
+        ],
+        "access_check.permission": [
+            "access_check"
+        ],
+        "access_check.theme": [
+            "access_check"
+        ],
+        "access_check.update.manager_access": [
+            "access_check"
+        ],
+        "access_check.user.login_status": [
+            "access_check"
+        ],
+        "access_check.user.register": [
+            "access_check"
+        ],
+        "access_check.user.role": [
+            "access_check"
+        ],
+        "access_checker.entity_revision": [
+            "access_check"
+        ],
+        "access_policy.flexible_permissions": [
+            "access_policy"
+        ],
+        "access_policy.super_user": [
+            "access_policy"
+        ],
+        "access_policy.user_roles": [
+            "access_policy"
+        ],
+        "access_policy_processor": [
+            "service_collector"
+        ],
+        "acme_tools.local_override": [
+            "config.factory.override"
+        ],
+        "ajax_response.subscriber": [
+            "event_subscriber"
+        ],
+        "anonymous_user_response_subscriber": [
+            "event_subscriber"
+        ],
+        "authentication_collector": [
+            "service_collector"
+        ],
+        "authentication_subscriber": [
+            "event_subscriber"
+        ],
+        "batch.storage": [
+            "backend_overridable"
+        ],
+        "block.page_display_variant_subscriber": [
+            "event_subscriber"
+        ],
+        "breadcrumb": [
+            "service_collector"
+        ],
+        "cache.access_policy": [
+            "cache.bin"
+        ],
+        "cache.access_policy_memory": [
+            "cache.bin.memory"
+        ],
+        "cache.backend.database": [
+            "backend_overridable"
+        ],
+        "cache.bootstrap": [
+            "cache.bin"
+        ],
+        "cache.config": [
+            "cache.bin"
+        ],
+        "cache.data": [
+            "cache.bin"
+        ],
+        "cache.default": [
+            "cache.bin"
+        ],
+        "cache.discovery": [
+            "cache.bin"
+        ],
+        "cache.dynamic_page_cache": [
+            "cache.bin"
+        ],
+        "cache.entity": [
+            "cache.bin"
+        ],
+        "cache.flexible_permissions": [
+            "cache.bin"
+        ],
+        "cache.flexible_permissions_memory": [
+            "cache.bin.memory"
+        ],
+        "cache.group_memberships": [
+            "cache.bin"
+        ],
+        "cache.group_memberships_chained": [
+            "cache.bin.memory"
+        ],
+        "cache.group_memberships_memory": [
+            "cache.bin.memory"
+        ],
+        "cache.memory": [
+            "cache.bin.memory"
+        ],
+        "cache.menu": [
+            "cache.bin"
+        ],
+        "cache.page": [
+            "cache.bin"
+        ],
+        "cache.render": [
+            "cache.bin"
+        ],
+        "cache.routes": [
+            "cache.bin"
+        ],
+        "cache.static": [
+            "cache.bin"
+        ],
+        "cache_context.cookies": [
+            "cache.context"
+        ],
+        "cache_context.exception_status_code": [
+            "cache.context"
+        ],
+        "cache_context.headers": [
+            "cache.context"
+        ],
+        "cache_context.ip": [
+            "cache.context"
+        ],
+        "cache_context.languages": [
+            "cache.context"
+        ],
+        "cache_context.protocol_version": [
+            "cache.context"
+        ],
+        "cache_context.request_format": [
+            "cache.context"
+        ],
+        "cache_context.route": [
+            "cache.context"
+        ],
+        "cache_context.route.group": [
+            "cache.context"
+        ],
+        "cache_context.route.menu_active_trails": [
+            "cache.context"
+        ],
+        "cache_context.route.name": [
+            "cache.context"
+        ],
+        "cache_context.session": [
+            "cache.context"
+        ],
+        "cache_context.session.exists": [
+            "cache.context"
+        ],
+        "cache_context.theme": [
+            "cache.context"
+        ],
+        "cache_context.timezone": [
+            "cache.context"
+        ],
+        "cache_context.url": [
+            "cache.context"
+        ],
+        "cache_context.url.path": [
+            "cache.context"
+        ],
+        "cache_context.url.path.is_front": [
+            "cache.context"
+        ],
+        "cache_context.url.path.parent": [
+            "cache.context"
+        ],
+        "cache_context.url.query_args": [
+            "cache.context"
+        ],
+        "cache_context.url.query_args.pagers": [
+            "cache.context"
+        ],
+        "cache_context.url.site": [
+            "cache.context"
+        ],
+        "cache_context.user": [
+            "cache.context"
+        ],
+        "cache_context.user.group_permissions": [
+            "cache.context"
+        ],
+        "cache_context.user.is_group_member": [
+            "cache.context"
+        ],
+        "cache_context.user.is_super_user": [
+            "cache.context"
+        ],
+        "cache_context.user.node_grants": [
+            "cache.context"
+        ],
+        "cache_context.user.permissions": [
+            "cache.context"
+        ],
+        "cache_context.user.roles": [
+            "cache.context"
+        ],
+        "cache_prewarmer": [
+            "service_id_collector"
+        ],
+        "cache_router_rebuild_subscriber": [
+            "event_subscriber"
+        ],
+        "cache_tags.invalidator": [
+            "service_collector"
+        ],
+        "cache_tags.invalidator.checksum": [
+            "backend_overridable",
+            "cache_tags_invalidator"
+        ],
+        "cache_tags.preloader": [
+            "event_subscriber"
+        ],
+        "client_error_response_subscriber": [
+            "event_subscriber"
+        ],
+        "config.factory": [
+            "event_subscriber",
+            "service_collector"
+        ],
+        "config.importer_subscriber": [
+            "event_subscriber"
+        ],
+        "config.parsing_cache": [
+            "needs_destruction"
+        ],
+        "config.storage.active": [
+            "backend_overridable"
+        ],
+        "config.storage.checkpoint": [
+            "event_subscriber"
+        ],
+        "config.storage.snapshot": [
+            "backend_overridable"
+        ],
+        "config.typed": [
+            "plugin_manager_cache_clear"
+        ],
+        "config_exclude_modules_subscriber": [
+            "event_subscriber"
+        ],
+        "config_import_subscriber": [
+            "event_subscriber"
+        ],
+        "config_snapshot_subscriber": [
+            "event_subscriber"
+        ],
+        "config_split.commands": [
+            "drush.command"
+        ],
+        "config_split.event_subscriber": [
+            "event_subscriber"
+        ],
+        "config_split.status_config_factory_override": [
+            "config.factory.override"
+        ],
+        "content_moderation.config_import_subscriber": [
+            "event_subscriber"
+        ],
+        "content_moderation.route_subscriber": [
+            "event_subscriber"
+        ],
+        "content_moderation.workspace_subscriber": [
+            "event_subscriber"
+        ],
+        "content_type_header_matcher": [
+            "route_filter"
+        ],
+        "context.repository": [
+            "service_id_collector"
+        ],
+        "database.replica_kill_switch": [
+            "event_subscriber"
+        ],
+        "dynamic_page_cache_deny_admin_routes": [
+            "dynamic_page_cache_response_policy"
+        ],
+        "dynamic_page_cache_request_policy": [
+            "service_collector"
+        ],
+        "dynamic_page_cache_response_policy": [
+            "service_collector"
+        ],
+        "dynamic_page_cache_subscriber": [
+            "event_subscriber"
+        ],
+        "early_rendering_controller_wrapper_subscriber": [
+            "event_subscriber"
+        ],
+        "eck.admin_path.route_subscriber": [
+            "event_subscriber"
+        ],
+        "entity.bundle_config_import_validator": [
+            "event_subscriber"
+        ],
+        "entity.bundle_plugin.uninstall_validator": [
+            "module_install.uninstall_validator"
+        ],
+        "entity.entity_duplicate_subscriber": [
+            "event_subscriber"
+        ],
+        "entity.query.config": [
+            "event_subscriber"
+        ],
+        "entity.query.sql": [
+            "backend_overridable"
+        ],
+        "entity_route_subscriber": [
+            "event_subscriber"
+        ],
+        "entity_type.manager": [
+            "plugin_manager_cache_clear"
+        ],
+        "exception.custom_page_html": [
+            "event_subscriber"
+        ],
+        "exception.default_html": [
+            "event_subscriber"
+        ],
+        "exception.default_json": [
+            "event_subscriber"
+        ],
+        "exception.enforced_form_response": [
+            "event_subscriber"
+        ],
+        "exception.fast_404_html": [
+            "event_subscriber"
+        ],
+        "exception.final": [
+            "event_subscriber"
+        ],
+        "exception.logger": [
+            "event_subscriber"
+        ],
+        "exception.needs_installer": [
+            "event_subscriber"
+        ],
+        "file.event.subscriber": [
+            "event_subscriber"
+        ],
+        "file.mime_type.guesser.extension": [
+            "mime_type_guesser"
+        ],
+        "file.usage": [
+            "backend_overridable"
+        ],
+        "finish_response_subscriber": [
+            "event_subscriber"
+        ],
+        "flexible_permissions.chain_calculator": [
+            "service_collector"
+        ],
+        "flood": [
+            "backend_overridable"
+        ],
+        "form_ajax_subscriber": [
+            "event_subscriber"
+        ],
+        "gnode.route_subscriber": [
+            "event_subscriber"
+        ],
+        "group.admin_path.route_subscriber": [
+            "event_subscriber"
+        ],
+        "group.anonymous_user_response_subscriber": [
+            "event_subscriber"
+        ],
+        "group.config_subscriber": [
+            "event_subscriber"
+        ],
+        "group.group_route_context": [
+            "context_provider"
+        ],
+        "group.latest_revision.route_subscriber": [
+            "event_subscriber"
+        ],
+        "group.revision.route_subscriber": [
+            "event_subscriber"
+        ],
+        "group.uninstall_validator.group_relationship": [
+            "module_install.uninstall_validator"
+        ],
+        "group_permission.individual_calculator": [
+            "flexible_permission_calculator"
+        ],
+        "group_permission.synchronized_calculator": [
+            "flexible_permission_calculator"
+        ],
+        "group_relation_type.manager": [
+            "plugin_manager_cache_clear"
+        ],
+        "group_relationship_type.breadcrumb": [
+            "breadcrumb_builder"
+        ],
+        "html_response.placeholder_strategy_subscriber": [
+            "event_subscriber"
+        ],
+        "html_response.subscriber": [
+            "event_subscriber"
+        ],
+        "htmx_content_view_subscriber": [
+            "event_subscriber"
+        ],
+        "http_handler_stack_configurator": [
+            "service_id_collector"
+        ],
+        "http_middleware.ajax_page_state": [
+            "http_middleware"
+        ],
+        "http_middleware.content_length": [
+            "http_middleware"
+        ],
+        "http_middleware.cors": [
+            "http_middleware"
+        ],
+        "http_middleware.kernel_pre_handle": [
+            "http_middleware"
+        ],
+        "http_middleware.negotiation": [
+            "http_middleware"
+        ],
+        "http_middleware.page_cache": [
+            "http_middleware"
+        ],
+        "http_middleware.reverse_proxy": [
+            "http_middleware"
+        ],
+        "http_middleware.session": [
+            "http_middleware"
+        ],
+        "image.toolkit.manager": [
+            "plugin_manager_cache_clear"
+        ],
+        "image.toolkit.operation.manager": [
+            "plugin_manager_cache_clear"
+        ],
+        "language.current_language_context": [
+            "context_provider"
+        ],
+        "library.discovery": [
+            "needs_destruction"
+        ],
+        "library.parsing_cache": [
+            "needs_destruction"
+        ],
+        "lock": [
+            "backend_overridable"
+        ],
+        "lock.persistent": [
+            "backend_overridable"
+        ],
+        "logger.channel.cron": [
+            "logger_channel"
+        ],
+        "logger.channel.default_content": [
+            "logger_channel"
+        ],
+        "logger.channel.file": [
+            "logger_channel"
+        ],
+        "logger.channel.menu": [
+            "logger_channel"
+        ],
+        "logger.channel.php": [
+            "logger_channel"
+        ],
+        "logger.channel.samlauth": [
+            "logger_channel"
+        ],
+        "logger.channel.system": [
+            "logger_channel"
+        ],
+        "logger.channel.user": [
+            "logger_channel"
+        ],
+        "logger.console": [
+            "logger"
+        ],
+        "logger.dblog": [
+            "backend_overridable",
+            "logger"
+        ],
+        "logger.drupaltodrush": [
+            "logger"
+        ],
+        "logger.factory": [
+            "service_collector"
+        ],
+        "main_content_renderer.ajax": [
+            "render.main_content_renderer"
+        ],
+        "main_content_renderer.dialog": [
+            "render.main_content_renderer"
+        ],
+        "main_content_renderer.html": [
+            "render.main_content_renderer"
+        ],
+        "main_content_renderer.htmx": [
+            "render.main_content_renderer"
+        ],
+        "main_content_renderer.modal": [
+            "render.main_content_renderer"
+        ],
+        "main_content_renderer.off_canvas": [
+            "render.main_content_renderer"
+        ],
+        "main_content_renderer.off_canvas_top": [
+            "render.main_content_renderer"
+        ],
+        "main_content_view_subscriber": [
+            "event_subscriber"
+        ],
+        "maintenance_mode_subscriber": [
+            "event_subscriber"
+        ],
+        "menu.active_trail": [
+            "needs_destruction"
+        ],
+        "menu.rebuild_subscriber": [
+            "event_subscriber"
+        ],
+        "menu.tree_storage": [
+            "backend_overridable"
+        ],
+        "method_filter": [
+            "route_filter"
+        ],
+        "node.admin_path.route_subscriber": [
+            "event_subscriber"
+        ],
+        "node.grant_storage": [
+            "backend_overridable"
+        ],
+        "node.node_route_context": [
+            "context_provider"
+        ],
+        "node.route_subscriber": [
+            "event_subscriber"
+        ],
+        "node_preview": [
+            "paramconverter"
+        ],
+        "options_request_listener": [
+            "event_subscriber"
+        ],
+        "page_cache_kill_switch": [
+            "dynamic_page_cache_response_policy",
+            "page_cache_response_policy"
+        ],
+        "page_cache_no_cache_routes": [
+            "dynamic_page_cache_response_policy",
+            "page_cache_response_policy"
+        ],
+        "page_cache_no_server_error": [
+            "dynamic_page_cache_response_policy",
+            "page_cache_response_policy"
+        ],
+        "page_cache_request_policy": [
+            "service_collector"
+        ],
+        "page_cache_response_policy": [
+            "service_collector"
+        ],
+        "paragraphs_type.uuid_lookup": [
+            "needs_destruction"
+        ],
+        "paramconverter.configentity_admin": [
+            "paramconverter"
+        ],
+        "paramconverter.entity": [
+            "paramconverter"
+        ],
+        "paramconverter.entity_revision": [
+            "paramconverter"
+        ],
+        "paramconverter.menu_link": [
+            "paramconverter"
+        ],
+        "paramconverter_subscriber": [
+            "event_subscriber"
+        ],
+        "path_alias.path_processor": [
+            "path_processor_inbound",
+            "path_processor_outbound"
+        ],
+        "path_alias.prefix_list": [
+            "needs_destruction"
+        ],
+        "path_alias.repository": [
+            "backend_overridable"
+        ],
+        "path_alias.whitelist": [
+            "needs_destruction"
+        ],
+        "path_processor.files": [
+            "path_processor_inbound"
+        ],
+        "path_processor.image_styles": [
+            "path_processor_inbound"
+        ],
+        "path_processor_decode": [
+            "path_processor_inbound"
+        ],
+        "path_processor_front": [
+            "path_processor_inbound"
+        ],
+        "placeholder_strategy": [
+            "service_collector"
+        ],
+        "placeholder_strategy.cached": [
+            "placeholder_strategy"
+        ],
+        "placeholder_strategy.single_flush": [
+            "placeholder_strategy"
+        ],
+        "plugin.manager.action": [
+            "plugin_manager"
+        ],
+        "plugin.manager.archiver": [
+            "plugin_manager"
+        ],
+        "plugin.manager.block": [
+            "plugin_manager"
+        ],
+        "plugin.manager.condition": [
+            "plugin_manager"
+        ],
+        "plugin.manager.config_action": [
+            "plugin_manager"
+        ],
+        "plugin.manager.design_token": [
+            "plugin_manager"
+        ],
+        "plugin.manager.design_token_value": [
+            "plugin_manager"
+        ],
+        "plugin.manager.display_variant": [
+            "plugin_manager"
+        ],
+        "plugin.manager.element_info": [
+            "plugin_manager"
+        ],
+        "plugin.manager.entity_reference_selection": [
+            "plugin_manager"
+        ],
+        "plugin.manager.field.field_type": [
+            "plugin_manager"
+        ],
+        "plugin.manager.field.field_type_category": [
+            "plugin_manager"
+        ],
+        "plugin.manager.field.formatter": [
+            "plugin_manager"
+        ],
+        "plugin.manager.field.widget": [
+            "plugin_manager"
+        ],
+        "plugin.manager.filter": [
+            "plugin_manager"
+        ],
+        "plugin.manager.icon_extractor": [
+            "plugin_manager"
+        ],
+        "plugin.manager.icon_pack": [
+            "plugin_manager"
+        ],
+        "plugin.manager.image.effect": [
+            "plugin_manager"
+        ],
+        "plugin.manager.link_relation_type": [
+            "plugin_manager"
+        ],
+        "plugin.manager.mail": [
+            "plugin_manager"
+        ],
+        "plugin.manager.menu.contextual_link": [
+            "plugin_manager"
+        ],
+        "plugin.manager.menu.link": [
+            "plugin_manager"
+        ],
+        "plugin.manager.menu.local_action": [
+            "plugin_manager"
+        ],
+        "plugin.manager.menu.local_task": [
+            "plugin_manager"
+        ],
+        "plugin.manager.paragraphs.behavior": [
+            "plugin_manager"
+        ],
+        "plugin.manager.paragraphs.conversion": [
+            "plugin_manager"
+        ],
+        "plugin.manager.queue_worker": [
+            "plugin_manager"
+        ],
+        "plugin.manager.sdc": [
+            "plugin_manager"
+        ],
+        "plugin.manager.views.access": [
+            "plugin_manager"
+        ],
+        "plugin.manager.views.area": [
+            "plugin_manager"
+        ],
+        "plugin.manager.views.argument": [
+            "plugin_manager"
+        ],
+        "plugin.manager.views.argument_default": [
+            "plugin_manager"
+        ],
+        "plugin.manager.views.argument_validator": [
+            "plugin_manager"
+        ],
+        "plugin.manager.views.cache": [
+            "plugin_manager"
+        ],
+        "plugin.manager.views.display": [
+            "plugin_manager"
+        ],
+        "plugin.manager.views.display_extender": [
+            "plugin_manager"
+        ],
+        "plugin.manager.views.exposed_form": [
+            "plugin_manager"
+        ],
+        "plugin.manager.views.field": [
+            "plugin_manager"
+        ],
+        "plugin.manager.views.filter": [
+            "plugin_manager"
+        ],
+        "plugin.manager.views.join": [
+            "plugin_manager"
+        ],
+        "plugin.manager.views.pager": [
+            "plugin_manager"
+        ],
+        "plugin.manager.views.query": [
+            "plugin_manager"
+        ],
+        "plugin.manager.views.relationship": [
+            "plugin_manager"
+        ],
+        "plugin.manager.views.row": [
+            "plugin_manager"
+        ],
+        "plugin.manager.views.sort": [
+            "plugin_manager"
+        ],
+        "plugin.manager.views.style": [
+            "plugin_manager"
+        ],
+        "plugin.manager.views.wizard": [
+            "plugin_manager"
+        ],
+        "plugin.manager.workflows.type": [
+            "plugin_manager",
+            "plugin_manager_cache_clear"
+        ],
+        "psr_response_view_subscriber": [
+            "event_subscriber"
+        ],
+        "redirect_leading_slashes_subscriber": [
+            "event_subscriber"
+        ],
+        "redirect_response_subscriber": [
+            "event_subscriber"
+        ],
+        "renderer_non_html": [
+            "event_subscriber"
+        ],
+        "request_format_route_filter": [
+            "route_filter"
+        ],
+        "request_stack": [
+            "persist"
+        ],
+        "response_filter.active_link": [
+            "event_subscriber"
+        ],
+        "response_filter.rss.relative_url": [
+            "event_subscriber"
+        ],
+        "response_generator_subscriber": [
+            "event_subscriber"
+        ],
+        "route_access_response_subscriber": [
+            "event_subscriber"
+        ],
+        "route_enhancer.entity": [
+            "route_enhancer"
+        ],
+        "route_enhancer.entity_bundle": [
+            "route_enhancer"
+        ],
+        "route_enhancer.entity_revision": [
+            "route_enhancer"
+        ],
+        "route_enhancer.form": [
+            "route_enhancer"
+        ],
+        "route_enhancer.param_conversion": [
+            "event_subscriber",
+            "route_enhancer"
+        ],
+        "route_http_method_subscriber": [
+            "event_subscriber"
+        ],
+        "route_processor_csrf": [
+            "route_processor_outbound"
+        ],
+        "route_processor_current": [
+            "route_processor_outbound"
+        ],
+        "route_special_attributes_subscriber": [
+            "event_subscriber"
+        ],
+        "route_subscriber.entity": [
+            "event_subscriber"
+        ],
+        "route_subscriber.module": [
+            "event_subscriber"
+        ],
+        "router.builder": [
+            "needs_destruction"
+        ],
+        "router.builder.attributes": [
+            "event_subscriber"
+        ],
+        "router.builder.yaml": [
+            "event_subscriber"
+        ],
+        "router.dumper": [
+            "backend_overridable"
+        ],
+        "router.no_access_checks": [
+            "service_collector"
+        ],
+        "router.path_roots_subscriber": [
+            "event_subscriber"
+        ],
+        "router.request_context": [
+            "persist"
+        ],
+        "router.route_provider": [
+            "backend_overridable",
+            "event_subscriber"
+        ],
+        "router.route_provider.lazy_builder": [
+            "event_subscriber"
+        ],
+        "router_listener": [
+            "event_subscriber"
+        ],
+        "samlauth.event_subscriber.redirect_user_login": [
+            "event_subscriber"
+        ],
+        "samlauth.event_subscriber.user_access_denied": [
+            "event_subscriber"
+        ],
+        "samlauth.event_subscriber.user_sync": [
+            "event_subscriber"
+        ],
+        "samlauth.route_subscriber.redirect_user_logout": [
+            "event_subscriber"
+        ],
+        "session": [
+            "service_collector"
+        ],
+        "session_handler.storage": [
+            "backend_overridable"
+        ],
+        "session_handler.write_safe": [
+            "session_handler_proxy"
+        ],
+        "state": [
+            "needs_destruction"
+        ],
+        "stream_wrapper.assets": [
+            "stream_wrapper"
+        ],
+        "stream_wrapper.module": [
+            "stream_wrapper"
+        ],
+        "stream_wrapper.public": [
+            "stream_wrapper"
+        ],
+        "stream_wrapper.temporary": [
+            "stream_wrapper"
+        ],
+        "stream_wrapper.theme": [
+            "stream_wrapper"
+        ],
+        "string_translation": [
+            "service_collector"
+        ],
+        "string_translator.custom_strings": [
+            "string_translator"
+        ],
+        "system.access_route_alter_subscriber": [
+            "event_subscriber"
+        ],
+        "system.admin_path.route_subscriber": [
+            "event_subscriber"
+        ],
+        "system.advisories_config_subscriber": [
+            "event_subscriber"
+        ],
+        "system.breadcrumb.default": [
+            "breadcrumb_builder"
+        ],
+        "system.config_cache_tag": [
+            "event_subscriber"
+        ],
+        "system.config_subscriber": [
+            "event_subscriber"
+        ],
+        "system.file_event.subscriber": [
+            "event_subscriber"
+        ],
+        "system.menus.route_subscriber": [
+            "event_subscriber"
+        ],
+        "system.timezone_resolver": [
+            "event_subscriber"
+        ],
+        "taxonomy_term.breadcrumb": [
+            "breadcrumb_builder"
+        ],
+        "taxonomy_term.taxonomy_term_route_context": [
+            "context_provider"
+        ],
+        "tempstore.private": [
+            "backend_overridable"
+        ],
+        "tempstore.shared": [
+            "backend_overridable"
+        ],
+        "theme.negotiator": [
+            "service_id_collector"
+        ],
+        "theme.negotiator.admin_theme": [
+            "theme_negotiator"
+        ],
+        "theme.negotiator.ajax_base_page": [
+            "theme_negotiator"
+        ],
+        "theme.negotiator.block.admin_demo": [
+            "theme_negotiator"
+        ],
+        "theme.negotiator.default": [
+            "theme_negotiator"
+        ],
+        "theme.negotiator.system.batch": [
+            "theme_negotiator"
+        ],
+        "theme.negotiator.system.db_update": [
+            "theme_negotiator"
+        ],
+        "theme.registry": [
+            "needs_destruction"
+        ],
+        "twig": [
+            "service_collector"
+        ],
+        "twig.extension": [
+            "twig.extension"
+        ],
+        "twig.extension.debug": [
+            "twig.extension"
+        ],
+        "twig.extension.varDumper": [
+            "twig.extension"
+        ],
+        "twig.loader": [
+            "service_collector"
+        ],
+        "twig.loader.filesystem": [
+            "twig.loader"
+        ],
+        "twig.loader.string": [
+            "twig.loader"
+        ],
+        "twig.loader.theme_registry": [
+            "twig.loader"
+        ],
+        "typed_data_manager": [
+            "plugin_manager_cache_clear"
+        ],
+        "update.post_update_registry": [
+            "event_subscriber"
+        ],
+        "user.authentication.cookie": [
+            "authentication_provider",
+            "event_subscriber"
+        ],
+        "user.current_user_context": [
+            "context_provider"
+        ],
+        "user.data": [
+            "backend_overridable"
+        ],
+        "user.flood_subscriber": [
+            "event_subscriber"
+        ],
+        "user_access_denied_subscriber": [
+            "event_subscriber"
+        ],
+        "user_last_access_subscriber": [
+            "event_subscriber"
+        ],
+        "user_maintenance_mode_subscriber": [
+            "event_subscriber"
+        ],
+        "validation.constraint": [
+            "plugin_manager_cache_clear"
+        ],
+        "views.cast_sql": [
+            "backend_overridable"
+        ],
+        "views.date_sql": [
+            "backend_overridable"
+        ],
+        "views.entity_schema_subscriber": [
+            "event_subscriber"
+        ],
+        "views.plugin_managers": [
+            "container.service_locator"
+        ],
+        "views.route_subscriber": [
+            "event_subscriber"
+        ],
+        "views.views_data": [
+            "backend_overridable"
+        ],
+        "workflows.access_check.extended_permissions": [
+            "access_check"
+        ]
+    },
+    "private_services": [
+        {
+            "id": ".service_locator.tRiOYIx",
+            "class": "Symfony\\Component\\DependencyInjection\\ServiceLocator",
+            "owner": null,
+            "parent": "theme.initialization"
+        },
+        {
+            "id": "page_cache_no_cache_routes",
+            "class": "Drupal\\Core\\PageCache\\ResponsePolicy\\DenyNoCacheRoutes",
+            "owner": null,
+            "parent": "drupal.proxy_original_service.dynamic_page_cache_response_policy"
+        },
+        {
+            "id": "page_cache_no_server_error",
+            "class": "Drupal\\Core\\PageCache\\ResponsePolicy\\NoServerError",
+            "owner": null,
+            "parent": "drupal.proxy_original_service.dynamic_page_cache_response_policy"
+        },
+        {
+            "id": "private:Drupal\\Core\\Access\\CheckProviderInterface:Symfony\\Component\\DependencyInjection\\ServiceLocator",
+            "class": "Symfony\\Component\\DependencyInjection\\ServiceLocator",
+            "owner": null,
+            "parent": "Drupal\\Core\\Access\\CheckProviderInterface"
+        },
+        {
+            "id": "private:Drupal\\Core\\DefaultContent\\Importer:Drupal\\Core\\DefaultContent\\AdminAccountSwitcher",
+            "class": "Drupal\\Core\\DefaultContent\\AdminAccountSwitcher",
+            "owner": null,
+            "parent": "Drupal\\Core\\DefaultContent\\Importer"
+        },
+        {
+            "id": "private:Drupal\\Core\\File\\MimeType\\MimeTypeMapInterface:Drupal\\Core\\File\\MimeType\\MimeTypeMapFactory",
+            "class": "Drupal\\Core\\File\\MimeType\\MimeTypeMapFactory",
+            "owner": null,
+            "parent": "Drupal\\Core\\File\\MimeType\\MimeTypeMapInterface"
+        },
+        {
+            "id": "private:Drupal\\Core\\Path\\PathMatcherInterface:Drupal\\Core\\Path\\PathMatcher",
+            "class": "Drupal\\Core\\Path\\PathMatcher",
+            "owner": null,
+            "parent": "Drupal\\Core\\Path\\PathMatcherInterface"
+        },
+        {
+            "id": "private:asset.resolver:Drupal\\Core\\Cache\\BackendChain",
+            "class": "Drupal\\Core\\Cache\\BackendChain",
+            "owner": null,
+            "parent": "asset.resolver"
+        },
+        {
+            "id": "private:config.storage.sync:Drupal\\Core\\Config\\SyncFactory",
+            "class": "Drupal\\Core\\Config\\SyncFactory",
+            "owner": null,
+            "parent": "config.storage.sync"
+        },
+        {
+            "id": "private:config.storage:Drupal\\Core\\Config\\DatabaseStorage",
+            "class": "Drupal\\Core\\Config\\DatabaseStorage",
+            "owner": null,
+            "parent": "config.storage"
+        },
+        {
+            "id": "private:console.command_loader:Symfony\\Component\\DependencyInjection\\ServiceLocator",
+            "class": "Symfony\\Component\\DependencyInjection\\ServiceLocator",
+            "owner": null,
+            "parent": "console.command_loader"
+        },
+        {
+            "id": "private:drupal.proxy_original_service.dynamic_page_cache_response_policy:Drupal\\dynamic_page_cache\\PageCache\\ResponsePolicy\\DenyAdminRoutes",
+            "class": "Drupal\\dynamic_page_cache\\PageCache\\ResponsePolicy\\DenyAdminRoutes",
+            "owner": null,
+            "parent": "drupal.proxy_original_service.dynamic_page_cache_response_policy"
+        },
+        {
+            "id": "private:group.relation_handler.access_control.group_membership:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\AccessControl",
+            "class": "Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\AccessControl",
+            "owner": null,
+            "parent": "group.relation_handler.access_control.group_membership"
+        },
+        {
+            "id": "private:group.relation_handler.access_control.group_node:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\AccessControl",
+            "class": "Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\AccessControl",
+            "owner": null,
+            "parent": "group.relation_handler.access_control.group_node"
+        },
+        {
+            "id": "private:group.relation_handler.entity_reference.group_membership:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\EntityReference",
+            "class": "Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\EntityReference",
+            "owner": null,
+            "parent": "group.relation_handler.entity_reference.group_membership"
+        },
+        {
+            "id": "private:group.relation_handler.entity_reference.group_node:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\EntityReference",
+            "class": "Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\EntityReference",
+            "owner": null,
+            "parent": "group.relation_handler.entity_reference.group_node"
+        },
+        {
+            "id": "private:group.relation_handler.operation_provider.group_membership:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\OperationProvider",
+            "class": "Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\OperationProvider",
+            "owner": null,
+            "parent": "group.relation_handler.operation_provider.group_membership"
+        },
+        {
+            "id": "private:group.relation_handler.operation_provider.group_node:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\OperationProvider",
+            "class": "Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\OperationProvider",
+            "owner": null,
+            "parent": "group.relation_handler.operation_provider.group_node"
+        },
+        {
+            "id": "private:group.relation_handler.permission_provider.group_membership:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\PermissionProvider",
+            "class": "Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\PermissionProvider",
+            "owner": null,
+            "parent": "group.relation_handler.permission_provider.group_membership"
+        },
+        {
+            "id": "private:group.relation_handler.permission_provider.group_node:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\PermissionProvider",
+            "class": "Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\PermissionProvider",
+            "owner": null,
+            "parent": "group.relation_handler.permission_provider.group_node"
+        },
+        {
+            "id": "private:group.relation_handler.post_install.group_membership:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\PostInstall",
+            "class": "Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\PostInstall",
+            "owner": null,
+            "parent": "group.relation_handler.post_install.group_membership"
+        },
+        {
+            "id": "private:group.relation_handler.post_install.group_node:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\PostInstall",
+            "class": "Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\PostInstall",
+            "owner": null,
+            "parent": "group.relation_handler.post_install.group_node"
+        },
+        {
+            "id": "private:group.relation_handler.ui_text_provider.group_membership:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\UiTextProvider",
+            "class": "Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\UiTextProvider",
+            "owner": null,
+            "parent": "group.relation_handler.ui_text_provider.group_membership"
+        },
+        {
+            "id": "private:group.relation_handler.ui_text_provider.group_node:Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\UiTextProvider",
+            "class": "Drupal\\group\\Plugin\\Group\\RelationHandlerDefault\\UiTextProvider",
+            "owner": null,
+            "parent": "group.relation_handler.ui_text_provider.group_node"
+        },
+        {
+            "id": "private:group_relation_type.manager:Symfony\\Component\\DependencyInjection\\ServiceLocator",
+            "class": "Symfony\\Component\\DependencyInjection\\ServiceLocator",
+            "owner": null,
+            "parent": "group_relation_type.manager"
+        },
+        {
+            "id": "private:http_kernel.controller.argument_resolver:Drupal\\Core\\Controller\\ArgumentResolver\\Psr7RequestValueResolver",
+            "class": "Drupal\\Core\\Controller\\ArgumentResolver\\Psr7RequestValueResolver",
+            "owner": null,
+            "parent": "http_kernel.controller.argument_resolver"
+        },
+        {
+            "id": "private:http_kernel.controller.argument_resolver:Drupal\\Core\\Controller\\ArgumentResolver\\RouteMatchValueResolver",
+            "class": "Drupal\\Core\\Controller\\ArgumentResolver\\RouteMatchValueResolver",
+            "owner": null,
+            "parent": "http_kernel.controller.argument_resolver"
+        },
+        {
+            "id": "private:http_kernel.controller.argument_resolver:Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\DefaultValueResolver",
+            "class": "Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\DefaultValueResolver",
+            "owner": null,
+            "parent": "http_kernel.controller.argument_resolver"
+        },
+        {
+            "id": "private:http_kernel.controller.argument_resolver:Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\QueryParameterValueResolver",
+            "class": "Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\QueryParameterValueResolver",
+            "owner": null,
+            "parent": "http_kernel.controller.argument_resolver"
+        },
+        {
+            "id": "private:http_kernel.controller.argument_resolver:Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestAttributeValueResolver",
+            "class": "Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestAttributeValueResolver",
+            "owner": null,
+            "parent": "http_kernel.controller.argument_resolver"
+        },
+        {
+            "id": "private:http_kernel.controller.argument_resolver:Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestValueResolver",
+            "class": "Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestValueResolver",
+            "owner": null,
+            "parent": "http_kernel.controller.argument_resolver"
+        },
+        {
+            "id": "private:main_content_view_subscriber:Symfony\\Component\\DependencyInjection\\ServiceLocator",
+            "class": "Symfony\\Component\\DependencyInjection\\ServiceLocator",
+            "owner": null,
+            "parent": "main_content_view_subscriber"
+        },
+        {
+            "id": "private:paramconverter_manager:Symfony\\Component\\DependencyInjection\\ServiceLocator",
+            "class": "Symfony\\Component\\DependencyInjection\\ServiceLocator",
+            "owner": null,
+            "parent": "paramconverter_manager"
+        },
+        {
+            "id": "private:queue:Symfony\\Component\\DependencyInjection\\ServiceLocator",
+            "class": "Symfony\\Component\\DependencyInjection\\ServiceLocator",
+            "owner": null,
+            "parent": "queue"
+        },
+        {
+            "id": "private:stream_wrapper_manager:Symfony\\Component\\DependencyInjection\\ServiceLocator",
+            "class": "Symfony\\Component\\DependencyInjection\\ServiceLocator",
+            "owner": null,
+            "parent": "stream_wrapper_manager"
+        },
+        {
+            "id": "private:update.post_update_registry:Drupal\\Core\\KeyValueStore\\KeyValueStoreInterface",
+            "class": "Drupal\\Core\\KeyValueStore\\KeyValueStoreInterface",
+            "owner": null,
+            "parent": "update.post_update_registry"
+        },
+        {
+            "id": "private:url_generator:Drupal\\Core\\Routing\\UrlGenerator",
+            "class": "Drupal\\Core\\Routing\\UrlGenerator",
+            "owner": null,
+            "parent": "url_generator"
+        }
+    ],
     "site_tests": {
         "php": [
             "tests/src/ExistingSite/SmokeTest.php"
@@ -4296,6 +9434,9 @@
         "views.view.who_s_new",
         "views.view.who_s_online",
         "workflows.workflow.editorial"
+    ],
+    "config_overridden": [
+        "system.site"
     ],
     "config_dependencies": {
         "block.block.acme_partner": {
