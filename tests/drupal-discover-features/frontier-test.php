@@ -52,9 +52,9 @@ function runCli(array $args, ?string $stdin = null): array
  *
  * @return array<string, mixed>
  */
-function frontier(array $args = []): array
+function frontier(array $args = [], ?string $stdin = null): array
 {
-    $result = runCli($args);
+    $result = runCli($args, $stdin);
     same(0, $result['exit'], $result['stderr']);
     $data = json_decode($result['stdout'], true);
     if (!is_array($data)) {
@@ -198,6 +198,27 @@ $tests['the ID of an entity type without bundles maps its bundle item'] = static
 $tests['dangling tokens are drift candidates from the backing fields only'] = static function (): void {
     $data = frontier(['--index=' . write('INDEX.md', CATALOG)]);
     same(['/old/path', 'eck.eck_type.thing.gone'], $data['dangling'], 'prose, symbols, field names, permissions, and matching paths are not dangling');
+};
+
+$tests['non-custom route paths in route_paths are not dangling, and service-ID routes belong to their extension'] = static function (): void {
+    $index = write('ROUTE_PATHS_INDEX.md', "| Term | Definition | System Backing |\n|:--|:--|:--|\n| **API** | API. | `/user/login`, `/node/{node}`, `/service-products`, `acme.service_products`, `acme.products_controller`, `/old/path` |\n");
+    $data = frontier(['--index=' . $index]);
+    same(['/old/path'], $data['dangling'], 'non-custom route_paths and service-ID route tokens are not dangling');
+
+    $access = frontier(['--slice=access']);
+    $routes = array_column(is_array(at($access, 'custom.0.routes')) ? at($access, 'custom.0.routes') : [], 'name');
+    same(true, in_array('acme.service_products', $routes, true), 'service-ID route is attributed to acme_api');
+
+    $inventory = json_decode((string) file_get_contents(INVENTORY), true, 512, JSON_THROW_ON_ERROR);
+    if (!is_array($inventory) || !is_array($inventory['route_paths'] ?? null)) {
+        throw new AssertionError('Invalid fixture inventory');
+    }
+
+    $inventory['route_paths'][] = '/articles';
+    $nonCustomIndex = write('NON_CUSTOM_PATH_INDEX.md', "| Term | Definition | System Backing |\n|:--|:--|:--|\n| **Articles** | Articles listing. | `/articles` |\n");
+    $nonCustomData = frontier(['--index=' . $nonCustomIndex], json_encode($inventory, JSON_THROW_ON_ERROR));
+
+    same([], $nonCustomData['dangling'] ?? null, 'synthetic non-custom route path in route_paths is not dangling');
 };
 
 $tests['exclusions leave the frontier, and stale exclusions are reported'] = static function (): void {

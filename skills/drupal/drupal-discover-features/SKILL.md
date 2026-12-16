@@ -2,7 +2,7 @@
 name: drupal-discover-features
 description: Reverse-engineer a Drupal project into a business feature catalog (docs/features/INDEX.md).
 disable-model-invocation: true
-compatibility: Requires PHP 8.3+, and Drush and a Drupal site that boots. The site can have no content.
+compatibility: Requires PHP 8.3+, Drupal 11.4+, and Drush.
 ---
 
 Reverse-engineer a Drupal project into a canonical feature catalog at `docs/features/INDEX.md` (or a user-supplied path). Treat the Drupal application as **read-only**.

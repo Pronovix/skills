@@ -409,7 +409,7 @@ function dangling(array $tokens, array $items, array $inventory): array
 
     $extensions = is_array($inventory['extensions']) ? $inventory['extensions'] : [];
     array_push($known, ...array_values(array_filter(is_array($extensions['core'] ?? null) ? $extensions['core'] : [], is_string(...))));
-    $paths = [];
+    $paths = array_values(array_filter(is_array($inventory['route_paths'] ?? null) ? $inventory['route_paths'] : [], is_string(...)));
     foreach (listOf($inventory['custom'] ?? []) as $code) {
         foreach (listOf($code['routes'] ?? []) as $route) {
             $known[] = stringValue($route['name'] ?? null);

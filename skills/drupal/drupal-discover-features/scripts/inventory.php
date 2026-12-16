@@ -47,15 +47,17 @@ declare(strict_types=1);
  *                   {manager: [plugin id]}, services, config_entities [{entity_type,
  *                   id, label, status, config}], config_ignore}]: one entry per enabled
  *                   custom extension. A route belongs to an extension when its controller,
- *                   form, or access class is in the extension namespace, its name starts
- *                   with "{extension}.", or it is an "entity.{type}." route of an entity
- *                   type that the extension provides.
+ *                   form, or access class is in the extension namespace, its callable is a
+ *                   service owned by the extension, its name starts with "{extension}.", or
+ *                   it is an "entity.{type}." route of an entity type that the extension
+ *                   provides.
  *   roles           [{entity_type, id, label, provider, config, is_admin, permissions}]:
  *                   every permission-bearing config entity type.
  *   workflows       [{id, label, type, states, transitions [{id, from, to}], bundles}].
  *   core_config_entities
  *                   {entity_type_id: [id, ...]} for non-default core config entities.
  *   config_splits   [{id, label, status, modules, themes}].
+ *   route_paths     Sorted unique paths of all active routes on the site.
  *   config_names    The names of the active configuration, sorted.
  *   config_drift    {only_active, only_sync, different}: the config names that differ
  *                   between the active configuration and the sync directory, after the
@@ -86,6 +88,7 @@ use Drupal\Core\Routing\RouteProviderInterface;
 use Drupal\Core\Site\Settings;
 use ReflectionObject;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\Routing\Route;
 use Throwable;
 
 /** Route requirements that are not access checks. */
@@ -93,6 +96,9 @@ const NON_ACCESS_REQUIREMENTS = ['_format', '_method', '_content_type_format', '
 
 /** Core config entity types already represented by fields, displays, or workflows. */
 const EXCLUDED_CONFIG_ENTITY_TYPES = ['workflow', 'field_config', 'field_storage_config', 'entity_view_display', 'entity_form_display', 'base_field_override'];
+
+/** Route default/requirement keys whose values can be service-ID callables. */
+const ROUTE_CALLABLE_KEYS = ['_controller', '_form', '_custom_access', '_access_callback'];
 
 /**
  * The code facts of one custom extension.
@@ -376,10 +382,11 @@ function field(string $name, FieldDefinitionInterface $field): array
  * custom extension.
  *
  * @param list<string> $customNames
+ * @param array<string, Route> $routes
  *
  * @return list<array<string, mixed>>
  */
-function customCode(array $customNames): array
+function customCode(array $customNames, array $routes): array
 {
     /** @var array<string, CustomCode> $code */
     $code = [];
@@ -387,8 +394,6 @@ function customCode(array $customNames): array
         $code[$name] = new CustomCode($name);
     }
 
-    $routeProvider = \Drupal::service('router.route_provider');
-    assert($routeProvider instanceof RouteProviderInterface);
     $namespaces = [];
     foreach ($customNames as $name) {
         $namespaces['Drupal\\' . $name . '\\'] = $name;
@@ -401,8 +406,41 @@ function customCode(array $customNames): array
         }
     }
 
-    foreach ($routeProvider->getAllRoutes() as $routeName => $route) {
-        $owner = routeOwner((string) $routeName, array_values($route->getDefaults()), array_values($route->getRequirements()), $namespaces) ?? entityRouteOwner((string) $routeName, $entityRoutes);
+    $container = \Drupal::getContainer();
+    $kernel = \Drupal::service('kernel');
+    $definition = method_exists($kernel, 'getCachedContainerDefinition') ? $kernel->getCachedContainerDefinition() : null;
+    $services = is_array($definition) && is_array($definition['services'] ?? null) ? $definition['services'] : [];
+    $serviceOwners = [];
+    foreach ($services as $id => $service) {
+        $id = (string) $id;
+        $serviceDef = is_string($service) ? @unserialize($service, ['allowed_classes' => false]) : $service;
+        $class = is_array($serviceDef) && is_string($serviceDef['class'] ?? null) ? $serviceDef['class'] : null;
+        $owner = namespaceOwner($class ?? $id, $namespaces) ?? idOwner($id, $customNames);
+        if (null !== $owner) {
+            $code[$owner]->services[] = $id;
+            $serviceOwners[$id] = $owner;
+        }
+
+        if (!str_starts_with($id, 'plugin.manager.') || !$container->has($id)) {
+            continue;
+        }
+
+        $manager = $container->get($id);
+        if (!is_object($manager) || !method_exists($manager, 'getDefinitions')) {
+            continue;
+        }
+
+        $definitions = $manager->getDefinitions();
+        foreach (is_array($definitions) ? $definitions : [] as $pluginId => $plugin) {
+            $provider = is_array($plugin) ? ($plugin['provider'] ?? null) : (is_object($plugin) && method_exists($plugin, 'getProvider') ? $plugin->getProvider() : null);
+            if (is_string($provider) && isset($code[$provider])) {
+                $code[$provider]->plugins[substr($id, strlen('plugin.manager.'))][] = (string) $pluginId;
+            }
+        }
+    }
+
+    foreach ($routes as $routeName => $route) {
+        $owner = routeOwner($routeName, $route->getDefaults(), $route->getRequirements(), $namespaces, $serviceOwners) ?? entityRouteOwner($routeName, $entityRoutes);
         if (null === $owner) {
             continue;
         }
@@ -451,53 +489,37 @@ function customCode(array $customNames): array
         }
     }
 
-    $container = \Drupal::getContainer();
-    $kernel = \Drupal::service('kernel');
-    $definition = method_exists($kernel, 'getCachedContainerDefinition') ? $kernel->getCachedContainerDefinition() : null;
-    $services = is_array($definition) && is_array($definition['services'] ?? null) ? $definition['services'] : [];
-    foreach ($services as $id => $service) {
-        $id = (string) $id;
-        $data = is_string($service) ? @unserialize($service, ['allowed_classes' => false]) : $service;
-        $class = is_array($data) && is_string($data['class'] ?? null) ? $data['class'] : null;
-        $owner = namespaceOwner($class ?? $id, $namespaces) ?? idOwner($id, $customNames);
-        if (null !== $owner) {
-            $code[$owner]->services[] = $id;
-        }
-
-        if (!str_starts_with($id, 'plugin.manager.') || !$container->has($id)) {
-            continue;
-        }
-
-        $manager = $container->get($id);
-        if (!is_object($manager) || !method_exists($manager, 'getDefinitions')) {
-            continue;
-        }
-
-        $definitions = $manager->getDefinitions();
-        foreach (is_array($definitions) ? $definitions : [] as $pluginId => $plugin) {
-            $provider = is_array($plugin) ? ($plugin['provider'] ?? null) : (is_object($plugin) && method_exists($plugin, 'getProvider') ? $plugin->getProvider() : null);
-            if (is_string($provider) && isset($code[$provider])) {
-                $code[$provider]->plugins[substr($id, strlen('plugin.manager.'))][] = (string) $pluginId;
-            }
-        }
-    }
-
     return array_values(array_map(static fn(CustomCode $entry): array => $entry->toArray(), $code));
 }
 
 /**
  * The custom extension that owns a route: its controller, form, entity, or access class
- * is in the extension's namespace, else the route name starts with "{extension}.".
+ * is in the extension's namespace, its callable is a service owned by the extension,
+ * else the route name starts with "{extension}.".
  *
- * @param list<mixed> $defaults
- * @param list<mixed> $requirements
+ * @param array<string|int, mixed> $defaults
+ * @param array<string|int, mixed> $requirements
  * @param array<string, string> $namespaces
+ * @param array<string, string> $serviceOwners
  */
-function routeOwner(string $name, array $defaults, array $requirements, array $namespaces): ?string
+function routeOwner(string $name, array $defaults, array $requirements, array $namespaces, array $serviceOwners): ?string
 {
-    foreach ([...$defaults, ...$requirements] as $value) {
-        if (is_string($value) && null !== ($owner = namespaceOwner(ltrim($value, '\\'), $namespaces))) {
-            return $owner;
+    foreach ([$defaults, $requirements] as $bag) {
+        foreach ($bag as $key => $value) {
+            if (!is_string($value)) {
+                continue;
+            }
+
+            if (null !== ($owner = namespaceOwner(ltrim($value, '\\'), $namespaces))) {
+                return $owner;
+            }
+
+            if (in_array($key, ROUTE_CALLABLE_KEYS, true)) {
+                $serviceId = str_contains($value, ':') ? explode(':', $value, 2)[0] : $value;
+                if (isset($serviceOwners[$serviceId])) {
+                    return $serviceOwners[$serviceId];
+                }
+            }
         }
     }
 
@@ -1248,6 +1270,23 @@ function matchingConfigIgnore(array $patterns, array $extensionNames, array $own
     return sortedUnique($matched);
 }
 
+/**
+ * Sorted unique paths of all active routes on the site.
+ *
+ * @param array<string, Route> $routes
+ *
+ * @return list<string>
+ */
+function routePaths(array $routes): array
+{
+    $paths = [];
+    foreach ($routes as $route) {
+        $paths[] = $route->getPath();
+    }
+
+    return sortedUnique($paths);
+}
+
 function main(): void
 {
     $enabled = enabledExtensions();
@@ -1304,7 +1343,15 @@ function main(): void
 
     unset($project);
 
-    $custom = customCode($customNames);
+    $routeProvider = \Drupal::service('router.route_provider');
+    assert($routeProvider instanceof RouteProviderInterface);
+    /** @var array<string, Route> $routes */
+    $routes = [];
+    foreach ($routeProvider->getAllRoutes() as $routeName => $route) {
+        $routes[(string) $routeName] = $route;
+    }
+
+    $custom = customCode($customNames, $routes);
     foreach ($custom as &$entry) {
         $name = is_string($entry['name'] ?? null) ? $entry['name'] : '';
         $customEntities = $discoveredEntities['custom'][$name] ?? [];
@@ -1331,6 +1378,7 @@ function main(): void
         'workflows' => $workflows,
         'core_config_entities' => (object) $discoveredEntities['core'],
         'config_splits' => configSplits(),
+        'route_paths' => routePaths($routes),
         'config_names' => $configNames,
         'config_drift' => configDrift(),
     ];

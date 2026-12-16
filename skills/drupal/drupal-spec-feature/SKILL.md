@@ -2,6 +2,7 @@
 name: drupal-spec-feature
 description: Reverse-engineer a Drupal feature into a canonical specification (docs/features/{feature-slug}.md).
 disable-model-invocation: true
+compatibility: Requires PHP 8.3+ and Drupal 11.4+.
 ---
 
 Reverse-engineer a single Drupal capability into a canonical feature specification at `docs/features/{feature-slug}.md` (or a user-supplied path). Treat the Drupal application as **read-only**.

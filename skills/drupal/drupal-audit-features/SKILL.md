@@ -2,6 +2,7 @@
 name: drupal-audit-features
 description: Audit a Drupal codebase against its feature catalog and specs, present findings as a visual HTML report, then grill through remediation.
 disable-model-invocation: true
+compatibility: Requires PHP 8.3+ and Drupal 11.4+.
 ---
 
 Audit a Drupal project for security vulnerabilities, logic and state defects, and cross-feature **drift** using `docs/features/INDEX.md` and `docs/features/{feature-slug}.md` as a two-tier map. Treat the Drupal application as **read-only** through reporting (Steps 1–4); update specs in Steps 3 and 5, and modify application code only when executing a chosen fix in Step 5.
