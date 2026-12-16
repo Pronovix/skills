@@ -1,0 +1,21 @@
+uuid: 3b48d597-3820-4e9c-a8f7-c7b70194354f
+langcode: en
+status: true
+dependencies:
+  theme:
+    - acme_theme
+  enforced:
+    module:
+      - acme_api
+id: acme_partner
+theme: acme_theme
+region: content
+weight: 0
+provider: null
+plugin: acme_partner
+settings:
+  id: acme_partner
+  label: 'Partner block'
+  label_display: visible
+  provider: acme_api
+visibility: {  }

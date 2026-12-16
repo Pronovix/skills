@@ -3,6 +3,8 @@ langcode: en
 status: true
 dependencies:
   config:
+    - acme_api.type.basic
+    - acme_api.type.premium
     - field.storage.node.field_plan
     - node.type.api_product
 id: node.api_product.field_plan
@@ -11,11 +13,14 @@ entity_type: node
 bundle: api_product
 label: Plan
 description: ''
-required: false
+required: true
 translatable: true
 default_value: {  }
 default_value_callback: ''
 settings:
   handler: 'default:acme_subscription'
-  handler_settings: {  }
+  handler_settings:
+    target_bundles:
+      basic: basic
+      premium: premium
 field_type: entity_reference

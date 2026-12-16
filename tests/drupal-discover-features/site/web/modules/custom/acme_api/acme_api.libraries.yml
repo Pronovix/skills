@@ -1,0 +1,6 @@
+products:
+  css:
+    component:
+      css/products.css: {}
+  dependencies:
+    - core/drupal

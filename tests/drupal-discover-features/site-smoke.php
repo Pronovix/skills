@@ -18,6 +18,10 @@ declare(strict_types=1);
 //
 //   php tests/drupal-discover-features/site-smoke.php [--update] [--keep]
 //
+// Shared fixture coupling: tests/drupal-discover-features/site/ is shared with
+// tests/drupal-spec-feature/site-smoke.php. Whenever you change the fixture site, run
+// both smoke scripts and update both committed expected snapshots.
+//
 // It copies site/ to a temporary folder, runs composer install, installs Drupal from the
 // committed config (SQLite), and runs inventory.php through Drush. It compares the output
 // with inventory.expected.json; --update writes the output there instead. --keep prints

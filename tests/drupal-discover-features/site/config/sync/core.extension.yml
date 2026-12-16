@@ -30,6 +30,7 @@ module:
   user: 0
   workflows: 0
   externalauth: 10
+  views: 10
   paragraphs: 11
   minimal: 1000
 theme:

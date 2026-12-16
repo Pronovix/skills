@@ -1,0 +1,5 @@
+services:
+  acme_tools.local_override:
+    class: Drupal\acme_tools\Config\LocalOverride
+    tags:
+      - { name: config.factory.override, priority: 5 }

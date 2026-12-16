@@ -1,0 +1,4995 @@
+{
+    "extensions": {
+        "custom": [
+            {
+                "name": "acme_api",
+                "type": "module",
+                "label": "ACME API",
+                "package": "ACME",
+                "path": "modules/custom/acme_api",
+                "dependencies": [
+                    "drupal:node",
+                    "drupal:user"
+                ]
+            },
+            {
+                "name": "acme_theme",
+                "type": "theme",
+                "label": "ACME theme",
+                "package": null,
+                "path": "themes/custom/acme_theme",
+                "dependencies": [
+                    "olivero"
+                ]
+            },
+            {
+                "name": "acme_tools",
+                "type": "module",
+                "label": "ACME tools",
+                "package": "Other",
+                "path": "modules/custom/acme_tools",
+                "dependencies": []
+            }
+        ],
+        "contrib": [
+            {
+                "project": "config_split",
+                "version": "2.0.2",
+                "path": "modules/contrib/config_split",
+                "extensions": [
+                    "config_split"
+                ],
+                "config_entities": [
+                    {
+                        "entity_type": "config_split",
+                        "id": "local",
+                        "label": "Local",
+                        "status": true,
+                        "config": "config_split.config_split.local"
+                    }
+                ],
+                "configs": [],
+                "access": {
+                    "hooks": [],
+                    "access_checks": [],
+                    "auth_providers": []
+                },
+                "config_ignore": []
+            },
+            {
+                "project": "eck",
+                "version": "2.1.0",
+                "path": "modules/contrib/eck",
+                "extensions": [
+                    "eck"
+                ],
+                "config_entities": [
+                    {
+                        "entity_type": "eck_entity_type",
+                        "id": "thing",
+                        "label": "Thing",
+                        "status": true,
+                        "config": "eck.eck_entity_type.thing"
+                    }
+                ],
+                "configs": [
+                    {
+                        "name": "eck.settings",
+                        "status": "default"
+                    }
+                ],
+                "access": {
+                    "hooks": [
+                        "jsonapi_entity_filter_access"
+                    ],
+                    "access_checks": [
+                        "access_check.eck_entity.add"
+                    ],
+                    "auth_providers": []
+                },
+                "config_ignore": []
+            },
+            {
+                "project": "entity",
+                "version": "8.x-1.8",
+                "path": "modules/contrib/entity",
+                "extensions": [
+                    "entity"
+                ],
+                "config_entities": [],
+                "configs": [],
+                "access": {
+                    "hooks": [
+                        "jsonapi_entity_filter_access"
+                    ],
+                    "access_checks": [
+                        "access_checker.entity_revision"
+                    ],
+                    "auth_providers": []
+                },
+                "config_ignore": []
+            },
+            {
+                "project": "entity_reference_revisions",
+                "version": "8.x-1.15",
+                "path": "modules/contrib/entity_reference_revisions",
+                "extensions": [
+                    "entity_reference_revisions"
+                ],
+                "config_entities": [],
+                "configs": [],
+                "access": {
+                    "hooks": [],
+                    "access_checks": [],
+                    "auth_providers": []
+                },
+                "config_ignore": []
+            },
+            {
+                "project": "externalauth",
+                "version": "2.0.15",
+                "path": "modules/contrib/externalauth",
+                "extensions": [
+                    "externalauth"
+                ],
+                "config_entities": [],
+                "configs": [],
+                "access": {
+                    "hooks": [],
+                    "access_checks": [],
+                    "auth_providers": []
+                },
+                "config_ignore": []
+            },
+            {
+                "project": "flexible_permissions",
+                "version": "2.0.1",
+                "path": "modules/contrib/flexible_permissions",
+                "extensions": [
+                    "flexible_permissions"
+                ],
+                "config_entities": [],
+                "configs": [],
+                "access": {
+                    "hooks": [],
+                    "access_checks": [],
+                    "auth_providers": []
+                },
+                "config_ignore": []
+            },
+            {
+                "project": "group",
+                "version": "3.3.5",
+                "path": "modules/contrib/group",
+                "extensions": [
+                    "gnode",
+                    "group"
+                ],
+                "config_entities": [],
+                "configs": [
+                    {
+                        "name": "group.settings",
+                        "status": "default"
+                    }
+                ],
+                "access": {
+                    "hooks": [
+                        "entity_access",
+                        "entity_field_access"
+                    ],
+                    "access_checks": [
+                        "access_check.group.installed_content",
+                        "access_check.group.member",
+                        "access_check.group.owns_content",
+                        "access_check.group.permission",
+                        "access_check.group_latest_revision",
+                        "access_check.group_relationship.create",
+                        "access_check.group_relationship.create_any",
+                        "access_check.group_relationship.create_any_entity",
+                        "access_check.group_relationship.create_entity"
+                    ],
+                    "auth_providers": []
+                },
+                "config_ignore": []
+            },
+            {
+                "project": "paragraphs",
+                "version": "8.x-1.23",
+                "path": "modules/contrib/paragraphs",
+                "extensions": [
+                    "paragraphs"
+                ],
+                "config_entities": [],
+                "configs": [
+                    {
+                        "name": "paragraphs.settings",
+                        "status": "default"
+                    }
+                ],
+                "access": {
+                    "hooks": [],
+                    "access_checks": [],
+                    "auth_providers": []
+                },
+                "config_ignore": []
+            },
+            {
+                "project": "samlauth",
+                "version": "8.x-3.17",
+                "path": "modules/contrib/samlauth",
+                "extensions": [
+                    "samlauth"
+                ],
+                "config_entities": [],
+                "configs": [
+                    {
+                        "name": "samlauth.authentication",
+                        "status": "modified"
+                    }
+                ],
+                "access": {
+                    "hooks": [],
+                    "access_checks": [],
+                    "auth_providers": []
+                },
+                "config_ignore": []
+            }
+        ],
+        "core": [
+            "block",
+            "content_moderation",
+            "dblog",
+            "dynamic_page_cache",
+            "field",
+            "file",
+            "filter",
+            "image",
+            "minimal",
+            "node",
+            "olivero",
+            "options",
+            "page_cache",
+            "path_alias",
+            "sqlite",
+            "stark",
+            "system",
+            "taxonomy",
+            "text",
+            "update",
+            "user",
+            "views",
+            "workflows"
+        ]
+    },
+    "entity_types": [
+        {
+            "id": "acme_subscription",
+            "label": "Subscription",
+            "group": "content",
+            "provider": "acme_api",
+            "bundle_of": null,
+            "bundle_entity_type": "acme_subscription_type",
+            "admin_permission": "administer acme subscriptions",
+            "class": "Drupal\\acme_api\\Entity\\Subscription",
+            "validation_constraints": [
+                "EntityUntranslatableFields"
+            ]
+        },
+        {
+            "id": "acme_subscription_type",
+            "label": "Subscription type",
+            "group": "configuration",
+            "provider": "acme_api",
+            "bundle_of": "acme_subscription",
+            "bundle_entity_type": null,
+            "admin_permission": null,
+            "class": "Drupal\\acme_api\\Entity\\SubscriptionType",
+            "validation_constraints": [
+                "ImmutableProperties"
+            ]
+        },
+        {
+            "id": "acme_sync_log",
+            "label": "Sync log",
+            "group": "content",
+            "provider": "acme_api",
+            "bundle_of": null,
+            "bundle_entity_type": null,
+            "admin_permission": "administer acme subscriptions",
+            "class": "Drupal\\acme_api\\Entity\\SyncLog",
+            "validation_constraints": [
+                "EntityUntranslatableFields"
+            ]
+        },
+        {
+            "id": "group_relationship_type",
+            "label": "Group relationship type",
+            "group": "configuration",
+            "provider": "group",
+            "bundle_of": "group_relationship",
+            "bundle_entity_type": null,
+            "admin_permission": "administer group",
+            "class": "Drupal\\group\\Entity\\GroupRelationshipType",
+            "validation_constraints": [
+                "ImmutableProperties"
+            ]
+        },
+        {
+            "id": "group_type",
+            "label": "Group type",
+            "group": "configuration",
+            "provider": "group",
+            "bundle_of": "group",
+            "bundle_entity_type": null,
+            "admin_permission": "administer group",
+            "class": "Drupal\\group\\Entity\\GroupType",
+            "validation_constraints": [
+                "ImmutableProperties"
+            ]
+        },
+        {
+            "id": "node_type",
+            "label": "Content type",
+            "group": "configuration",
+            "provider": "node",
+            "bundle_of": "node",
+            "bundle_entity_type": null,
+            "admin_permission": "administer content types",
+            "class": "Drupal\\node\\Entity\\NodeType",
+            "validation_constraints": [
+                "ImmutableProperties"
+            ]
+        },
+        {
+            "id": "paragraphs_type",
+            "label": "Paragraphs type",
+            "group": "configuration",
+            "provider": "paragraphs",
+            "bundle_of": "paragraph",
+            "bundle_entity_type": null,
+            "admin_permission": "administer paragraphs types",
+            "class": "Drupal\\paragraphs\\Entity\\ParagraphsType",
+            "validation_constraints": [
+                "ImmutableProperties"
+            ]
+        },
+        {
+            "id": "taxonomy_vocabulary",
+            "label": "Taxonomy vocabulary",
+            "group": "configuration",
+            "provider": "taxonomy",
+            "bundle_of": "taxonomy_term",
+            "bundle_entity_type": null,
+            "admin_permission": "administer taxonomy",
+            "class": "Drupal\\taxonomy\\Entity\\Vocabulary",
+            "validation_constraints": [
+                "ImmutableProperties"
+            ]
+        },
+        {
+            "id": "thing_type",
+            "label": "Thing type",
+            "group": "configuration",
+            "provider": "eck",
+            "bundle_of": "thing",
+            "bundle_entity_type": null,
+            "admin_permission": "administer eck entity bundles",
+            "class": "Drupal\\eck\\Entity\\EckEntityBundle",
+            "validation_constraints": [
+                "ImmutableProperties"
+            ]
+        }
+    ],
+    "bundles": [
+        {
+            "entity_type": "acme_subscription",
+            "bundle": "basic",
+            "label": "Basic plan",
+            "provider": "acme_api",
+            "config": "acme_api.type.basic",
+            "bundle_class": null,
+            "validation_constraints": [
+                "Bundle",
+                "EntityType",
+                "EntityUntranslatableFields"
+            ],
+            "fields": [
+                {
+                    "name": "external_id",
+                    "type": "string",
+                    "required": false,
+                    "cardinality": 1,
+                    "allowed_values": null,
+                    "default_value": null,
+                    "target_type": null,
+                    "target_bundles": [],
+                    "provider": "acme_api",
+                    "constraints": []
+                },
+                {
+                    "name": "id",
+                    "type": "integer",
+                    "required": false,
+                    "cardinality": 1,
+                    "allowed_values": null,
+                    "default_value": null,
+                    "target_type": null,
+                    "target_bundles": [],
+                    "provider": "acme_api",
+                    "constraints": []
+                },
+                {
+                    "name": "label",
+                    "type": "string",
+                    "required": false,
+                    "cardinality": 1,
+                    "allowed_values": null,
+                    "default_value": null,
+                    "target_type": null,
+                    "target_bundles": [],
+                    "provider": "acme_api",
+                    "constraints": []
+                },
+                {
+                    "name": "owner",
+                    "type": "entity_reference",
+                    "required": false,
+                    "cardinality": 1,
+                    "allowed_values": null,
+                    "default_value": null,
+                    "target_type": "user",
+                    "target_bundles": [],
+                    "provider": "acme_api",
+                    "constraints": []
+                },
+                {
+                    "name": "type",
+                    "type": "entity_reference",
+                    "required": true,
+                    "cardinality": 1,
+                    "allowed_values": null,
+                    "default_value": null,
+                    "target_type": "acme_subscription_type",
+                    "target_bundles": [],
+                    "provider": "acme_api",
+                    "constraints": [
+                        "NotNull"
+                    ]
+                },
+                {
+                    "name": "uuid",
+                    "type": "uuid",
+                    "required": false,
+                    "cardinality": 1,
+                    "allowed_values": null,
+                    "default_value": null,
+                    "target_type": null,
+                    "target_bundles": [],
+                    "provider": "acme_api",
+                    "constraints": []
+                }
+            ],
+            "workflow": []
+        },
+        {
+            "entity_type": "acme_subscription",
+            "bundle": "premium",
+            "label": "Premium plan",
+            "provider": "acme_api",
+            "config": "acme_api.type.premium",
+            "bundle_class": null,
+            "validation_constraints": [
+                "Bundle",
+                "EntityType",
+                "EntityUntranslatableFields"
+            ],
+            "fields": [
+                {
+                    "name": "external_id",
+                    "type": "string",
+                    "required": false,
+                    "cardinality": 1,
+                    "allowed_values": null,
+                    "default_value": null,
+                    "target_type": null,
+                    "target_bundles": [],
+                    "provider": "acme_api",
+                    "constraints": []
+                },
+                {
+                    "name": "id",
+                    "type": "integer",
+                    "required": false,
+                    "cardinality": 1,
+                    "allowed_values": null,
+                    "default_value": null,
+                    "target_type": null,
+                    "target_bundles": [],
+                    "provider": "acme_api",
+                    "constraints": []
+                },
+                {
+                    "name": "label",
+                    "type": "string",
+                    "required": false,
+                    "cardinality": 1,
+                    "allowed_values": null,
+                    "default_value": null,
+                    "target_type": null,
+                    "target_bundles": [],
+                    "provider": "acme_api",
+                    "constraints": []
+                },
+                {
+                    "name": "owner",
+                    "type": "entity_reference",
+                    "required": false,
+                    "cardinality": 1,
+                    "allowed_values": null,
+                    "default_value": null,
+                    "target_type": "user",
+                    "target_bundles": [],
+                    "provider": "acme_api",
+                    "constraints": []
+                },
+                {
+                    "name": "type",
+                    "type": "entity_reference",
+                    "required": true,
+                    "cardinality": 1,
+                    "allowed_values": null,
+                    "default_value": null,
+                    "target_type": "acme_subscription_type",
+                    "target_bundles": [],
+                    "provider": "acme_api",
+                    "constraints": [
+                        "NotNull"
+                    ]
+                },
+                {
+                    "name": "uuid",
+                    "type": "uuid",
+                    "required": false,
+                    "cardinality": 1,
+                    "allowed_values": null,
+                    "default_value": null,
+                    "target_type": null,
+                    "target_bundles": [],
+                    "provider": "acme_api",
+                    "constraints": []
+                }
+            ],
+            "workflow": []
+        },
+        {
+            "entity_type": "acme_sync_log",
+            "bundle": "acme_sync_log",
+            "label": "Sync log",
+            "provider": "acme_api",
+            "config": null,
+            "bundle_class": null,
+            "validation_constraints": [
+                "EntityUntranslatableFields"
+            ],
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "integer",
+                    "required": false,
+                    "cardinality": 1,
+                    "allowed_values": null,
+                    "default_value": null,
+                    "target_type": null,
+                    "target_bundles": [],
+                    "provider": "acme_api",
+                    "constraints": []
+                },
+                {
+                    "name": "subscription",
+                    "type": "entity_reference",
+                    "required": false,
+                    "cardinality": 1,
+                    "allowed_values": null,
+                    "default_value": null,
+                    "target_type": "acme_subscription",
+                    "target_bundles": [],
+                    "provider": "acme_api",
+                    "constraints": []
+                },
+                {
+                    "name": "uuid",
+                    "type": "uuid",
+                    "required": false,
+                    "cardinality": 1,
+                    "allowed_values": null,
+                    "default_value": null,
+                    "target_type": null,
+                    "target_bundles": [],
+                    "provider": "acme_api",
+                    "constraints": []
+                }
+            ],
+            "workflow": []
+        },
+        {
+            "entity_type": "group",
+            "bundle": "partner_org",
+            "label": "Partner organization",
+            "provider": "group",
+            "config": "group.type.partner_org",
+            "bundle_class": null,
+            "validation_constraints": [
+                "Bundle",
+                "EntityChanged",
+                "EntityType",
+                "EntityUntranslatableFields"
+            ],
+            "fields": [],
+            "workflow": []
+        },
+        {
+            "entity_type": "group_relationship",
+            "bundle": "partner_org-group_membership",
+            "label": "INTERNAL USE ONLY -- Partner organization -- Group membership",
+            "provider": "group",
+            "config": "group.relationship_type.partner_org-group_membership",
+            "bundle_class": null,
+            "validation_constraints": [
+                "Bundle",
+                "EntityChanged",
+                "EntityType",
+                "EntityUntranslatableFields",
+                "GroupMembershipRoles",
+                "GroupRelationshipCardinality"
+            ],
+            "fields": [
+                {
+                    "name": "group_roles",
+                    "type": "entity_reference",
+                    "required": false,
+                    "cardinality": -1,
+                    "allowed_values": null,
+                    "default_value": null,
+                    "target_type": "group_role",
+                    "target_bundles": [],
+                    "provider": "field",
+                    "constraints": []
+                }
+            ],
+            "workflow": []
+        },
+        {
+            "entity_type": "node",
+            "bundle": "api_product",
+            "label": "API product",
+            "provider": "node",
+            "config": "node.type.api_product",
+            "bundle_class": null,
+            "validation_constraints": [
+                "Bundle",
+                "EntityChanged",
+                "EntityType",
+                "EntityUntranslatableFields"
+            ],
+            "fields": [
+                {
+                    "name": "field_external_id",
+                    "type": "string",
+                    "required": false,
+                    "cardinality": 1,
+                    "allowed_values": null,
+                    "default_value": null,
+                    "target_type": null,
+                    "target_bundles": [],
+                    "provider": "field",
+                    "constraints": []
+                },
+                {
+                    "name": "field_plan",
+                    "type": "entity_reference",
+                    "required": true,
+                    "cardinality": 1,
+                    "allowed_values": null,
+                    "default_value": null,
+                    "target_type": "acme_subscription",
+                    "target_bundles": [
+                        "basic",
+                        "premium"
+                    ],
+                    "provider": "field",
+                    "constraints": [
+                        "NotNull"
+                    ]
+                },
+                {
+                    "name": "field_tier",
+                    "type": "list_string",
+                    "required": true,
+                    "cardinality": 1,
+                    "allowed_values": {
+                        "free": "Free",
+                        "pro": "Pro"
+                    },
+                    "default_value": [
+                        {
+                            "value": "free"
+                        }
+                    ],
+                    "target_type": null,
+                    "target_bundles": [],
+                    "provider": "field",
+                    "constraints": [
+                        "NotNull"
+                    ]
+                }
+            ],
+            "workflow": [
+                "editorial"
+            ]
+        },
+        {
+            "entity_type": "node",
+            "bundle": "page",
+            "label": "Basic page",
+            "provider": "node",
+            "config": "node.type.page",
+            "bundle_class": null,
+            "validation_constraints": [
+                "Bundle",
+                "EntityChanged",
+                "EntityType",
+                "EntityUntranslatableFields"
+            ],
+            "fields": [],
+            "workflow": []
+        },
+        {
+            "entity_type": "paragraph",
+            "bundle": "cta",
+            "label": "Call to action",
+            "provider": "paragraphs",
+            "config": "paragraphs.paragraphs_type.cta",
+            "bundle_class": null,
+            "validation_constraints": [
+                "Bundle",
+                "EntityType",
+                "EntityUntranslatableFields"
+            ],
+            "fields": [
+                {
+                    "name": "field_image",
+                    "type": "image",
+                    "required": false,
+                    "cardinality": 1,
+                    "allowed_values": null,
+                    "default_value": null,
+                    "target_type": "file",
+                    "target_bundles": [],
+                    "provider": "field",
+                    "constraints": []
+                }
+            ],
+            "workflow": []
+        },
+        {
+            "entity_type": "taxonomy_term",
+            "bundle": "regions",
+            "label": "Regions",
+            "provider": "taxonomy",
+            "config": "taxonomy.vocabulary.regions",
+            "bundle_class": null,
+            "validation_constraints": [
+                "Bundle",
+                "EntityChanged",
+                "EntityType",
+                "EntityUntranslatableFields",
+                "TaxonomyHierarchy"
+            ],
+            "fields": [],
+            "workflow": []
+        },
+        {
+            "entity_type": "thing",
+            "bundle": "gadget",
+            "label": "Gadget",
+            "provider": "eck",
+            "config": "eck.eck_type.thing.gadget",
+            "bundle_class": null,
+            "validation_constraints": [
+                "Bundle",
+                "EntityChanged",
+                "EntityType",
+                "EntityUntranslatableFields"
+            ],
+            "fields": [],
+            "workflow": []
+        }
+    ],
+    "custom": [
+        {
+            "name": "acme_api",
+            "package_json": false,
+            "routes": [
+                {
+                    "name": "acme.service_products",
+                    "path": "/service-products",
+                    "methods": [
+                        "GET",
+                        "POST"
+                    ],
+                    "defaults": {
+                        "_controller": "acme.products_controller:list"
+                    },
+                    "access": {
+                        "_permission": "access acme api"
+                    }
+                },
+                {
+                    "name": "acme_api.partner",
+                    "path": "/partner/{partner}",
+                    "methods": [
+                        "GET",
+                        "POST"
+                    ],
+                    "defaults": {
+                        "_controller": "\\Drupal\\acme_api\\Controller\\ProductsController::list"
+                    },
+                    "access": {
+                        "_role": "partner"
+                    }
+                },
+                {
+                    "name": "acme_api.products",
+                    "path": "/api/products",
+                    "methods": [
+                        "GET",
+                        "POST"
+                    ],
+                    "defaults": {
+                        "_controller": "\\Drupal\\acme_api\\Controller\\ProductsController::list",
+                        "_title": "Products"
+                    },
+                    "access": {
+                        "_permission": "access acme api"
+                    }
+                },
+                {
+                    "name": "acme_api.subscription",
+                    "path": "/api/subscription/{id}",
+                    "methods": [
+                        "GET",
+                        "POST"
+                    ],
+                    "defaults": {
+                        "_form": "\\Drupal\\acme_api\\Form\\SubscriptionForm"
+                    },
+                    "access": {
+                        "_custom_access": "\\Drupal\\acme_api\\Access\\SubscriptionAccess::access"
+                    }
+                },
+                {
+                    "name": "entity.acme_subscription.canonical",
+                    "path": "/subscription/{acme_subscription}",
+                    "methods": [
+                        "GET",
+                        "POST"
+                    ],
+                    "defaults": {
+                        "_title_callback": "\\Drupal\\Core\\Entity\\Controller\\EntityController::title"
+                    },
+                    "access": {
+                        "_entity_access": "acme_subscription.view"
+                    }
+                }
+            ],
+            "permissions": [
+                "access acme api",
+                "edit user's plan",
+                "manage acme partner"
+            ],
+            "hooks": [
+                "cron",
+                "entity_presave",
+                "node_access"
+            ],
+            "event_listeners": [
+                {
+                    "event": "kernel.request",
+                    "listener": "Drupal\\acme_api\\EventSubscriber\\SyncSubscriber::onRequest"
+                }
+            ],
+            "plugins": {
+                "block": [
+                    {
+                        "id": "acme_partner",
+                        "class": "Drupal\\acme_api\\Plugin\\Block\\PartnerBlock"
+                    }
+                ],
+                "condition": [
+                    {
+                        "id": "entity_bundle:acme_subscription",
+                        "class": "Drupal\\Core\\Entity\\Plugin\\Condition\\EntityBundle"
+                    }
+                ],
+                "queue_worker": [
+                    {
+                        "id": "acme_import",
+                        "class": "Drupal\\acme_api\\Plugin\\QueueWorker\\ImportWorker"
+                    }
+                ]
+            },
+            "services": [
+                "Drupal\\acme_api\\EventSubscriber\\SyncSubscriber",
+                "Drupal\\acme_api\\Hook\\NodeHooks",
+                "acme.products_controller",
+                "acme_api.client"
+            ],
+            "blocks": [
+                {
+                    "id": "acme_partner",
+                    "label": "Partner block",
+                    "theme": "acme_theme",
+                    "region": "content",
+                    "plugin": "acme_partner",
+                    "status": true,
+                    "config": "block.block.acme_partner",
+                    "visibility": []
+                }
+            ],
+            "libraries": [
+                {
+                    "name": "products",
+                    "css": [
+                        "modules/custom/acme_api/css/products.css"
+                    ],
+                    "js": [],
+                    "dependencies": [
+                        "core/drupal"
+                    ]
+                }
+            ],
+            "templates": [
+                "templates/acme-products.html.twig"
+            ],
+            "theme_files": [],
+            "tests": {
+                "Unit": [
+                    "tests/src/Unit/ClientTest.php"
+                ],
+                "Kernel": [
+                    "tests/src/Kernel/SubscriptionKernelTest.php"
+                ],
+                "Functional": [
+                    "tests/src/Functional/ProductsControllerTest.php"
+                ],
+                "FunctionalJavascript": [],
+                "ExistingSite": [],
+                "ExistingSiteJavascript": []
+            },
+            "config_entities": [],
+            "config_ignore": []
+        },
+        {
+            "name": "acme_theme",
+            "package_json": true,
+            "routes": [],
+            "permissions": [],
+            "hooks": [
+                "preprocess_page"
+            ],
+            "event_listeners": [],
+            "plugins": [],
+            "services": [],
+            "blocks": [
+                {
+                    "id": "acme_partner",
+                    "label": "Partner block",
+                    "theme": "acme_theme",
+                    "region": "content",
+                    "plugin": "acme_partner",
+                    "status": true,
+                    "config": "block.block.acme_partner",
+                    "visibility": []
+                },
+                {
+                    "id": "acme_theme_admin",
+                    "label": "Administration",
+                    "theme": "acme_theme",
+                    "region": "sidebar_first",
+                    "plugin": "system_menu_block:admin",
+                    "status": true,
+                    "config": "block.block.acme_theme_admin",
+                    "visibility": []
+                },
+                {
+                    "id": "acme_theme_branding",
+                    "label": "Site branding",
+                    "theme": "acme_theme",
+                    "region": "header",
+                    "plugin": "system_branding_block",
+                    "status": true,
+                    "config": "block.block.acme_theme_branding",
+                    "visibility": []
+                },
+                {
+                    "id": "acme_theme_local_actions",
+                    "label": "Primary admin actions",
+                    "theme": "acme_theme",
+                    "region": "content",
+                    "plugin": "local_actions_block",
+                    "status": true,
+                    "config": "block.block.acme_theme_local_actions",
+                    "visibility": []
+                },
+                {
+                    "id": "acme_theme_local_tasks",
+                    "label": "Tabs",
+                    "theme": "acme_theme",
+                    "region": "content",
+                    "plugin": "local_tasks_block",
+                    "status": true,
+                    "config": "block.block.acme_theme_local_tasks",
+                    "visibility": []
+                },
+                {
+                    "id": "acme_theme_messages",
+                    "label": "Status messages",
+                    "theme": "acme_theme",
+                    "region": "highlighted",
+                    "plugin": "system_messages_block",
+                    "status": true,
+                    "config": "block.block.acme_theme_messages",
+                    "visibility": []
+                },
+                {
+                    "id": "acme_theme_page_title",
+                    "label": "Page title",
+                    "theme": "acme_theme",
+                    "region": "content",
+                    "plugin": "page_title_block",
+                    "status": true,
+                    "config": "block.block.acme_theme_page_title",
+                    "visibility": []
+                },
+                {
+                    "id": "acme_theme_tools",
+                    "label": "Tools",
+                    "theme": "acme_theme",
+                    "region": "sidebar_first",
+                    "plugin": "system_menu_block:tools",
+                    "status": true,
+                    "config": "block.block.acme_theme_tools",
+                    "visibility": []
+                }
+            ],
+            "libraries": [
+                {
+                    "name": "global",
+                    "css": [
+                        "themes/custom/acme_theme/css/theme.css"
+                    ],
+                    "js": [
+                        "themes/custom/acme_theme/js/theme.js"
+                    ],
+                    "dependencies": [
+                        "core/once"
+                    ]
+                }
+            ],
+            "templates": [
+                "templates/page--api-products.html.twig"
+            ],
+            "theme_files": [
+                "acme_theme.theme"
+            ],
+            "tests": {
+                "Unit": [],
+                "Kernel": [],
+                "Functional": [],
+                "FunctionalJavascript": [],
+                "ExistingSite": [],
+                "ExistingSiteJavascript": []
+            },
+            "config_entities": [],
+            "config_ignore": []
+        },
+        {
+            "name": "acme_tools",
+            "package_json": false,
+            "routes": [],
+            "permissions": [],
+            "hooks": [],
+            "event_listeners": [],
+            "plugins": [],
+            "services": [
+                "acme_tools.local_override"
+            ],
+            "blocks": [],
+            "libraries": [],
+            "templates": [],
+            "theme_files": [],
+            "tests": {
+                "Unit": [],
+                "Kernel": [],
+                "Functional": [],
+                "FunctionalJavascript": [],
+                "ExistingSite": [],
+                "ExistingSiteJavascript": []
+            },
+            "config_entities": [],
+            "config_ignore": []
+        }
+    ],
+    "roles": [
+        {
+            "entity_type": "group_role",
+            "id": "partner_org-member",
+            "label": "Member",
+            "provider": "group",
+            "config": "group.role.partner_org-member",
+            "is_admin": false,
+            "permissions": [
+                "edit own group",
+                "view group"
+            ]
+        },
+        {
+            "entity_type": "user_role",
+            "id": "anonymous",
+            "label": "Anonymous user",
+            "provider": "user",
+            "config": "user.role.anonymous",
+            "is_admin": false,
+            "permissions": [
+                "access content"
+            ]
+        },
+        {
+            "entity_type": "user_role",
+            "id": "authenticated",
+            "label": "Authenticated user",
+            "provider": "user",
+            "config": "user.role.authenticated",
+            "is_admin": false,
+            "permissions": [
+                "access content"
+            ]
+        },
+        {
+            "entity_type": "user_role",
+            "id": "partner",
+            "label": "Partner",
+            "provider": "user",
+            "config": "user.role.partner",
+            "is_admin": false,
+            "permissions": [
+                "access acme api",
+                "manage acme partner"
+            ]
+        }
+    ],
+    "workflows": [
+        {
+            "id": "editorial",
+            "label": "Editorial",
+            "type": "content_moderation",
+            "states": [
+                "archived",
+                "draft",
+                "published"
+            ],
+            "transitions": [
+                {
+                    "id": "archive",
+                    "from": [
+                        "published"
+                    ],
+                    "to": "archived"
+                },
+                {
+                    "id": "create_new_draft",
+                    "from": [
+                        "draft",
+                        "published"
+                    ],
+                    "to": "draft"
+                },
+                {
+                    "id": "publish",
+                    "from": [
+                        "draft",
+                        "published"
+                    ],
+                    "to": "published"
+                }
+            ],
+            "bundles": [
+                "node.api_product"
+            ]
+        }
+    ],
+    "views": [
+        {
+            "id": "api_products",
+            "label": "API products",
+            "status": true,
+            "base_table": "node_field_data",
+            "base_field": "nid",
+            "entity_type": "node",
+            "bundles": [
+                "node.api_product"
+            ],
+            "displays": [
+                {
+                    "id": "default",
+                    "plugin": "default",
+                    "title": "Default",
+                    "path": null,
+                    "access": {
+                        "options": {
+                            "perm": "access acme api"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": [
+                        {
+                            "entity_type": "node",
+                            "bundles": [
+                                "api_product"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "id": "page_1",
+                    "plugin": "page",
+                    "title": "Page",
+                    "path": "/api-products",
+                    "access": {
+                        "options": {
+                            "perm": "access acme api"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": [
+                        {
+                            "entity_type": "node",
+                            "bundles": [
+                                "api_product"
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "archive",
+            "label": "Archive",
+            "status": false,
+            "base_table": "node_field_data",
+            "base_field": "nid",
+            "entity_type": "node",
+            "bundles": [],
+            "displays": [
+                {
+                    "id": "block_1",
+                    "plugin": "block",
+                    "title": "Block",
+                    "path": null,
+                    "access": {
+                        "options": {
+                            "perm": "access content"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                },
+                {
+                    "id": "default",
+                    "plugin": "default",
+                    "title": "Default",
+                    "path": null,
+                    "access": {
+                        "options": {
+                            "perm": "access content"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                },
+                {
+                    "id": "page_1",
+                    "plugin": "page",
+                    "title": "Page",
+                    "path": "/archive",
+                    "access": {
+                        "options": {
+                            "perm": "access content"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                }
+            ]
+        },
+        {
+            "id": "authmap",
+            "label": "External authentication links",
+            "status": true,
+            "base_table": "authmap",
+            "base_field": "uid",
+            "entity_type": null,
+            "bundles": [],
+            "displays": [
+                {
+                    "id": "default",
+                    "plugin": "default",
+                    "title": "Master",
+                    "path": null,
+                    "access": {
+                        "options": {
+                            "perm": "view authmap"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                },
+                {
+                    "id": "page",
+                    "plugin": "page",
+                    "title": "Page",
+                    "path": "/admin/people/authmap",
+                    "access": {
+                        "options": {
+                            "perm": "view authmap"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                }
+            ]
+        },
+        {
+            "id": "content",
+            "label": "Content",
+            "status": true,
+            "base_table": "node_field_data",
+            "base_field": "nid",
+            "entity_type": "node",
+            "bundles": [],
+            "displays": [
+                {
+                    "id": "default",
+                    "plugin": "default",
+                    "title": "Default",
+                    "path": null,
+                    "access": {
+                        "options": {
+                            "perm": "access content overview"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                },
+                {
+                    "id": "page_1",
+                    "plugin": "page",
+                    "title": "Page",
+                    "path": "/admin/content/node",
+                    "access": {
+                        "options": {
+                            "perm": "access content overview"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                }
+            ]
+        },
+        {
+            "id": "content_recent",
+            "label": "Recent content",
+            "status": true,
+            "base_table": "node_field_data",
+            "base_field": "nid",
+            "entity_type": "node",
+            "bundles": [],
+            "displays": [
+                {
+                    "id": "block_1",
+                    "plugin": "block",
+                    "title": "Block",
+                    "path": null,
+                    "access": {
+                        "options": {
+                            "perm": "access content"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                },
+                {
+                    "id": "default",
+                    "plugin": "default",
+                    "title": "Default",
+                    "path": null,
+                    "access": {
+                        "options": {
+                            "perm": "access content"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                }
+            ]
+        },
+        {
+            "id": "files",
+            "label": "Files",
+            "status": true,
+            "base_table": "file_managed",
+            "base_field": "fid",
+            "entity_type": "file",
+            "bundles": [],
+            "displays": [
+                {
+                    "id": "default",
+                    "plugin": "default",
+                    "title": "Default",
+                    "path": null,
+                    "access": {
+                        "options": {
+                            "perm": "access files overview"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                },
+                {
+                    "id": "page_1",
+                    "plugin": "page",
+                    "title": "Files overview",
+                    "path": "/admin/content/files",
+                    "access": {
+                        "options": {
+                            "perm": "access files overview"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                },
+                {
+                    "id": "page_2",
+                    "plugin": "page",
+                    "title": "File usage",
+                    "path": "/admin/content/files/usage/%",
+                    "access": {
+                        "options": {
+                            "perm": "access files overview"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                }
+            ]
+        },
+        {
+            "id": "glossary",
+            "label": "Glossary",
+            "status": false,
+            "base_table": "node_field_data",
+            "base_field": "nid",
+            "entity_type": "node",
+            "bundles": [],
+            "displays": [
+                {
+                    "id": "attachment_1",
+                    "plugin": "attachment",
+                    "title": "Attachment",
+                    "path": null,
+                    "access": {
+                        "options": {
+                            "perm": "access content"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                },
+                {
+                    "id": "default",
+                    "plugin": "default",
+                    "title": "Default",
+                    "path": null,
+                    "access": {
+                        "options": {
+                            "perm": "access content"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                },
+                {
+                    "id": "page_1",
+                    "plugin": "page",
+                    "title": "Page",
+                    "path": "/glossary",
+                    "access": {
+                        "options": {
+                            "perm": "access content"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                }
+            ]
+        },
+        {
+            "id": "group_members",
+            "label": "Group members",
+            "status": true,
+            "base_table": "group_relationship_field_data",
+            "base_field": "id",
+            "entity_type": "group_relationship",
+            "bundles": [],
+            "displays": [
+                {
+                    "id": "default",
+                    "plugin": "default",
+                    "title": "Master",
+                    "path": null,
+                    "access": {
+                        "options": {
+                            "group_permission": "administer members"
+                        },
+                        "type": "group_permission"
+                    },
+                    "bundle_filters": []
+                },
+                {
+                    "id": "page_1",
+                    "plugin": "page",
+                    "title": "Page",
+                    "path": "/group/%group/members",
+                    "access": {
+                        "options": {
+                            "group_permission": "administer members"
+                        },
+                        "type": "group_permission"
+                    },
+                    "bundle_filters": []
+                }
+            ]
+        },
+        {
+            "id": "group_nodes",
+            "label": "Group nodes",
+            "status": true,
+            "base_table": "node_field_data",
+            "base_field": "nid",
+            "entity_type": "node",
+            "bundles": [],
+            "displays": [
+                {
+                    "id": "default",
+                    "plugin": "default",
+                    "title": "Master",
+                    "path": null,
+                    "access": {
+                        "options": {
+                            "group_permission": "access group_node overview"
+                        },
+                        "type": "group_permission"
+                    },
+                    "bundle_filters": []
+                },
+                {
+                    "id": "page_1",
+                    "plugin": "page",
+                    "title": "Page",
+                    "path": "/group/%group/nodes",
+                    "access": {
+                        "options": {
+                            "group_permission": "access group_node overview"
+                        },
+                        "type": "group_permission"
+                    },
+                    "bundle_filters": []
+                }
+            ]
+        },
+        {
+            "id": "moderated_content",
+            "label": "Moderated content",
+            "status": true,
+            "base_table": "node_field_revision",
+            "base_field": "vid",
+            "entity_type": null,
+            "bundles": [],
+            "displays": [
+                {
+                    "id": "default",
+                    "plugin": "default",
+                    "title": "Default",
+                    "path": null,
+                    "access": {
+                        "options": {
+                            "perm": "view any unpublished content"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                },
+                {
+                    "id": "moderated_content",
+                    "plugin": "page",
+                    "title": "Moderated content",
+                    "path": "/admin/content/moderated",
+                    "access": {
+                        "options": {
+                            "perm": "view any unpublished content"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                }
+            ]
+        },
+        {
+            "id": "promoted_content",
+            "label": "Promoted Content",
+            "status": false,
+            "base_table": "node_field_data",
+            "base_field": "nid",
+            "entity_type": "node",
+            "bundles": [],
+            "displays": [
+                {
+                    "id": "default",
+                    "plugin": "default",
+                    "title": "Default",
+                    "path": null,
+                    "access": {
+                        "options": {
+                            "perm": "access content"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                },
+                {
+                    "id": "feed_1",
+                    "plugin": "feed",
+                    "title": "Feed",
+                    "path": "/rss.xml",
+                    "access": {
+                        "options": {
+                            "perm": "access content"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                },
+                {
+                    "id": "page_1",
+                    "plugin": "page",
+                    "title": "Page",
+                    "path": "/node",
+                    "access": {
+                        "options": {
+                            "perm": "access content"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                }
+            ]
+        },
+        {
+            "id": "samlauth_map",
+            "label": "SAML Authentication Links",
+            "status": true,
+            "base_table": "authmap",
+            "base_field": "",
+            "entity_type": null,
+            "bundles": [],
+            "displays": [
+                {
+                    "id": "default",
+                    "plugin": "default",
+                    "title": "Master",
+                    "path": null,
+                    "access": {
+                        "options": {
+                            "perm": "configure saml"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                },
+                {
+                    "id": "page",
+                    "plugin": "page",
+                    "title": "Page",
+                    "path": "/admin/config/people/saml/authmap",
+                    "access": {
+                        "options": {
+                            "perm": "configure saml"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                }
+            ]
+        },
+        {
+            "id": "taxonomy_term",
+            "label": "Taxonomy term",
+            "status": true,
+            "base_table": "node_field_data",
+            "base_field": "nid",
+            "entity_type": "node",
+            "bundles": [],
+            "displays": [
+                {
+                    "id": "default",
+                    "plugin": "default",
+                    "title": "Default",
+                    "path": null,
+                    "access": {
+                        "options": {
+                            "perm": "access content"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                },
+                {
+                    "id": "feed_1",
+                    "plugin": "feed",
+                    "title": "Feed",
+                    "path": "/taxonomy/term/%/feed",
+                    "access": {
+                        "options": {
+                            "perm": "access content"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                },
+                {
+                    "id": "page_1",
+                    "plugin": "page",
+                    "title": "Page",
+                    "path": "/taxonomy/term/%",
+                    "access": {
+                        "options": {
+                            "perm": "access content"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                }
+            ]
+        },
+        {
+            "id": "user_admin_people",
+            "label": "People",
+            "status": true,
+            "base_table": "users_field_data",
+            "base_field": "uid",
+            "entity_type": "user",
+            "bundles": [],
+            "displays": [
+                {
+                    "id": "default",
+                    "plugin": "default",
+                    "title": "Default",
+                    "path": null,
+                    "access": {
+                        "options": {
+                            "perm": "administer users"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                },
+                {
+                    "id": "page_1",
+                    "plugin": "page",
+                    "title": "Page",
+                    "path": "/admin/people/list",
+                    "access": {
+                        "options": {
+                            "perm": "administer users"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                }
+            ]
+        },
+        {
+            "id": "watchdog",
+            "label": "Watchdog",
+            "status": true,
+            "base_table": "watchdog",
+            "base_field": "wid",
+            "entity_type": null,
+            "bundles": [],
+            "displays": [
+                {
+                    "id": "default",
+                    "plugin": "default",
+                    "title": "Default",
+                    "path": null,
+                    "access": {
+                        "options": {
+                            "perm": "access site reports"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                },
+                {
+                    "id": "page",
+                    "plugin": "page",
+                    "title": "Page",
+                    "path": "/admin/reports/dblog",
+                    "access": {
+                        "options": {
+                            "perm": "access site reports"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                }
+            ]
+        },
+        {
+            "id": "who_s_new",
+            "label": "Who's new",
+            "status": true,
+            "base_table": "users_field_data",
+            "base_field": "uid",
+            "entity_type": "user",
+            "bundles": [],
+            "displays": [
+                {
+                    "id": "block_1",
+                    "plugin": "block",
+                    "title": "Who's new",
+                    "path": null,
+                    "access": {
+                        "options": {
+                            "perm": "access content"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                },
+                {
+                    "id": "default",
+                    "plugin": "default",
+                    "title": "Default",
+                    "path": null,
+                    "access": {
+                        "options": {
+                            "perm": "access content"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                }
+            ]
+        },
+        {
+            "id": "who_s_online",
+            "label": "Who's online block",
+            "status": true,
+            "base_table": "users_field_data",
+            "base_field": "uid",
+            "entity_type": "user",
+            "bundles": [],
+            "displays": [
+                {
+                    "id": "default",
+                    "plugin": "default",
+                    "title": "Default",
+                    "path": null,
+                    "access": {
+                        "options": {
+                            "perm": "access user profiles"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                },
+                {
+                    "id": "who_s_online_block",
+                    "plugin": "block",
+                    "title": "Who's online",
+                    "path": null,
+                    "access": {
+                        "options": {
+                            "perm": "access user profiles"
+                        },
+                        "type": "perm"
+                    },
+                    "bundle_filters": []
+                }
+            ]
+        }
+    ],
+    "search_api_indexes": [],
+    "core_config_entities": {
+        "entity_view_mode": [
+            "paragraph.preview"
+        ]
+    },
+    "config_splits": [
+        {
+            "id": "local",
+            "label": "Local",
+            "status": true,
+            "modules": [
+                "acme_tools"
+            ],
+            "themes": []
+        }
+    ],
+    "route_paths": [
+        "/",
+        "/.well-known/change-password",
+        "/<current>",
+        "/admin",
+        "/admin/appearance",
+        "/admin/appearance/default",
+        "/admin/appearance/install",
+        "/admin/appearance/settings",
+        "/admin/appearance/settings/{theme}",
+        "/admin/appearance/uninstall",
+        "/admin/compact/{mode}",
+        "/admin/config",
+        "/admin/config/content",
+        "/admin/config/content/formats",
+        "/admin/config/content/formats/add",
+        "/admin/config/content/formats/manage/{filter_format}",
+        "/admin/config/content/formats/manage/{filter_format}/disable",
+        "/admin/config/content/formats/manage/{filter_format}/enable",
+        "/admin/config/content/paragraphs",
+        "/admin/config/development",
+        "/admin/config/development/configuration/config-split",
+        "/admin/config/development/configuration/config-split/add",
+        "/admin/config/development/configuration/config-split/{config_split}",
+        "/admin/config/development/configuration/config-split/{config_split}/activate",
+        "/admin/config/development/configuration/config-split/{config_split}/deactivate",
+        "/admin/config/development/configuration/config-split/{config_split}/delete",
+        "/admin/config/development/configuration/config-split/{config_split}/disable",
+        "/admin/config/development/configuration/config-split/{config_split}/edit",
+        "/admin/config/development/configuration/config-split/{config_split}/enable",
+        "/admin/config/development/configuration/config-split/{config_split}/export",
+        "/admin/config/development/configuration/config-split/{config_split}/import",
+        "/admin/config/development/configuration/config-split/{config_split}/{operation}/diff/{source_name}/{target_name}",
+        "/admin/config/development/configuration/config-split/{config_split}/{operation}/diff_collection/{collection}/{source_name}/{target_name}",
+        "/admin/config/development/logging",
+        "/admin/config/development/maintenance",
+        "/admin/config/development/performance",
+        "/admin/config/development/settings",
+        "/admin/config/media",
+        "/admin/config/media/file-system",
+        "/admin/config/media/image-styles",
+        "/admin/config/media/image-styles/add",
+        "/admin/config/media/image-styles/manage/{image_style}",
+        "/admin/config/media/image-styles/manage/{image_style}/add/{image_effect}",
+        "/admin/config/media/image-styles/manage/{image_style}/delete",
+        "/admin/config/media/image-styles/manage/{image_style}/effects/{image_effect}",
+        "/admin/config/media/image-styles/manage/{image_style}/effects/{image_effect}/delete",
+        "/admin/config/media/image-styles/manage/{image_style}/flush",
+        "/admin/config/media/image-toolkit",
+        "/admin/config/people",
+        "/admin/config/people/accounts",
+        "/admin/config/people/saml",
+        "/admin/config/people/saml/authmap",
+        "/admin/config/people/saml/authmap/{uid}/delete",
+        "/admin/config/people/saml/saml",
+        "/admin/config/regional",
+        "/admin/config/regional/date-time",
+        "/admin/config/regional/date-time/formats/add",
+        "/admin/config/regional/date-time/formats/manage/{date_format}",
+        "/admin/config/regional/date-time/formats/manage/{date_format}/delete",
+        "/admin/config/regional/settings",
+        "/admin/config/search",
+        "/admin/config/services",
+        "/admin/config/services/linkset",
+        "/admin/config/system",
+        "/admin/config/system/cron",
+        "/admin/config/system/delete-orphans",
+        "/admin/config/system/site-information",
+        "/admin/config/user-interface",
+        "/admin/config/workflow",
+        "/admin/config/workflow/workflows",
+        "/admin/config/workflow/workflows/add",
+        "/admin/config/workflow/workflows/manage/{workflow}",
+        "/admin/config/workflow/workflows/manage/{workflow}/add_state",
+        "/admin/config/workflow/workflows/manage/{workflow}/add_transition",
+        "/admin/config/workflow/workflows/manage/{workflow}/delete",
+        "/admin/config/workflow/workflows/manage/{workflow}/state/{workflow_state}",
+        "/admin/config/workflow/workflows/manage/{workflow}/state/{workflow_state}/delete",
+        "/admin/config/workflow/workflows/manage/{workflow}/transition/{workflow_transition}",
+        "/admin/config/workflow/workflows/manage/{workflow}/transition/{workflow_transition}/delete",
+        "/admin/config/workflow/workflows/manage/{workflow}/type/{entity_type_id}",
+        "/admin/content",
+        "/admin/content/files",
+        "/admin/content/files/usage/{arg_0}",
+        "/admin/content/moderated",
+        "/admin/content/node/delete",
+        "/admin/content/thing",
+        "/admin/content/{eck_entity_type}/add",
+        "/admin/content/{eck_entity_type}/add/{eck_entity_bundle}",
+        "/admin/group",
+        "/admin/group/content/install/{group_type}/{plugin_id}",
+        "/admin/group/content/manage/{group_relationship_type}",
+        "/admin/group/content/manage/{group_relationship_type}/uninstall",
+        "/admin/group/settings",
+        "/admin/group/types",
+        "/admin/group/types/add",
+        "/admin/group/types/manage/{group_type}",
+        "/admin/group/types/manage/{group_type}/content",
+        "/admin/group/types/manage/{group_type}/delete",
+        "/admin/group/types/manage/{group_type}/permissions",
+        "/admin/group/types/manage/{group_type}/roles",
+        "/admin/group/types/manage/{group_type}/roles/add",
+        "/admin/group/types/manage/{group_type}/roles/{group_role}",
+        "/admin/group/types/manage/{group_type}/roles/{group_role}/delete",
+        "/admin/group/types/manage/{group_type}/roles/{group_role}/permissions",
+        "/admin/index",
+        "/admin/modules",
+        "/admin/modules/list/confirm",
+        "/admin/modules/list/confirm-non-stable",
+        "/admin/modules/uninstall",
+        "/admin/modules/uninstall/confirm",
+        "/admin/modules/uninstall/entity/{entity_type_id}",
+        "/admin/people",
+        "/admin/people/authmap/{arg_0}",
+        "/admin/people/authmap/{provider}/{uid}/delete",
+        "/admin/people/cancel",
+        "/admin/people/create",
+        "/admin/people/permissions",
+        "/admin/people/permissions/module/{modules}",
+        "/admin/people/permissions/{user_role}",
+        "/admin/people/role-settings",
+        "/admin/people/roles",
+        "/admin/people/roles/add",
+        "/admin/people/roles/manage/{user_role}",
+        "/admin/people/roles/manage/{user_role}/delete",
+        "/admin/reports",
+        "/admin/reports/access-denied",
+        "/admin/reports/dblog",
+        "/admin/reports/dblog/confirm",
+        "/admin/reports/dblog/event/{event_id}",
+        "/admin/reports/page-not-found",
+        "/admin/reports/status",
+        "/admin/reports/status/php",
+        "/admin/reports/status/rebuild",
+        "/admin/reports/status/run-cron",
+        "/admin/reports/updates",
+        "/admin/reports/updates/check",
+        "/admin/reports/updates/settings",
+        "/admin/structure",
+        "/admin/structure/block",
+        "/admin/structure/block/add/{plugin_id}/{theme}",
+        "/admin/structure/block/demo/{theme}",
+        "/admin/structure/block/library/{theme}",
+        "/admin/structure/block/list/{theme}",
+        "/admin/structure/block/manage/{block}",
+        "/admin/structure/block/manage/{block}/delete",
+        "/admin/structure/block/manage/{block}/disable",
+        "/admin/structure/block/manage/{block}/enable",
+        "/admin/structure/eck",
+        "/admin/structure/eck/add",
+        "/admin/structure/eck/thing/bundles",
+        "/admin/structure/eck/thing/bundles/add",
+        "/admin/structure/eck/thing/bundles/{thing_type}",
+        "/admin/structure/eck/thing/bundles/{thing_type}/delete",
+        "/admin/structure/eck/{eck_entity_type}",
+        "/admin/structure/eck/{eck_entity_type}/delete",
+        "/admin/structure/paragraphs_type",
+        "/admin/structure/paragraphs_type/add",
+        "/admin/structure/paragraphs_type/{paragraphs_type}",
+        "/admin/structure/paragraphs_type/{paragraphs_type}/delete",
+        "/admin/structure/taxonomy",
+        "/admin/structure/taxonomy/add",
+        "/admin/structure/taxonomy/manage/{taxonomy_vocabulary}",
+        "/admin/structure/taxonomy/manage/{taxonomy_vocabulary}/add",
+        "/admin/structure/taxonomy/manage/{taxonomy_vocabulary}/delete",
+        "/admin/structure/taxonomy/manage/{taxonomy_vocabulary}/overview",
+        "/admin/structure/taxonomy/manage/{taxonomy_vocabulary}/overview/permissions",
+        "/admin/structure/taxonomy/manage/{taxonomy_vocabulary}/reset",
+        "/admin/structure/types",
+        "/admin/structure/types/add",
+        "/admin/structure/types/manage/{node_type}",
+        "/admin/structure/types/manage/{node_type}/delete",
+        "/admin/structure/types/manage/{node_type}/permissions",
+        "/api-products",
+        "/api/products",
+        "/api/subscription/{id}",
+        "/batch",
+        "/block-category/autocomplete",
+        "/cron/{key}",
+        "/entity_reference_autocomplete/{target_type}/{selection_handler}/{selection_settings_key}",
+        "/file/progress/{key}",
+        "/file/{file}/delete",
+        "/filter/tips",
+        "/filter/tips/{filter_format}",
+        "/group/add",
+        "/group/add/{group_type}",
+        "/group/{group}",
+        "/group/{group}/content",
+        "/group/{group}/content/add",
+        "/group/{group}/content/add/{plugin_id}",
+        "/group/{group}/content/create",
+        "/group/{group}/content/create/{plugin_id}",
+        "/group/{group}/content/{group_relationship}",
+        "/group/{group}/content/{group_relationship}/delete",
+        "/group/{group}/content/{group_relationship}/edit",
+        "/group/{group}/delete",
+        "/group/{group}/edit",
+        "/group/{group}/join",
+        "/group/{group}/latest",
+        "/group/{group}/leave",
+        "/group/{group}/members",
+        "/group/{group}/node/add",
+        "/group/{group}/node/create",
+        "/group/{group}/nodes",
+        "/group/{group}/revisions",
+        "/group/{group}/revisions/{group_revision}/delete",
+        "/group/{group}/revisions/{group_revision}/revert",
+        "/group/{group}/revisions/{group_revision}/view",
+        "/node/add",
+        "/node/add/{node_type}",
+        "/node/preview/{node_preview}/{view_mode_id}",
+        "/node/{node}",
+        "/node/{node}/delete",
+        "/node/{node}/edit",
+        "/node/{node}/latest",
+        "/node/{node}/revisions",
+        "/node/{node}/revisions/{node_revision}/delete",
+        "/node/{node}/revisions/{node_revision}/revert",
+        "/node/{node}/revisions/{node_revision}/revert/{langcode}",
+        "/node/{node}/revisions/{node_revision}/view",
+        "/partner/{partner}",
+        "/saml/acs",
+        "/saml/changepw",
+        "/saml/login",
+        "/saml/logout",
+        "/saml/logout/confirm",
+        "/saml/metadata",
+        "/saml/reauth",
+        "/saml/sls",
+        "/service-products",
+        "/session/token",
+        "/sites/default/files/css/{file_name}",
+        "/sites/default/files/js/{file_name}",
+        "/sites/default/files/styles/{image_style}/{scheme}",
+        "/subscription/{acme_subscription}",
+        "/system/401",
+        "/system/403",
+        "/system/404",
+        "/system/4xx",
+        "/system/files/styles/{image_style}/{scheme}",
+        "/system/files/{filepath}",
+        "/system/files/{scheme}",
+        "/system/temporary",
+        "/system/timezone/{abbreviation}/{offset}/{is_daylight_saving_time}",
+        "/taxonomy/term/{arg_0}",
+        "/taxonomy/term/{arg_0}/feed",
+        "/taxonomy/term/{taxonomy_term}",
+        "/taxonomy/term/{taxonomy_term}/delete",
+        "/taxonomy/term/{taxonomy_term}/edit",
+        "/taxonomy/term/{taxonomy_term}/latest",
+        "/taxonomy/term/{taxonomy_term}/revision/{taxonomy_term_revision}/delete",
+        "/taxonomy/term/{taxonomy_term}/revision/{taxonomy_term_revision}/revert",
+        "/taxonomy/term/{taxonomy_term}/revision/{taxonomy_term_revision}/view",
+        "/taxonomy/term/{taxonomy_term}/revisions",
+        "/thing/{thing}",
+        "/thing/{thing}/delete",
+        "/thing/{thing}/edit",
+        "/update.php/{op}",
+        "/user",
+        "/user/edit",
+        "/user/login",
+        "/user/login_status",
+        "/user/logout",
+        "/user/logout/confirm",
+        "/user/password",
+        "/user/register",
+        "/user/reset/{uid}",
+        "/user/reset/{uid}/{timestamp}/{hash}",
+        "/user/reset/{uid}/{timestamp}/{hash}/login",
+        "/user/{user}",
+        "/user/{user}/cancel",
+        "/user/{user}/cancel/confirm/{timestamp}/{hashed_pass}",
+        "/user/{user}/edit",
+        "/views/ajax"
+    ],
+    "entity_routes": [
+        {
+            "name": "entity.acme_subscription.canonical",
+            "path": "/subscription/{acme_subscription}",
+            "entity_type": "acme_subscription",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_title_callback": "\\Drupal\\Core\\Entity\\Controller\\EntityController::title"
+            },
+            "access": {
+                "_entity_access": "acme_subscription.view"
+            }
+        },
+        {
+            "name": "entity.block.delete_form",
+            "path": "/admin/structure/block/manage/{block}/delete",
+            "entity_type": "block",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "block.delete",
+                "_title": "Remove block"
+            },
+            "access": {
+                "_permission": "administer blocks"
+            }
+        },
+        {
+            "name": "entity.block.disable",
+            "path": "/admin/structure/block/manage/{block}/disable",
+            "entity_type": "block",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_controller": "Drupal\\block\\Controller\\BlockController::performOperation"
+            },
+            "access": {
+                "_csrf_token": "TRUE",
+                "_entity_access": "block.disable"
+            }
+        },
+        {
+            "name": "entity.block.edit_form",
+            "path": "/admin/structure/block/manage/{block}",
+            "entity_type": "block",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "block.default",
+                "_title": "Configure block"
+            },
+            "access": {
+                "_entity_access": "block.update"
+            }
+        },
+        {
+            "name": "entity.block.enable",
+            "path": "/admin/structure/block/manage/{block}/enable",
+            "entity_type": "block",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_controller": "Drupal\\block\\Controller\\BlockController::performOperation"
+            },
+            "access": {
+                "_csrf_token": "TRUE",
+                "_entity_access": "block.enable"
+            }
+        },
+        {
+            "name": "entity.config_split.activate",
+            "path": "/admin/config/development/configuration/config-split/{config_split}/activate",
+            "entity_type": "config_split",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_form": "\\Drupal\\config_split\\Form\\ConfigSplitActivateForm",
+                "_title": "Activate"
+            },
+            "access": {
+                "_custom_access": "\\Drupal\\config_split\\Form\\ConfigSplitActivateForm::access"
+            }
+        },
+        {
+            "name": "entity.config_split.add_form",
+            "path": "/admin/config/development/configuration/config-split/add",
+            "entity_type": "config_split",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "config_split.add",
+                "_title_callback": "Drupal\\Core\\Entity\\Controller\\EntityController::addTitle"
+            },
+            "access": {
+                "_entity_create_access": "config_split"
+            }
+        },
+        {
+            "name": "entity.config_split.canonical",
+            "path": "/admin/config/development/configuration/config-split/{config_split}",
+            "entity_type": "config_split",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_title_callback": "\\Drupal\\Core\\Entity\\Controller\\EntityController::title"
+            },
+            "access": {
+                "_entity_access": "config_split.view"
+            }
+        },
+        {
+            "name": "entity.config_split.collection",
+            "path": "/admin/config/development/configuration/config-split",
+            "entity_type": "config_split",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_list": "config_split",
+                "_title": "Configuration Split setting"
+            },
+            "access": {
+                "_permission": "administer configuration split"
+            }
+        },
+        {
+            "name": "entity.config_split.deactivate",
+            "path": "/admin/config/development/configuration/config-split/{config_split}/deactivate",
+            "entity_type": "config_split",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_form": "\\Drupal\\config_split\\Form\\ConfigSplitDeactivateForm",
+                "_title": "Deactivate"
+            },
+            "access": {
+                "_custom_access": "\\Drupal\\config_split\\Form\\ConfigSplitDeactivateForm::access"
+            }
+        },
+        {
+            "name": "entity.config_split.delete_form",
+            "path": "/admin/config/development/configuration/config-split/{config_split}/delete",
+            "entity_type": "config_split",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "config_split.delete",
+                "_title_callback": "\\Drupal\\Core\\Entity\\Controller\\EntityController::deleteTitle"
+            },
+            "access": {
+                "_entity_access": "config_split.delete"
+            }
+        },
+        {
+            "name": "entity.config_split.disable",
+            "path": "/admin/config/development/configuration/config-split/{config_split}/disable",
+            "entity_type": "config_split",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_controller": "\\Drupal\\config_split\\Controller\\ConfigSplitController::disableEntity"
+            },
+            "access": {
+                "_csrf_token": "TRUE",
+                "_permission": "administer configuration split"
+            }
+        },
+        {
+            "name": "entity.config_split.edit_form",
+            "path": "/admin/config/development/configuration/config-split/{config_split}/edit",
+            "entity_type": "config_split",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "config_split.edit",
+                "_title_callback": "\\Drupal\\Core\\Entity\\Controller\\EntityController::editTitle"
+            },
+            "access": {
+                "_entity_access": "config_split.update"
+            }
+        },
+        {
+            "name": "entity.config_split.enable",
+            "path": "/admin/config/development/configuration/config-split/{config_split}/enable",
+            "entity_type": "config_split",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_controller": "\\Drupal\\config_split\\Controller\\ConfigSplitController::enableEntity"
+            },
+            "access": {
+                "_csrf_token": "TRUE",
+                "_permission": "administer configuration split"
+            }
+        },
+        {
+            "name": "entity.config_split.export",
+            "path": "/admin/config/development/configuration/config-split/{config_split}/export",
+            "entity_type": "config_split",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_form": "\\Drupal\\config_split\\Form\\ConfigSplitExportForm",
+                "_title": "Export"
+            },
+            "access": {
+                "_custom_access": "\\Drupal\\config_split\\Form\\ConfigSplitExportForm::access"
+            }
+        },
+        {
+            "name": "entity.config_split.import",
+            "path": "/admin/config/development/configuration/config-split/{config_split}/import",
+            "entity_type": "config_split",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_form": "\\Drupal\\config_split\\Form\\ConfigSplitImportForm",
+                "_title": "Import"
+            },
+            "access": {
+                "_custom_access": "\\Drupal\\config_split\\Form\\ConfigSplitImportForm::access"
+            }
+        },
+        {
+            "name": "entity.date_format.collection",
+            "path": "/admin/config/regional/date-time",
+            "entity_type": "date_format",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_list": "date_format",
+                "_title": "Date and time formats"
+            },
+            "access": {
+                "_permission": "administer site configuration"
+            }
+        },
+        {
+            "name": "entity.date_format.delete_form",
+            "path": "/admin/config/regional/date-time/formats/manage/{date_format}/delete",
+            "entity_type": "date_format",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "date_format.delete",
+                "_title": "Delete date format"
+            },
+            "access": {
+                "_entity_access": "date_format.delete"
+            }
+        },
+        {
+            "name": "entity.date_format.edit_form",
+            "path": "/admin/config/regional/date-time/formats/manage/{date_format}",
+            "entity_type": "date_format",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "date_format.edit",
+                "_title": "Edit date format"
+            },
+            "access": {
+                "_entity_access": "date_format.update"
+            }
+        },
+        {
+            "name": "entity.eck_entity_type.delete_form",
+            "path": "/admin/structure/eck/{eck_entity_type}/delete",
+            "entity_type": "eck_entity_type",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "eck_entity_type.delete",
+                "_title": "Delete entity type"
+            },
+            "access": {
+                "_permission": "administer eck entity types"
+            }
+        },
+        {
+            "name": "entity.eck_entity_type.edit_form",
+            "path": "/admin/structure/eck/{eck_entity_type}",
+            "entity_type": "eck_entity_type",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "eck_entity_type.edit",
+                "_title": "Edit entity type"
+            },
+            "access": {
+                "_permission": "administer eck entity types"
+            }
+        },
+        {
+            "name": "entity.file.delete_form",
+            "path": "/file/{file}/delete",
+            "entity_type": "file",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "file.delete",
+                "_title": "Delete"
+            },
+            "access": {
+                "_entity_access": "file.delete"
+            }
+        },
+        {
+            "name": "entity.filter_format.disable",
+            "path": "/admin/config/content/formats/manage/{filter_format}/disable",
+            "entity_type": "filter_format",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "filter_format.disable",
+                "_title": "Disable text format"
+            },
+            "access": {
+                "_entity_access": "filter_format.disable"
+            }
+        },
+        {
+            "name": "entity.filter_format.edit_form",
+            "path": "/admin/config/content/formats/manage/{filter_format}",
+            "entity_type": "filter_format",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "filter_format.edit",
+                "_title_callback": "\\Drupal\\filter\\Controller\\FilterController::getLabel"
+            },
+            "access": {
+                "_entity_access": "filter_format.update"
+            }
+        },
+        {
+            "name": "entity.filter_format.enable",
+            "path": "/admin/config/content/formats/manage/{filter_format}/enable",
+            "entity_type": "filter_format",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "filter_format.enable",
+                "_title": "Enable text format"
+            },
+            "access": {
+                "_entity_access": "filter_format.enable"
+            }
+        },
+        {
+            "name": "entity.group.add_form",
+            "path": "/group/add/{group_type}",
+            "entity_type": "group",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_controller": "\\Drupal\\group\\Entity\\Controller\\GroupController::addForm",
+                "_entity_form": "group.add",
+                "_title_callback": "\\Drupal\\group\\Entity\\Controller\\GroupController::addFormTitle"
+            },
+            "access": {
+                "_entity_create_access": "group:{group_type}"
+            }
+        },
+        {
+            "name": "entity.group.add_page",
+            "path": "/group/add",
+            "entity_type": "group",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_controller": "Drupal\\Core\\Entity\\Controller\\EntityController::addPage",
+                "_title_callback": "Drupal\\Core\\Entity\\Controller\\EntityController::addTitle"
+            },
+            "access": {
+                "_entity_create_any_access": "group"
+            }
+        },
+        {
+            "name": "entity.group.canonical",
+            "path": "/group/{group}",
+            "entity_type": "group",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_title_callback": "\\Drupal\\Core\\Entity\\Controller\\EntityController::title"
+            },
+            "access": {
+                "_entity_access": "group.view"
+            }
+        },
+        {
+            "name": "entity.group.collection",
+            "path": "/admin/group",
+            "entity_type": "group",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_list": "group",
+                "_title": "Groups"
+            },
+            "access": {
+                "_permission": "access group overview"
+            }
+        },
+        {
+            "name": "entity.group.delete_form",
+            "path": "/group/{group}/delete",
+            "entity_type": "group",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "group.delete",
+                "_title_callback": "\\Drupal\\Core\\Entity\\Controller\\EntityController::deleteTitle"
+            },
+            "access": {
+                "_entity_access": "group.delete"
+            }
+        },
+        {
+            "name": "entity.group.edit_form",
+            "path": "/group/{group}/edit",
+            "entity_type": "group",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "group.edit",
+                "_title_callback": "\\Drupal\\Core\\Entity\\Controller\\EntityController::editTitle"
+            },
+            "access": {
+                "_entity_access": "group.update"
+            }
+        },
+        {
+            "name": "entity.group.join",
+            "path": "/group/{group}/join",
+            "entity_type": "group",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_controller": "\\Drupal\\group\\Controller\\GroupMembershipController::join",
+                "_title_callback": "\\Drupal\\group\\Controller\\GroupMembershipController::joinTitle"
+            },
+            "access": {
+                "_group_member": "FALSE",
+                "_group_permission": "join group"
+            }
+        },
+        {
+            "name": "entity.group.latest_version",
+            "path": "/group/{group}/latest",
+            "entity_type": "group",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_title_callback": "\\Drupal\\Core\\Entity\\Controller\\EntityController::title"
+            },
+            "access": {
+                "_entity_access": "group.view",
+                "_group_latest_revision": "TRUE"
+            }
+        },
+        {
+            "name": "entity.group.leave",
+            "path": "/group/{group}/leave",
+            "entity_type": "group",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_controller": "\\Drupal\\group\\Controller\\GroupMembershipController::leave"
+            },
+            "access": {
+                "_group_member": "TRUE",
+                "_group_permission": "leave group"
+            }
+        },
+        {
+            "name": "entity.group.revision",
+            "path": "/group/{group}/revisions/{group_revision}/view",
+            "entity_type": "group",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_controller": "\\Drupal\\Core\\Entity\\Controller\\EntityRevisionViewController",
+                "_title_callback": "\\Drupal\\Core\\Entity\\Controller\\EntityRevisionViewController::title"
+            },
+            "access": {
+                "_entity_access": "group_revision.view revision"
+            }
+        },
+        {
+            "name": "entity.group.revision_delete_form",
+            "path": "/group/{group}/revisions/{group_revision}/delete",
+            "entity_type": "group",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_form": "\\Drupal\\group\\Entity\\Form\\GroupRevisionDeleteForm",
+                "_title": "Delete earlier revision"
+            },
+            "access": {
+                "_entity_access": "group_revision.delete revision"
+            }
+        },
+        {
+            "name": "entity.group.revision_revert_form",
+            "path": "/group/{group}/revisions/{group_revision}/revert",
+            "entity_type": "group",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_form": "\\Drupal\\group\\Entity\\Form\\GroupRevisionRevertForm"
+            },
+            "access": {
+                "_entity_access": "group_revision.revert revision"
+            }
+        },
+        {
+            "name": "entity.group.version_history",
+            "path": "/group/{group}/revisions",
+            "entity_type": "group",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_controller": "\\Drupal\\group\\Entity\\Controller\\GroupRevisionOverviewController::revisionOverviewController",
+                "_title": "Revisions"
+            },
+            "access": {
+                "_entity_access": "group.view all revisions"
+            }
+        },
+        {
+            "name": "entity.group_relationship.add_form",
+            "path": "/group/{group}/content/add/{plugin_id}",
+            "entity_type": "group_relationship",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_controller": "\\Drupal\\group\\Entity\\Controller\\GroupRelationshipController::addForm",
+                "_title_callback": "\\Drupal\\group\\Entity\\Controller\\GroupRelationshipController::addFormTitle"
+            },
+            "access": {
+                "_group_relationship_create_access": "TRUE"
+            }
+        },
+        {
+            "name": "entity.group_relationship.add_page",
+            "path": "/group/{group}/content/add",
+            "entity_type": "group_relationship",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_controller": "\\Drupal\\group\\Entity\\Controller\\GroupRelationshipController::addPage",
+                "_title": "Add existing content"
+            },
+            "access": {
+                "_group_relationship_create_any_access": "TRUE"
+            }
+        },
+        {
+            "name": "entity.group_relationship.canonical",
+            "path": "/group/{group}/content/{group_relationship}",
+            "entity_type": "group_relationship",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_title_callback": "\\Drupal\\Core\\Entity\\Controller\\EntityController::title"
+            },
+            "access": {
+                "_entity_access": "group_relationship.view",
+                "_group_owns_content": "TRUE"
+            }
+        },
+        {
+            "name": "entity.group_relationship.collection",
+            "path": "/group/{group}/content",
+            "entity_type": "group_relationship",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_list": "group_relationship",
+                "_title_callback": "\\Drupal\\group\\Entity\\Controller\\GroupRelationshipController::collectionTitle"
+            },
+            "access": {
+                "_group_permission": "access content overview"
+            }
+        },
+        {
+            "name": "entity.group_relationship.create_form",
+            "path": "/group/{group}/content/create/{plugin_id}",
+            "entity_type": "group_relationship",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_controller": "\\Drupal\\group\\Entity\\Controller\\GroupRelationshipController::createForm",
+                "_title_callback": "\\Drupal\\group\\Entity\\Controller\\GroupRelationshipController::createFormTitle"
+            },
+            "access": {
+                "_group_relationship_create_entity_access": "TRUE"
+            }
+        },
+        {
+            "name": "entity.group_relationship.create_page",
+            "path": "/group/{group}/content/create",
+            "entity_type": "group_relationship",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_controller": "\\Drupal\\group\\Entity\\Controller\\GroupRelationshipController::addPage",
+                "_title": "Add new content"
+            },
+            "access": {
+                "_group_relationship_create_any_entity_access": "TRUE"
+            }
+        },
+        {
+            "name": "entity.group_relationship.delete_form",
+            "path": "/group/{group}/content/{group_relationship}/delete",
+            "entity_type": "group_relationship",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "group_relationship.delete",
+                "_title_callback": "\\Drupal\\Core\\Entity\\Controller\\EntityController::deleteTitle"
+            },
+            "access": {
+                "_entity_access": "group_relationship.delete",
+                "_group_owns_content": "TRUE"
+            }
+        },
+        {
+            "name": "entity.group_relationship.edit_form",
+            "path": "/group/{group}/content/{group_relationship}/edit",
+            "entity_type": "group_relationship",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "group_relationship.edit",
+                "_title_callback": "\\Drupal\\group\\Entity\\Controller\\GroupRelationshipController::editFormTitle"
+            },
+            "access": {
+                "_entity_access": "group_relationship.update",
+                "_group_owns_content": "TRUE"
+            }
+        },
+        {
+            "name": "entity.group_relationship.group_node_add_page",
+            "path": "/group/{group}/node/add",
+            "entity_type": "group_relationship",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_controller": "\\Drupal\\group\\Entity\\Controller\\GroupRelationshipController::addPage",
+                "_title": "Add existing content"
+            },
+            "access": {
+                "_group_relationship_create_any_access": "TRUE"
+            }
+        },
+        {
+            "name": "entity.group_relationship.group_node_create_page",
+            "path": "/group/{group}/node/create",
+            "entity_type": "group_relationship",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_controller": "\\Drupal\\group\\Entity\\Controller\\GroupRelationshipController::addPage",
+                "_title": "Add new content"
+            },
+            "access": {
+                "_group_relationship_create_any_entity_access": "TRUE"
+            }
+        },
+        {
+            "name": "entity.group_relationship_type.add_form",
+            "path": "/admin/group/content/install/{group_type}/{plugin_id}",
+            "entity_type": "group_relationship_type",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "group_relationship_type.add",
+                "_title": "Install content plugin"
+            },
+            "access": {
+                "_permission": "administer group"
+            }
+        },
+        {
+            "name": "entity.group_relationship_type.delete_form",
+            "path": "/admin/group/content/manage/{group_relationship_type}/uninstall",
+            "entity_type": "group_relationship_type",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "group_relationship_type.delete",
+                "_title": "Uninstall content plugin"
+            },
+            "access": {
+                "_permission": "administer group"
+            }
+        },
+        {
+            "name": "entity.group_relationship_type.edit_form",
+            "path": "/admin/group/content/manage/{group_relationship_type}",
+            "entity_type": "group_relationship_type",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "group_relationship_type.edit",
+                "_title": "Configure content plugin"
+            },
+            "access": {
+                "_permission": "administer group"
+            }
+        },
+        {
+            "name": "entity.group_role.add_form",
+            "path": "/admin/group/types/manage/{group_type}/roles/add",
+            "entity_type": "group_role",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "group_role.add",
+                "_title_callback": "Drupal\\Core\\Entity\\Controller\\EntityController::addTitle"
+            },
+            "access": {
+                "_entity_create_access": "group_role"
+            }
+        },
+        {
+            "name": "entity.group_role.collection",
+            "path": "/admin/group/types/manage/{group_type}/roles",
+            "entity_type": "group_role",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_list": "group_role",
+                "_title": "Group roles"
+            },
+            "access": {
+                "_permission": "administer group"
+            }
+        },
+        {
+            "name": "entity.group_role.delete_form",
+            "path": "/admin/group/types/manage/{group_type}/roles/{group_role}/delete",
+            "entity_type": "group_role",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "group_role.delete",
+                "_title_callback": "\\Drupal\\group\\Entity\\Controller\\GroupRoleController::deleteTitle"
+            },
+            "access": {
+                "_entity_access": "group_role.delete"
+            }
+        },
+        {
+            "name": "entity.group_role.edit_form",
+            "path": "/admin/group/types/manage/{group_type}/roles/{group_role}",
+            "entity_type": "group_role",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "group_role.edit",
+                "_title_callback": "\\Drupal\\group\\Entity\\Controller\\GroupRoleController::editTitle"
+            },
+            "access": {
+                "_entity_access": "group_role.update"
+            }
+        },
+        {
+            "name": "entity.group_role.permissions_form",
+            "path": "/admin/group/types/manage/{group_type}/roles/{group_role}/permissions",
+            "entity_type": "group_role",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_form": "\\Drupal\\group\\Form\\GroupPermissionsRoleSpecificForm",
+                "_title": "Edit group role permissions"
+            },
+            "access": {
+                "_permission": "administer group"
+            }
+        },
+        {
+            "name": "entity.group_type.add_form",
+            "path": "/admin/group/types/add",
+            "entity_type": "group_type",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "group_type.add",
+                "_title_callback": "Drupal\\Core\\Entity\\Controller\\EntityController::addTitle"
+            },
+            "access": {
+                "_entity_create_access": "group_type"
+            }
+        },
+        {
+            "name": "entity.group_type.collection",
+            "path": "/admin/group/types",
+            "entity_type": "group_type",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_list": "group_type",
+                "_title": "Group types"
+            },
+            "access": {
+                "_permission": "administer group"
+            }
+        },
+        {
+            "name": "entity.group_type.content_plugins",
+            "path": "/admin/group/types/manage/{group_type}/content",
+            "entity_type": "group_type",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_controller": "\\Drupal\\group\\Entity\\Controller\\GroupTypeController::content",
+                "_title": "Configure available content"
+            },
+            "access": {
+                "_permission": "administer group"
+            }
+        },
+        {
+            "name": "entity.group_type.delete_form",
+            "path": "/admin/group/types/manage/{group_type}/delete",
+            "entity_type": "group_type",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "group_type.delete",
+                "_title_callback": "\\Drupal\\Core\\Entity\\Controller\\EntityController::deleteTitle"
+            },
+            "access": {
+                "_entity_access": "group_type.delete"
+            }
+        },
+        {
+            "name": "entity.group_type.edit_form",
+            "path": "/admin/group/types/manage/{group_type}",
+            "entity_type": "group_type",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "group_type.edit",
+                "_title_callback": "\\Drupal\\Core\\Entity\\Controller\\EntityController::editTitle"
+            },
+            "access": {
+                "_entity_access": "group_type.update"
+            }
+        },
+        {
+            "name": "entity.group_type.permissions_form",
+            "path": "/admin/group/types/manage/{group_type}/permissions",
+            "entity_type": "group_type",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_form": "\\Drupal\\group\\Form\\GroupPermissionsTypeSpecificForm",
+                "_title": "Edit group type permissions"
+            },
+            "access": {
+                "_permission": "administer group"
+            }
+        },
+        {
+            "name": "entity.image_style.collection",
+            "path": "/admin/config/media/image-styles",
+            "entity_type": "image_style",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_list": "image_style",
+                "_title": "Image styles"
+            },
+            "access": {
+                "_permission": "administer image styles"
+            }
+        },
+        {
+            "name": "entity.image_style.delete_form",
+            "path": "/admin/config/media/image-styles/manage/{image_style}/delete",
+            "entity_type": "image_style",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "image_style.delete",
+                "_title": "Delete"
+            },
+            "access": {
+                "_entity_access": "image_style.delete"
+            }
+        },
+        {
+            "name": "entity.image_style.edit_form",
+            "path": "/admin/config/media/image-styles/manage/{image_style}",
+            "entity_type": "image_style",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "image_style.edit",
+                "_title": "Edit style"
+            },
+            "access": {
+                "_permission": "administer image styles"
+            }
+        },
+        {
+            "name": "entity.image_style.flush_form",
+            "path": "/admin/config/media/image-styles/manage/{image_style}/flush",
+            "entity_type": "image_style",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "image_style.flush",
+                "_title": "Flush"
+            },
+            "access": {
+                "_permission": "administer image styles"
+            }
+        },
+        {
+            "name": "entity.node.canonical",
+            "path": "/node/{node}",
+            "entity_type": "node",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_title_callback": "\\Drupal\\Core\\Entity\\Controller\\EntityController::title"
+            },
+            "access": {
+                "_entity_access": "node.view"
+            }
+        },
+        {
+            "name": "entity.node.delete_form",
+            "path": "/node/{node}/delete",
+            "entity_type": "node",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "node.delete",
+                "_title_callback": "\\Drupal\\Core\\Entity\\Controller\\EntityController::deleteTitle"
+            },
+            "access": {
+                "_entity_access": "node.delete"
+            }
+        },
+        {
+            "name": "entity.node.delete_multiple_form",
+            "path": "/admin/content/node/delete",
+            "entity_type": "node",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_form": "\\Drupal\\node\\Form\\DeleteMultiple"
+            },
+            "access": {
+                "_entity_delete_multiple_access": "node"
+            }
+        },
+        {
+            "name": "entity.node.edit_form",
+            "path": "/node/{node}/edit",
+            "entity_type": "node",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "node.edit",
+                "_title_callback": "\\Drupal\\Core\\Entity\\Controller\\EntityController::editTitle"
+            },
+            "access": {
+                "_entity_access": "node.update"
+            }
+        },
+        {
+            "name": "entity.node.latest_version",
+            "path": "/node/{node}/latest",
+            "entity_type": "node",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_title_callback": "\\Drupal\\Core\\Entity\\Controller\\EntityController::title"
+            },
+            "access": {
+                "_content_moderation_latest_version": "TRUE",
+                "_entity_access": "node.view"
+            }
+        },
+        {
+            "name": "entity.node.preview",
+            "path": "/node/preview/{node_preview}/{view_mode_id}",
+            "entity_type": "node",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_controller": "\\Drupal\\node\\Controller\\NodePreviewController::view"
+            },
+            "access": {
+                "_node_preview_access": "{node_preview}"
+            }
+        },
+        {
+            "name": "entity.node.revision",
+            "path": "/node/{node}/revisions/{node_revision}/view",
+            "entity_type": "node",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_controller": "\\Drupal\\node\\Controller\\NodeController::revisionShow"
+            },
+            "access": {
+                "_entity_access": "node_revision.view revision"
+            }
+        },
+        {
+            "name": "entity.node.version_history",
+            "path": "/node/{node}/revisions",
+            "entity_type": "node",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_controller": "\\Drupal\\node\\Controller\\NodeController::revisionOverview",
+                "_title": "Revisions"
+            },
+            "access": {
+                "_entity_access": "node.view all revisions"
+            }
+        },
+        {
+            "name": "entity.node_type.collection",
+            "path": "/admin/structure/types",
+            "entity_type": "node_type",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_list": "node_type",
+                "_title": "Content types"
+            },
+            "access": {
+                "_permission": "administer content types"
+            }
+        },
+        {
+            "name": "entity.node_type.delete_form",
+            "path": "/admin/structure/types/manage/{node_type}/delete",
+            "entity_type": "node_type",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "node_type.delete",
+                "_title": "Delete"
+            },
+            "access": {
+                "_entity_access": "node_type.delete"
+            }
+        },
+        {
+            "name": "entity.node_type.edit_form",
+            "path": "/admin/structure/types/manage/{node_type}",
+            "entity_type": "node_type",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "node_type.edit",
+                "_title_callback": "\\Drupal\\Core\\Entity\\Controller\\EntityController::title"
+            },
+            "access": {
+                "_permission": "administer content types"
+            }
+        },
+        {
+            "name": "entity.node_type.entity_permissions_form",
+            "path": "/admin/structure/types/manage/{node_type}/permissions",
+            "entity_type": "node_type",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_form": "Drupal\\user\\Form\\EntityPermissionsForm",
+                "_title": "Manage permissions"
+            },
+            "access": {
+                "_permission": "administer permissions"
+            }
+        },
+        {
+            "name": "entity.paragraphs_type.collection",
+            "path": "/admin/structure/paragraphs_type",
+            "entity_type": "paragraphs_type",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_list": "paragraphs_type",
+                "_title": "Paragraphs types"
+            },
+            "access": {
+                "_permission": "administer paragraphs types"
+            }
+        },
+        {
+            "name": "entity.paragraphs_type.delete_form",
+            "path": "/admin/structure/paragraphs_type/{paragraphs_type}/delete",
+            "entity_type": "paragraphs_type",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "paragraphs_type.delete",
+                "_title": "Delete"
+            },
+            "access": {
+                "_permission": "administer paragraphs types"
+            }
+        },
+        {
+            "name": "entity.paragraphs_type.edit_form",
+            "path": "/admin/structure/paragraphs_type/{paragraphs_type}",
+            "entity_type": "paragraphs_type",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "paragraphs_type.edit"
+            },
+            "access": {
+                "_permission": "administer paragraphs types"
+            }
+        },
+        {
+            "name": "entity.taxonomy_term.add_form",
+            "path": "/admin/structure/taxonomy/manage/{taxonomy_vocabulary}/add",
+            "entity_type": "taxonomy_term",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_controller": "\\Drupal\\taxonomy\\Controller\\TaxonomyController::addForm",
+                "_title": "Add term"
+            },
+            "access": {
+                "_entity_create_access": "taxonomy_term:{taxonomy_vocabulary}"
+            }
+        },
+        {
+            "name": "entity.taxonomy_term.canonical",
+            "path": "/taxonomy/term/{taxonomy_term}",
+            "entity_type": "taxonomy_term",
+            "methods": [],
+            "defaults": {
+                "_controller": "Drupal\\views\\Routing\\ViewPageController::handle",
+                "_title_callback": "\\Drupal\\taxonomy\\Controller\\TaxonomyController::termTitle"
+            },
+            "access": {
+                "_permission": "access content"
+            }
+        },
+        {
+            "name": "entity.taxonomy_term.delete_form",
+            "path": "/taxonomy/term/{taxonomy_term}/delete",
+            "entity_type": "taxonomy_term",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "taxonomy_term.delete",
+                "_title": "Delete term"
+            },
+            "access": {
+                "_entity_access": "taxonomy_term.delete"
+            }
+        },
+        {
+            "name": "entity.taxonomy_term.edit_form",
+            "path": "/taxonomy/term/{taxonomy_term}/edit",
+            "entity_type": "taxonomy_term",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "taxonomy_term.default",
+                "_title": "Edit term"
+            },
+            "access": {
+                "_entity_access": "taxonomy_term.update"
+            }
+        },
+        {
+            "name": "entity.taxonomy_term.latest_version",
+            "path": "/taxonomy/term/{taxonomy_term}/latest",
+            "entity_type": "taxonomy_term",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_title_callback": "\\Drupal\\Core\\Entity\\Controller\\EntityController::title"
+            },
+            "access": {
+                "_content_moderation_latest_version": "TRUE",
+                "_entity_access": "taxonomy_term.view"
+            }
+        },
+        {
+            "name": "entity.taxonomy_term.revision",
+            "path": "/taxonomy/term/{taxonomy_term}/revision/{taxonomy_term_revision}/view",
+            "entity_type": "taxonomy_term",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_controller": "Drupal\\Core\\Entity\\Controller\\EntityRevisionViewController",
+                "_title_callback": "Drupal\\Core\\Entity\\Controller\\EntityRevisionViewController::title"
+            },
+            "access": {
+                "_entity_access": "taxonomy_term_revision.view revision"
+            }
+        },
+        {
+            "name": "entity.taxonomy_term.revision_delete_form",
+            "path": "/taxonomy/term/{taxonomy_term}/revision/{taxonomy_term_revision}/delete",
+            "entity_type": "taxonomy_term",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "taxonomy_term.revision-delete",
+                "_title": "Delete revision"
+            },
+            "access": {
+                "_entity_access": "taxonomy_term_revision.delete revision"
+            }
+        },
+        {
+            "name": "entity.taxonomy_term.revision_revert_form",
+            "path": "/taxonomy/term/{taxonomy_term}/revision/{taxonomy_term_revision}/revert",
+            "entity_type": "taxonomy_term",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "taxonomy_term.revision-revert",
+                "_title": "Revert revision"
+            },
+            "access": {
+                "_entity_access": "taxonomy_term_revision.revert"
+            }
+        },
+        {
+            "name": "entity.taxonomy_term.version_history",
+            "path": "/taxonomy/term/{taxonomy_term}/revisions",
+            "entity_type": "taxonomy_term",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_controller": "Drupal\\Core\\Entity\\Controller\\VersionHistoryController",
+                "_title": "Revisions"
+            },
+            "access": {
+                "_entity_access": "taxonomy_term.view all revisions"
+            }
+        },
+        {
+            "name": "entity.taxonomy_vocabulary.add_form",
+            "path": "/admin/structure/taxonomy/add",
+            "entity_type": "taxonomy_vocabulary",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "taxonomy_vocabulary.default",
+                "_title_callback": "Drupal\\Core\\Entity\\Controller\\EntityController::addTitle"
+            },
+            "access": {
+                "_entity_create_access": "taxonomy_vocabulary"
+            }
+        },
+        {
+            "name": "entity.taxonomy_vocabulary.collection",
+            "path": "/admin/structure/taxonomy",
+            "entity_type": "taxonomy_vocabulary",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_list": "taxonomy_vocabulary",
+                "_title": "Taxonomy"
+            },
+            "access": {
+                "_permission": "administer taxonomy+access taxonomy overview"
+            }
+        },
+        {
+            "name": "entity.taxonomy_vocabulary.delete_form",
+            "path": "/admin/structure/taxonomy/manage/{taxonomy_vocabulary}/delete",
+            "entity_type": "taxonomy_vocabulary",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "taxonomy_vocabulary.delete",
+                "_title_callback": "\\Drupal\\Core\\Entity\\Controller\\EntityController::deleteTitle"
+            },
+            "access": {
+                "_entity_access": "taxonomy_vocabulary.delete"
+            }
+        },
+        {
+            "name": "entity.taxonomy_vocabulary.edit_form",
+            "path": "/admin/structure/taxonomy/manage/{taxonomy_vocabulary}",
+            "entity_type": "taxonomy_vocabulary",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "taxonomy_vocabulary.default",
+                "_title_callback": "\\Drupal\\Core\\Entity\\Controller\\EntityController::editTitle"
+            },
+            "access": {
+                "_entity_access": "taxonomy_vocabulary.update"
+            }
+        },
+        {
+            "name": "entity.taxonomy_vocabulary.entity_permissions_form",
+            "path": "/admin/structure/taxonomy/manage/{taxonomy_vocabulary}/overview/permissions",
+            "entity_type": "taxonomy_vocabulary",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_form": "Drupal\\user\\Form\\EntityPermissionsForm",
+                "_title": "Manage permissions"
+            },
+            "access": {
+                "_permission": "administer permissions"
+            }
+        },
+        {
+            "name": "entity.taxonomy_vocabulary.overview_form",
+            "path": "/admin/structure/taxonomy/manage/{taxonomy_vocabulary}/overview",
+            "entity_type": "taxonomy_vocabulary",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "taxonomy_vocabulary.overview",
+                "_title_callback": "\\Drupal\\Core\\Entity\\Controller\\EntityController::title"
+            },
+            "access": {
+                "_entity_access": "taxonomy_vocabulary.access taxonomy overview"
+            }
+        },
+        {
+            "name": "entity.taxonomy_vocabulary.reset_form",
+            "path": "/admin/structure/taxonomy/manage/{taxonomy_vocabulary}/reset",
+            "entity_type": "taxonomy_vocabulary",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "taxonomy_vocabulary.reset",
+                "_title": "Reset"
+            },
+            "access": {
+                "_entity_access": "taxonomy_vocabulary.reset all weights"
+            }
+        },
+        {
+            "name": "entity.thing.canonical",
+            "path": "/thing/{thing}",
+            "entity_type": "thing",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_title_callback": "\\Drupal\\Core\\Entity\\Controller\\EntityController::title"
+            },
+            "access": {
+                "_entity_access": "thing.view"
+            }
+        },
+        {
+            "name": "entity.thing.delete_form",
+            "path": "/thing/{thing}/delete",
+            "entity_type": "thing",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "thing.delete",
+                "_title_callback": "\\Drupal\\Core\\Entity\\Controller\\EntityController::deleteTitle"
+            },
+            "access": {
+                "_entity_access": "thing.delete"
+            }
+        },
+        {
+            "name": "entity.thing.edit_form",
+            "path": "/thing/{thing}/edit",
+            "entity_type": "thing",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "thing.edit",
+                "_title_callback": "\\Drupal\\Core\\Entity\\Controller\\EntityController::editTitle"
+            },
+            "access": {
+                "_entity_access": "thing.edit"
+            }
+        },
+        {
+            "name": "entity.thing_type.delete_form",
+            "path": "/admin/structure/eck/thing/bundles/{thing_type}/delete",
+            "entity_type": "thing_type",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "thing_type.delete",
+                "_title": "Delete %type bundle"
+            },
+            "access": {
+                "_permission": "administer eck entity bundles"
+            }
+        },
+        {
+            "name": "entity.thing_type.edit_form",
+            "path": "/admin/structure/eck/thing/bundles/{thing_type}",
+            "entity_type": "thing_type",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "thing_type.edit",
+                "_title": "Edit %type bundle"
+            },
+            "access": {
+                "_permission": "administer eck entity bundles"
+            }
+        },
+        {
+            "name": "entity.user.admin_form",
+            "path": "/admin/config/people/accounts",
+            "entity_type": "user",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_form": "\\Drupal\\user\\AccountSettingsForm",
+                "_title": "Account settings"
+            },
+            "access": {
+                "_permission": "administer account settings"
+            }
+        },
+        {
+            "name": "entity.user.cancel_form",
+            "path": "/user/{user}/cancel",
+            "entity_type": "user",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "user.cancel",
+                "_title": "Cancel account"
+            },
+            "access": {
+                "_entity_access": "user.delete"
+            }
+        },
+        {
+            "name": "entity.user.canonical",
+            "path": "/user/{user}",
+            "entity_type": "user",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_title_callback": "Drupal\\user\\Controller\\UserController::userTitle"
+            },
+            "access": {
+                "_entity_access": "user.view"
+            }
+        },
+        {
+            "name": "entity.user.collection",
+            "path": "/admin/people",
+            "entity_type": "user",
+            "methods": [],
+            "defaults": {
+                "_controller": "Drupal\\views\\Routing\\ViewPageController::handle",
+                "_title_callback": "Drupal\\views\\Routing\\ViewPageController::getTitle"
+            },
+            "access": {
+                "_permission": "administer users"
+            }
+        },
+        {
+            "name": "entity.user.edit_form",
+            "path": "/user/{user}/edit",
+            "entity_type": "user",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "user.default",
+                "_title_callback": "Drupal\\user\\Controller\\UserController::userTitle"
+            },
+            "access": {
+                "_entity_access": "user.update"
+            }
+        },
+        {
+            "name": "entity.user_role.collection",
+            "path": "/admin/people/roles",
+            "entity_type": "user_role",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_list": "user_role",
+                "_title": "Roles"
+            },
+            "access": {
+                "_permission": "administer permissions"
+            }
+        },
+        {
+            "name": "entity.user_role.delete_form",
+            "path": "/admin/people/roles/manage/{user_role}/delete",
+            "entity_type": "user_role",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "user_role.delete",
+                "_title": "Delete role"
+            },
+            "access": {
+                "_entity_access": "user_role.delete"
+            }
+        },
+        {
+            "name": "entity.user_role.edit_form",
+            "path": "/admin/people/roles/manage/{user_role}",
+            "entity_type": "user_role",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "user_role.default",
+                "_title": "Edit role"
+            },
+            "access": {
+                "_entity_access": "user_role.update"
+            }
+        },
+        {
+            "name": "entity.user_role.edit_permissions_form",
+            "path": "/admin/people/permissions/{user_role}",
+            "entity_type": "user_role",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_form": "Drupal\\user\\Form\\UserPermissionsRoleSpecificForm",
+                "_title": "Edit role"
+            },
+            "access": {
+                "_entity_access": "user_role.update"
+            }
+        },
+        {
+            "name": "entity.workflow.add_form",
+            "path": "/admin/config/workflow/workflows/add",
+            "entity_type": "workflow",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "workflow.add",
+                "_title_callback": "Drupal\\Core\\Entity\\Controller\\EntityController::addTitle"
+            },
+            "access": {
+                "_entity_create_access": "workflow"
+            }
+        },
+        {
+            "name": "entity.workflow.add_state_form",
+            "path": "/admin/config/workflow/workflows/manage/{workflow}/add_state",
+            "entity_type": "workflow",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "workflow.add-state",
+                "_title": "Add state"
+            },
+            "access": {
+                "_workflow_access": "add-state"
+            }
+        },
+        {
+            "name": "entity.workflow.add_transition_form",
+            "path": "/admin/config/workflow/workflows/manage/{workflow}/add_transition",
+            "entity_type": "workflow",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "workflow.add-transition",
+                "_title": "Add transition"
+            },
+            "access": {
+                "_workflow_access": "add-transition"
+            }
+        },
+        {
+            "name": "entity.workflow.collection",
+            "path": "/admin/config/workflow/workflows",
+            "entity_type": "workflow",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_list": "workflow",
+                "_title": "Workflows"
+            },
+            "access": {
+                "_permission": "administer workflows"
+            }
+        },
+        {
+            "name": "entity.workflow.delete_form",
+            "path": "/admin/config/workflow/workflows/manage/{workflow}/delete",
+            "entity_type": "workflow",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "workflow.delete",
+                "_title_callback": "\\Drupal\\Core\\Entity\\Controller\\EntityController::deleteTitle"
+            },
+            "access": {
+                "_entity_access": "workflow.delete"
+            }
+        },
+        {
+            "name": "entity.workflow.delete_state_form",
+            "path": "/admin/config/workflow/workflows/manage/{workflow}/state/{workflow_state}/delete",
+            "entity_type": "workflow",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_form": "\\Drupal\\workflows\\Form\\WorkflowStateDeleteForm",
+                "_title": "Delete state"
+            },
+            "access": {
+                "_workflow_access": "delete-state"
+            }
+        },
+        {
+            "name": "entity.workflow.delete_transition_form",
+            "path": "/admin/config/workflow/workflows/manage/{workflow}/transition/{workflow_transition}/delete",
+            "entity_type": "workflow",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_form": "\\Drupal\\workflows\\Form\\WorkflowTransitionDeleteForm",
+                "_title": "Delete transition"
+            },
+            "access": {
+                "_workflow_access": "delete-transition"
+            }
+        },
+        {
+            "name": "entity.workflow.edit_form",
+            "path": "/admin/config/workflow/workflows/manage/{workflow}",
+            "entity_type": "workflow",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "workflow.edit",
+                "_title_callback": "\\Drupal\\Core\\Entity\\Controller\\EntityController::editTitle"
+            },
+            "access": {
+                "_entity_access": "workflow.update"
+            }
+        },
+        {
+            "name": "entity.workflow.edit_state_form",
+            "path": "/admin/config/workflow/workflows/manage/{workflow}/state/{workflow_state}",
+            "entity_type": "workflow",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "workflow.edit-state",
+                "_title": "Edit state"
+            },
+            "access": {
+                "_workflow_access": "update-state"
+            }
+        },
+        {
+            "name": "entity.workflow.edit_transition_form",
+            "path": "/admin/config/workflow/workflows/manage/{workflow}/transition/{workflow_transition}",
+            "entity_type": "workflow",
+            "methods": [
+                "GET",
+                "POST"
+            ],
+            "defaults": {
+                "_entity_form": "workflow.edit-transition",
+                "_title": "Edit transition"
+            },
+            "access": {
+                "_workflow_access": "update-transition"
+            }
+        }
+    ],
+    "site_tests": {
+        "php": [
+            "tests/src/ExistingSite/SmokeTest.php"
+        ],
+        "behat": [
+            "features/api_products.feature"
+        ],
+        "playwright": [],
+        "cypress": []
+    },
+    "config_names": [
+        "acme_api.type.basic",
+        "acme_api.type.premium",
+        "block.block.acme_partner",
+        "block.block.acme_theme_admin",
+        "block.block.acme_theme_branding",
+        "block.block.acme_theme_local_actions",
+        "block.block.acme_theme_local_tasks",
+        "block.block.acme_theme_messages",
+        "block.block.acme_theme_page_title",
+        "block.block.acme_theme_tools",
+        "block.block.olivero_account_menu",
+        "block.block.olivero_breadcrumbs",
+        "block.block.olivero_content",
+        "block.block.olivero_main_menu",
+        "block.block.olivero_messages",
+        "block.block.olivero_page_title",
+        "block.block.olivero_powered",
+        "block.block.olivero_primary_admin_actions",
+        "block.block.olivero_primary_local_tasks",
+        "block.block.olivero_secondary_local_tasks",
+        "block.block.olivero_site_branding",
+        "block.block.stark_admin",
+        "block.block.stark_branding",
+        "block.block.stark_local_actions",
+        "block.block.stark_local_tasks",
+        "block.block.stark_messages",
+        "block.block.stark_page_title",
+        "block.block.stark_tools",
+        "config_split.config_split.local",
+        "core.date_format.fallback",
+        "core.date_format.html_date",
+        "core.date_format.html_datetime",
+        "core.date_format.html_month",
+        "core.date_format.html_time",
+        "core.date_format.html_week",
+        "core.date_format.html_year",
+        "core.date_format.html_yearless_date",
+        "core.date_format.long",
+        "core.date_format.medium",
+        "core.date_format.olivero_medium",
+        "core.date_format.short",
+        "core.entity_form_display.group_relationship.partner_org-group_membership.default",
+        "core.entity_form_mode.user.register",
+        "core.entity_view_display.group_relationship.partner_org-group_membership.default",
+        "core.entity_view_mode.node.full",
+        "core.entity_view_mode.node.rss",
+        "core.entity_view_mode.node.teaser",
+        "core.entity_view_mode.paragraph.preview",
+        "core.entity_view_mode.taxonomy_term.full",
+        "core.entity_view_mode.user.compact",
+        "core.entity_view_mode.user.full",
+        "core.extension",
+        "core.menu.static_menu_link_overrides",
+        "dblog.settings",
+        "eck.eck_entity_type.thing",
+        "eck.eck_type.thing.gadget",
+        "eck.settings",
+        "field.field.group_relationship.partner_org-group_membership.group_roles",
+        "field.field.node.api_product.field_external_id",
+        "field.field.node.api_product.field_plan",
+        "field.field.node.api_product.field_tier",
+        "field.field.paragraph.cta.field_image",
+        "field.storage.group_relationship.group_roles",
+        "field.storage.node.field_external_id",
+        "field.storage.node.field_plan",
+        "field.storage.node.field_tier",
+        "field.storage.paragraph.field_image",
+        "file.settings",
+        "filter.format.plain_text",
+        "filter.settings",
+        "group.relationship_type.partner_org-group_membership",
+        "group.role.partner_org-member",
+        "group.settings",
+        "group.type.partner_org",
+        "image.settings",
+        "image.style.large",
+        "image.style.medium",
+        "image.style.thumbnail",
+        "image.style.wide",
+        "node.settings",
+        "node.type.api_product",
+        "node.type.page",
+        "olivero.settings",
+        "paragraphs.paragraphs_type.cta",
+        "paragraphs.settings",
+        "samlauth.authentication",
+        "system.action.node_delete_action",
+        "system.action.node_make_sticky_action",
+        "system.action.node_make_unsticky_action",
+        "system.action.node_promote_action",
+        "system.action.node_publish_action",
+        "system.action.node_save_action",
+        "system.action.node_unpromote_action",
+        "system.action.node_unpublish_action",
+        "system.action.taxonomy_term_publish_action",
+        "system.action.taxonomy_term_unpublish_action",
+        "system.action.user_block_user_action",
+        "system.action.user_cancel_user_action",
+        "system.action.user_unblock_user_action",
+        "system.advisories",
+        "system.cron",
+        "system.date",
+        "system.diff",
+        "system.feature_flags",
+        "system.file",
+        "system.image",
+        "system.image.gd",
+        "system.logging",
+        "system.mail",
+        "system.maintenance",
+        "system.menu.account",
+        "system.menu.admin",
+        "system.menu.footer",
+        "system.menu.main",
+        "system.menu.tools",
+        "system.performance",
+        "system.site",
+        "system.theme",
+        "system.theme.global",
+        "taxonomy.settings",
+        "taxonomy.vocabulary.regions",
+        "text.settings",
+        "update.settings",
+        "user.flood",
+        "user.mail",
+        "user.role.anonymous",
+        "user.role.authenticated",
+        "user.role.partner",
+        "user.settings",
+        "views.settings",
+        "views.view.api_products",
+        "views.view.archive",
+        "views.view.authmap",
+        "views.view.content",
+        "views.view.content_recent",
+        "views.view.files",
+        "views.view.glossary",
+        "views.view.group_members",
+        "views.view.group_nodes",
+        "views.view.moderated_content",
+        "views.view.promoted_content",
+        "views.view.samlauth_map",
+        "views.view.taxonomy_term",
+        "views.view.user_admin_people",
+        "views.view.watchdog",
+        "views.view.who_s_new",
+        "views.view.who_s_online",
+        "workflows.workflow.editorial"
+    ],
+    "config_dependencies": {
+        "block.block.acme_partner": {
+            "config": [],
+            "module": [
+                "acme_api"
+            ],
+            "theme": [
+                "acme_theme"
+            ]
+        },
+        "block.block.acme_theme_admin": {
+            "config": [
+                "system.menu.admin"
+            ],
+            "module": [
+                "system"
+            ],
+            "theme": [
+                "acme_theme"
+            ]
+        },
+        "block.block.acme_theme_branding": {
+            "config": [],
+            "module": [
+                "system"
+            ],
+            "theme": [
+                "acme_theme"
+            ]
+        },
+        "block.block.acme_theme_local_actions": {
+            "config": [],
+            "module": [],
+            "theme": [
+                "acme_theme"
+            ]
+        },
+        "block.block.acme_theme_local_tasks": {
+            "config": [],
+            "module": [],
+            "theme": [
+                "acme_theme"
+            ]
+        },
+        "block.block.acme_theme_messages": {
+            "config": [],
+            "module": [
+                "system"
+            ],
+            "theme": [
+                "acme_theme"
+            ]
+        },
+        "block.block.acme_theme_page_title": {
+            "config": [],
+            "module": [],
+            "theme": [
+                "acme_theme"
+            ]
+        },
+        "block.block.acme_theme_tools": {
+            "config": [
+                "system.menu.tools"
+            ],
+            "module": [
+                "system"
+            ],
+            "theme": [
+                "acme_theme"
+            ]
+        },
+        "block.block.olivero_account_menu": {
+            "config": [
+                "system.menu.account"
+            ],
+            "module": [
+                "system"
+            ],
+            "theme": [
+                "olivero"
+            ]
+        },
+        "block.block.olivero_breadcrumbs": {
+            "config": [],
+            "module": [
+                "system"
+            ],
+            "theme": [
+                "olivero"
+            ]
+        },
+        "block.block.olivero_content": {
+            "config": [],
+            "module": [
+                "system"
+            ],
+            "theme": [
+                "olivero"
+            ]
+        },
+        "block.block.olivero_main_menu": {
+            "config": [
+                "system.menu.main"
+            ],
+            "module": [
+                "system"
+            ],
+            "theme": [
+                "olivero"
+            ]
+        },
+        "block.block.olivero_messages": {
+            "config": [],
+            "module": [
+                "system"
+            ],
+            "theme": [
+                "olivero"
+            ]
+        },
+        "block.block.olivero_page_title": {
+            "config": [],
+            "module": [],
+            "theme": [
+                "olivero"
+            ]
+        },
+        "block.block.olivero_powered": {
+            "config": [],
+            "module": [
+                "system"
+            ],
+            "theme": [
+                "olivero"
+            ]
+        },
+        "block.block.olivero_primary_admin_actions": {
+            "config": [],
+            "module": [],
+            "theme": [
+                "olivero"
+            ]
+        },
+        "block.block.olivero_primary_local_tasks": {
+            "config": [],
+            "module": [],
+            "theme": [
+                "olivero"
+            ]
+        },
+        "block.block.olivero_secondary_local_tasks": {
+            "config": [],
+            "module": [],
+            "theme": [
+                "olivero"
+            ]
+        },
+        "block.block.olivero_site_branding": {
+            "config": [],
+            "module": [
+                "system"
+            ],
+            "theme": [
+                "olivero"
+            ]
+        },
+        "block.block.stark_admin": {
+            "config": [
+                "system.menu.admin"
+            ],
+            "module": [
+                "system"
+            ],
+            "theme": [
+                "stark"
+            ]
+        },
+        "block.block.stark_branding": {
+            "config": [],
+            "module": [
+                "system"
+            ],
+            "theme": [
+                "stark"
+            ]
+        },
+        "block.block.stark_local_actions": {
+            "config": [],
+            "module": [],
+            "theme": [
+                "stark"
+            ]
+        },
+        "block.block.stark_local_tasks": {
+            "config": [],
+            "module": [],
+            "theme": [
+                "stark"
+            ]
+        },
+        "block.block.stark_messages": {
+            "config": [],
+            "module": [
+                "system"
+            ],
+            "theme": [
+                "stark"
+            ]
+        },
+        "block.block.stark_page_title": {
+            "config": [],
+            "module": [],
+            "theme": [
+                "stark"
+            ]
+        },
+        "block.block.stark_tools": {
+            "config": [
+                "system.menu.tools"
+            ],
+            "module": [
+                "system"
+            ],
+            "theme": [
+                "stark"
+            ]
+        },
+        "core.date_format.olivero_medium": {
+            "config": [],
+            "module": [],
+            "theme": [
+                "olivero"
+            ]
+        },
+        "core.entity_form_display.group_relationship.partner_org-group_membership.default": {
+            "config": [
+                "field.field.group_relationship.partner_org-group_membership.group_roles",
+                "group.relationship_type.partner_org-group_membership"
+            ],
+            "module": [],
+            "theme": []
+        },
+        "core.entity_form_mode.user.register": {
+            "config": [],
+            "module": [
+                "user"
+            ],
+            "theme": []
+        },
+        "core.entity_view_display.group_relationship.partner_org-group_membership.default": {
+            "config": [
+                "field.field.group_relationship.partner_org-group_membership.group_roles",
+                "group.relationship_type.partner_org-group_membership"
+            ],
+            "module": [],
+            "theme": []
+        },
+        "core.entity_view_mode.node.full": {
+            "config": [],
+            "module": [
+                "node"
+            ],
+            "theme": []
+        },
+        "core.entity_view_mode.node.rss": {
+            "config": [],
+            "module": [
+                "node"
+            ],
+            "theme": []
+        },
+        "core.entity_view_mode.node.teaser": {
+            "config": [],
+            "module": [
+                "node"
+            ],
+            "theme": []
+        },
+        "core.entity_view_mode.paragraph.preview": {
+            "config": [],
+            "module": [
+                "paragraphs"
+            ],
+            "theme": []
+        },
+        "core.entity_view_mode.taxonomy_term.full": {
+            "config": [],
+            "module": [
+                "taxonomy"
+            ],
+            "theme": []
+        },
+        "core.entity_view_mode.user.compact": {
+            "config": [],
+            "module": [
+                "user"
+            ],
+            "theme": []
+        },
+        "core.entity_view_mode.user.full": {
+            "config": [],
+            "module": [
+                "user"
+            ],
+            "theme": []
+        },
+        "eck.eck_type.thing.gadget": {
+            "config": [
+                "eck.eck_entity_type.thing"
+            ],
+            "module": [],
+            "theme": []
+        },
+        "field.field.group_relationship.partner_org-group_membership.group_roles": {
+            "config": [
+                "field.storage.group_relationship.group_roles",
+                "group.relationship_type.partner_org-group_membership"
+            ],
+            "module": [],
+            "theme": []
+        },
+        "field.field.node.api_product.field_external_id": {
+            "config": [
+                "field.storage.node.field_external_id",
+                "node.type.api_product"
+            ],
+            "module": [],
+            "theme": []
+        },
+        "field.field.node.api_product.field_plan": {
+            "config": [
+                "acme_api.type.basic",
+                "acme_api.type.premium",
+                "field.storage.node.field_plan",
+                "node.type.api_product"
+            ],
+            "module": [],
+            "theme": []
+        },
+        "field.field.node.api_product.field_tier": {
+            "config": [
+                "field.storage.node.field_tier",
+                "node.type.api_product"
+            ],
+            "module": [
+                "options"
+            ],
+            "theme": []
+        },
+        "field.field.paragraph.cta.field_image": {
+            "config": [
+                "field.storage.paragraph.field_image",
+                "paragraphs.paragraphs_type.cta"
+            ],
+            "module": [
+                "image"
+            ],
+            "theme": []
+        },
+        "field.storage.group_relationship.group_roles": {
+            "config": [],
+            "module": [
+                "group"
+            ],
+            "theme": []
+        },
+        "field.storage.node.field_external_id": {
+            "config": [],
+            "module": [
+                "node"
+            ],
+            "theme": []
+        },
+        "field.storage.node.field_plan": {
+            "config": [],
+            "module": [
+                "acme_api",
+                "node"
+            ],
+            "theme": []
+        },
+        "field.storage.node.field_tier": {
+            "config": [],
+            "module": [
+                "node",
+                "options"
+            ],
+            "theme": []
+        },
+        "field.storage.paragraph.field_image": {
+            "config": [],
+            "module": [
+                "file",
+                "image",
+                "paragraphs"
+            ],
+            "theme": []
+        },
+        "group.relationship_type.partner_org-group_membership": {
+            "config": [
+                "group.type.partner_org"
+            ],
+            "module": [
+                "user"
+            ],
+            "theme": []
+        },
+        "group.role.partner_org-member": {
+            "config": [
+                "group.type.partner_org",
+                "user.role.authenticated"
+            ],
+            "module": [],
+            "theme": []
+        },
+        "system.action.node_delete_action": {
+            "config": [],
+            "module": [
+                "node"
+            ],
+            "theme": []
+        },
+        "system.action.node_make_sticky_action": {
+            "config": [],
+            "module": [
+                "node"
+            ],
+            "theme": []
+        },
+        "system.action.node_make_unsticky_action": {
+            "config": [],
+            "module": [
+                "node"
+            ],
+            "theme": []
+        },
+        "system.action.node_promote_action": {
+            "config": [],
+            "module": [
+                "node"
+            ],
+            "theme": []
+        },
+        "system.action.node_publish_action": {
+            "config": [],
+            "module": [
+                "node"
+            ],
+            "theme": []
+        },
+        "system.action.node_save_action": {
+            "config": [],
+            "module": [
+                "node"
+            ],
+            "theme": []
+        },
+        "system.action.node_unpromote_action": {
+            "config": [],
+            "module": [
+                "node"
+            ],
+            "theme": []
+        },
+        "system.action.node_unpublish_action": {
+            "config": [],
+            "module": [
+                "node"
+            ],
+            "theme": []
+        },
+        "system.action.taxonomy_term_publish_action": {
+            "config": [],
+            "module": [
+                "taxonomy"
+            ],
+            "theme": []
+        },
+        "system.action.taxonomy_term_unpublish_action": {
+            "config": [],
+            "module": [
+                "taxonomy"
+            ],
+            "theme": []
+        },
+        "system.action.user_block_user_action": {
+            "config": [],
+            "module": [
+                "user"
+            ],
+            "theme": []
+        },
+        "system.action.user_cancel_user_action": {
+            "config": [],
+            "module": [
+                "user"
+            ],
+            "theme": []
+        },
+        "system.action.user_unblock_user_action": {
+            "config": [],
+            "module": [
+                "user"
+            ],
+            "theme": []
+        },
+        "user.role.anonymous": {
+            "config": [],
+            "module": [
+                "system"
+            ],
+            "theme": []
+        },
+        "user.role.authenticated": {
+            "config": [],
+            "module": [
+                "system"
+            ],
+            "theme": []
+        },
+        "user.role.partner": {
+            "config": [],
+            "module": [
+                "acme_api"
+            ],
+            "theme": []
+        },
+        "views.view.api_products": {
+            "config": [
+                "node.type.api_product"
+            ],
+            "module": [
+                "node",
+                "user"
+            ],
+            "theme": []
+        },
+        "views.view.archive": {
+            "config": [
+                "core.entity_view_mode.node.teaser"
+            ],
+            "module": [
+                "node",
+                "user"
+            ],
+            "theme": []
+        },
+        "views.view.authmap": {
+            "config": [],
+            "module": [
+                "externalauth",
+                "user"
+            ],
+            "theme": []
+        },
+        "views.view.content": {
+            "config": [],
+            "module": [
+                "node",
+                "user"
+            ],
+            "theme": []
+        },
+        "views.view.content_recent": {
+            "config": [],
+            "module": [
+                "node",
+                "user"
+            ],
+            "theme": []
+        },
+        "views.view.files": {
+            "config": [],
+            "module": [
+                "file",
+                "user"
+            ],
+            "theme": []
+        },
+        "views.view.glossary": {
+            "config": [
+                "system.menu.main"
+            ],
+            "module": [
+                "node",
+                "user"
+            ],
+            "theme": []
+        },
+        "views.view.group_members": {
+            "config": [
+                "field.storage.group_relationship.group_roles"
+            ],
+            "module": [
+                "group",
+                "user"
+            ],
+            "theme": []
+        },
+        "views.view.group_nodes": {
+            "config": [],
+            "module": [
+                "gnode",
+                "group",
+                "node"
+            ],
+            "theme": []
+        },
+        "views.view.moderated_content": {
+            "config": [
+                "workflows.workflow.editorial"
+            ],
+            "module": [
+                "content_moderation",
+                "node",
+                "user"
+            ],
+            "theme": []
+        },
+        "views.view.promoted_content": {
+            "config": [
+                "core.entity_view_mode.node.rss",
+                "core.entity_view_mode.node.teaser"
+            ],
+            "module": [
+                "node",
+                "user"
+            ],
+            "theme": []
+        },
+        "views.view.samlauth_map": {
+            "config": [],
+            "module": [
+                "externalauth",
+                "samlauth",
+                "user"
+            ],
+            "theme": []
+        },
+        "views.view.taxonomy_term": {
+            "config": [
+                "core.entity_view_mode.node.rss",
+                "core.entity_view_mode.node.teaser"
+            ],
+            "module": [
+                "node",
+                "taxonomy",
+                "user"
+            ],
+            "theme": []
+        },
+        "views.view.user_admin_people": {
+            "config": [],
+            "module": [
+                "user"
+            ],
+            "theme": []
+        },
+        "views.view.watchdog": {
+            "config": [],
+            "module": [
+                "dblog",
+                "user"
+            ],
+            "theme": []
+        },
+        "views.view.who_s_new": {
+            "config": [],
+            "module": [
+                "user"
+            ],
+            "theme": []
+        },
+        "views.view.who_s_online": {
+            "config": [],
+            "module": [
+                "user"
+            ],
+            "theme": []
+        },
+        "workflows.workflow.editorial": {
+            "config": [
+                "node.type.api_product"
+            ],
+            "module": [
+                "content_moderation"
+            ],
+            "theme": []
+        }
+    },
+    "config_drift": {
+        "only_active": [],
+        "only_sync": [],
+        "different": []
+    }
+}

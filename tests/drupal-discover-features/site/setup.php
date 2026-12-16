@@ -18,7 +18,7 @@ use Drupal\taxonomy\Entity\Vocabulary;
 use Drupal\user\Entity\Role;
 use Drupal\workflows\Entity\Workflow;
 
-\Drupal::service('module_installer')->install(['node', 'taxonomy', 'image', 'content_moderation', 'paragraphs', 'config_split', 'eck', 'group', 'gnode', 'samlauth', 'acme_api', 'acme_tools']);
+\Drupal::service('module_installer')->install(['node', 'taxonomy', 'image', 'content_moderation', 'paragraphs', 'config_split', 'eck', 'group', 'gnode', 'samlauth', 'views', 'acme_api', 'acme_tools']);
 \Drupal::service('theme_installer')->install(['olivero', 'acme_theme']);
 
 NodeType::create(['type' => 'api_product', 'name' => 'API product'])->save();

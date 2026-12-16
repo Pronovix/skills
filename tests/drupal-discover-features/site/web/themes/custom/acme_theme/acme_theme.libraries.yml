@@ -1,0 +1,8 @@
+global:
+  css:
+    theme:
+      css/theme.css: {}
+  js:
+    js/theme.js: {}
+  dependencies:
+    - core/once

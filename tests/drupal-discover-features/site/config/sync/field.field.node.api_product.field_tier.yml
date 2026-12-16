@@ -1,0 +1,23 @@
+uuid: bcbcb9b4-1892-44b5-b47a-a56a4904babf
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_tier
+    - node.type.api_product
+  module:
+    - options
+id: node.api_product.field_tier
+field_name: field_tier
+entity_type: node
+bundle: api_product
+label: Tier
+description: ''
+required: true
+translatable: true
+default_value:
+  -
+    value: free
+default_value_callback: ''
+settings: {  }
+field_type: list_string

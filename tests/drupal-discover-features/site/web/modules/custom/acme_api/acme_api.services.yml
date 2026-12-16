@@ -3,6 +3,10 @@ services:
     autowire: true
   acme_api.client:
     class: Drupal\acme_api\Client
+  acme_api.client_alias: '@acme_api.client'
+  acme_api.private_helper:
+    class: Drupal\acme_api\Client
+    public: false
   acme.products_controller:
     class: Drupal\acme_api\Controller\ProductsController
   Drupal\acme_api\EventSubscriber\SyncSubscriber:
