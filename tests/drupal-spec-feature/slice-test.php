@@ -171,12 +171,17 @@ $tests['CLI rejects unknown options, missing required options, --tokens, and mis
     $index = write('INDEX.md', CATALOG);
     same(0, runCli(SCRIPT, ['--help'])['exit'], '--help exits 0');
     same(2, runCli(SCRIPT, [])['exit'], 'missing options exit 2');
-    same(2, runCli(SCRIPT, ['--index=' . $index, '--feature=partner-api'])['exit'], 'missing --summary exits 2');
+    same(2, runCli(SCRIPT, ['--index=' . $index, '--feature=partner-api'])['exit'], 'missing --summary or --slice exits 2');
+    same(2, runCli(SCRIPT, ['--index=' . $index, '--feature=partner-api', '--summary', '--slice=presentation'])['exit'], 'mutually exclusive --summary and --slice exits 2');
+    same(2, runCli(SCRIPT, ['--index=' . $index, '--feature=partner-api', '--slice=unknown'])['exit'], 'unknown --slice exits 2');
+    same(2, runCli(SCRIPT, ['--index=' . $index, '--feature=partner-api', '--slice=domain:0'])['exit'], 'non-positive domain batch exits 2');
+    same(2, runCli(SCRIPT, ['--index=' . $index, '--feature=partner-api', '--slice=domain:99'])['exit'], 'out-of-range domain batch exits 2');
     same(2, runCli(SCRIPT, ['--index=' . $index, '--feature=partner-api', '--summary', '--tokens=a,b'])['exit'], 'no --tokens option');
     same(2, runCli(SCRIPT, ['--index=' . $index, '--feature=partner-api', '--summary', '--batch-size=0'])['exit'], 'invalid --batch-size exits 2');
     same(2, runCli(SCRIPT, ['--index=' . $index, '--feature=partner-api', '--summary'], 'not json')['exit'], 'invalid stdin exits 2');
     same(1, runCli(SCRIPT, ['--index=' . TMP . '/missing.md', '--feature=partner-api', '--summary'])['exit'], 'missing index exits 1');
     same(1, runCli(SCRIPT, ['--index=' . $index, '--feature=unknown-feature', '--summary'])['exit'], 'unknown feature exits 1');
+    same(1, runCli(SCRIPT, ['--index=' . $index, '--feature=unknown-feature', '--slice=presentation'])['exit'], 'unknown feature with --slice exits 1');
 };
 
 $tests['parses catalog feature, personas, glossary, and expands 1-hop dependencies'] = static function (): void {
@@ -488,6 +493,361 @@ $tests['parity check: flat token splitting and wildcard matching match frontier.
     same([], $writebackFrontier['frontier'] ?? null, 'catalog write-back leaves empty frontier');
     same([], $writebackFrontier['dangling'] ?? null, 'catalog write-back leaves empty dangling');
     same([], $writebackFrontier['stale'] ?? null, 'catalog write-back leaves empty stale');
+};
+
+$tests['presentation slice includes routes, controllers/forms, views, blocks, libraries, templates, theme files, theme hooks, and package_json'] = static function (): void {
+    $index = write('INDEX_PRES.md', <<<'MD'
+        # Product Feature Catalog
+
+        ### 1. [Partner API](./partner-api.md)
+        - **Personas Served**: Partner
+        - **Discovery Footprint**: `acme_api`, `acme_theme`, `node.type.api_product`, `/api/products`
+        MD);
+    $data = slice(['--index=' . $index, '--feature=partner-api', '--slice=presentation']);
+
+    same('presentation', at($data, 'slice'), 'slice name');
+    same('partner-api', at($data, 'feature.slug'), 'feature slug');
+
+    $routes = at($data, 'routes');
+    assert(is_array($routes));
+    $routeNames = array_column($routes, 'name');
+    same(true, in_array('acme_api.products', $routeNames, true), 'custom route included');
+    same(true, in_array('acme_api.subscription', $routeNames, true), 'form route included');
+
+    $cf = at($data, 'controllers_and_forms');
+    assert(is_array($cf));
+    $cfRoutes = array_column($cf, 'route');
+    same(true, in_array('acme_api.products', $cfRoutes, true), 'controller extracted');
+    same(true, in_array('acme_api.subscription', $cfRoutes, true), 'form extracted');
+
+    $views = at($data, 'views');
+    assert(is_array($views));
+    same(['api_products'], array_column($views, 'id'), 'in-scope views included');
+
+    $blocks = at($data, 'blocks');
+    assert(is_array($blocks));
+    same(true, in_array('acme_partner', array_column($blocks, 'id'), true), 'block plugin included');
+
+    $libraries = at($data, 'libraries');
+    assert(is_array($libraries));
+    same(true, in_array('products', array_column($libraries, 'name'), true), 'acme_api library included');
+    same(true, in_array('global', array_column($libraries, 'name'), true), 'acme_theme library included');
+
+    $templates = at($data, 'templates');
+    assert(is_array($templates));
+    same(true, in_array(['extension' => 'acme_api', 'template' => 'templates/acme-products.html.twig'], $templates, true), 'module template included');
+    same(true, in_array(['extension' => 'acme_theme', 'template' => 'templates/page--api-products.html.twig'], $templates, true), 'theme template included');
+
+    same([['extension' => 'acme_theme', 'file' => 'acme_theme.theme']], at($data, 'theme_files'), 'theme_files included');
+    same(
+        [['extension' => 'acme_theme', 'hook' => 'preprocess_page', 'kind' => 'candidate']],
+        at($data, 'theme_hooks'),
+        'theme hooks included',
+    );
+    same(
+        [
+            ['extension' => 'acme_api', 'package_json' => false],
+            ['extension' => 'acme_theme', 'package_json' => true],
+        ],
+        at($data, 'package_json'),
+        'package_json indicators included',
+    );
+};
+
+$tests['domain and domain:{n} slices include enriched services, plugins, hooks, listeners, entities, bundles, workflows, search_api, contrib/configs, and sibling ownership matching --summary batches'] = static function (): void {
+    $inventory = loadInventory();
+    assert(is_array($inventory['search_api_indexes'] ?? null));
+    $inventory['search_api_indexes'][] = [
+        'id' => 'api_product_index',
+        'label' => 'API Product Index',
+        'status' => true,
+        'server' => 'default',
+        'datasources' => ['entity:node' => ['entity_type' => 'node', 'bundles' => ['api_product']]],
+        'bundles' => ['node.api_product'],
+    ];
+    $stdin = json_encode($inventory, JSON_THROW_ON_ERROR);
+    $index = write('INDEX_DOMAIN.md', CATALOG);
+
+    $summary = slice(['--index=' . $index, '--feature=partner-api', '--batch-size=2', '--summary'], $stdin);
+    $full = slice(['--index=' . $index, '--feature=partner-api', '--slice=domain'], $stdin);
+
+    same('domain', at($full, 'slice'), 'unbatched domain slice name');
+    same(null, at($full, 'batch'), 'unbatched domain has null batch');
+
+    $services = at($full, 'services');
+    assert(is_array($services));
+    $byId = [];
+    foreach ($services as $svc) {
+        assert(is_array($svc));
+        $svcId = $svc['id'] ?? null;
+        assert(is_string($svcId));
+        $byId[$svcId] = $svc;
+    }
+
+    $syncSubscriber = implode('\\', ['Drupal', 'acme_api', 'EventSubscriber', 'SyncSubscriber']);
+    $partnerBlock = implode('\\', ['Drupal', 'acme_api', 'Plugin', 'Block', 'PartnerBlock']);
+    same(['acme_api.client_alias'], $byId['acme_api.client']['aliases'] ?? null, 'service aliases resolved');
+    same(['event_subscriber'], $byId[$syncSubscriber]['tags'] ?? null, 'service tags merged');
+    same(true, isset($byId['acme.products_controller']['args']), 'service args included');
+
+    $plugins = at($full, 'plugins');
+    assert(is_array($plugins));
+    same(true, in_array(['extension' => 'acme_api', 'type' => 'block', 'id' => 'acme_partner', 'class' => $partnerBlock], $plugins, true), 'plugins included');
+
+    $listeners = at($full, 'event_listeners');
+    assert(is_array($listeners));
+    same(true, in_array(['extension' => 'acme_api', 'event' => 'kernel.request', 'listener' => $syncSubscriber . '::onRequest'], $listeners, true), 'event listeners included');
+
+    $bundles = at($full, 'bundles');
+    assert(is_array($bundles));
+    $bundleKeys = [];
+    foreach ($bundles as $b) {
+        assert(is_array($b) && is_string($b['entity_type'] ?? null) && is_string($b['bundle'] ?? null));
+        $bundleKeys[] = $b['entity_type'] . '.' . $b['bundle'];
+    }
+    same(true, in_array('node.api_product', $bundleKeys, true), 'bundle included');
+
+    $entities = at($full, 'entities');
+    assert(is_array($entities));
+    same(true, in_array('acme_subscription', array_column($entities, 'id'), true), 'in-scope entity type included');
+
+    same(['editorial'], array_column(is_array(at($full, 'workflows')) ? at($full, 'workflows') : [], 'id'), 'workflows included');
+    same(['api_product_index'], array_column(is_array(at($full, 'search_api_indexes')) ? at($full, 'search_api_indexes') : [], 'id'), 'search_api_indexes included');
+    same(['paragraphs'], array_column(is_array(at($full, 'contrib')) ? at($full, 'contrib') : [], 'project'), 'contrib included');
+    same([['extension' => 'acme_api', 'siblings' => ['partner-portal']]], at($full, 'sibling_overlaps'), 'sibling_overlaps included');
+    $ownerRoutes = at($full, 'owner_features.routes');
+    same(['partner-portal'], is_array($ownerRoutes) ? ($ownerRoutes['acme_api.partner'] ?? null) : null, 'owner_features included');
+
+    $batches = at($summary, 'batches.domain');
+    assert(is_array($batches));
+    $reconstructed = [];
+    $reconstructedServices = [];
+    foreach (array_keys($batches) as $idx) {
+        $n = $idx + 1;
+        $batchSlice = slice(['--index=' . $index, '--feature=partner-api', '--batch-size=2', '--slice=domain:' . $n], $stdin);
+        same('domain:' . $n, at($batchSlice, 'slice'), 'batch slice name');
+        same($n, at($batchSlice, 'batch.index'), 'batch index');
+        same(count($batches), at($batchSlice, 'batch.total'), 'batch total matches summary');
+        same($batches[$idx], at($batchSlice, 'batch.items'), 'batch items match summary');
+        $items = at($batchSlice, 'batch.items');
+        assert(is_array($items));
+        array_push($reconstructed, ...$items);
+        $batchSvcs = at($batchSlice, 'services');
+        assert(is_array($batchSvcs));
+        foreach ($batchSvcs as $bs) {
+            assert(is_array($bs) && is_string($bs['id'] ?? null));
+            $reconstructedServices[] = $bs['id'];
+        }
+    }
+
+    sort($reconstructedServices);
+    $fullServiceIds = array_keys($byId);
+    sort($fullServiceIds);
+    same($fullServiceIds, array_values(array_unique($reconstructedServices)), 'all domain:{n} batches cover all domain services');
+
+    $flatSummary = [];
+    foreach ($batches as $b) {
+        assert(is_array($b));
+        array_push($flatSummary, ...$b);
+    }
+
+    same($flatSummary, $reconstructed, 'all domain:{n} batches cover exact summary batches');
+};
+
+$tests['access slice resolves roles across all dimensions and includes permissions, access checks, altered routes, storage_audit, config_overridden, and governance'] = static function (): void {
+    $inventory = loadInventory();
+    assert(is_array($inventory['roles'] ?? null));
+    assert(is_array($inventory['config_overridden'] ?? null));
+    // Add synthetic roles covering admin, entity admin perm, bundle CRUD perm, workflow transition perm, route _role, and unrelated role.
+    $inventory['roles'][] = [
+        'entity_type' => 'user_role',
+        'id' => 'administrator',
+        'label' => 'Administrator',
+        'provider' => 'user',
+        'config' => 'user.role.administrator',
+        'is_admin' => true,
+        'permissions' => [],
+    ];
+    $inventory['roles'][] = [
+        'entity_type' => 'user_role',
+        'id' => 'sub_manager',
+        'label' => 'Subscription Manager',
+        'provider' => 'user',
+        'config' => 'user.role.sub_manager',
+        'is_admin' => false,
+        'permissions' => ['administer acme subscriptions'],
+    ];
+    $inventory['roles'][] = [
+        'entity_type' => 'user_role',
+        'id' => 'product_editor',
+        'label' => 'Product Editor',
+        'provider' => 'user',
+        'config' => 'user.role.product_editor',
+        'is_admin' => false,
+        'permissions' => ['edit any api_product content'],
+    ];
+    $inventory['roles'][] = [
+        'entity_type' => 'user_role',
+        'id' => 'moderator',
+        'label' => 'Moderator',
+        'provider' => 'user',
+        'config' => 'user.role.moderator',
+        'is_admin' => false,
+        'permissions' => ['use editorial transition publish'],
+    ];
+    $inventory['roles'][] = [
+        'entity_type' => 'group_role',
+        'id' => 'partner_org-api_admin',
+        'label' => 'Group API Admin',
+        'provider' => 'group',
+        'config' => 'group.role.partner_org-api_admin',
+        'is_admin' => false,
+        'permissions' => ['create group_node:api_product entity'],
+    ];
+    $inventory['roles'][] = [
+        'entity_type' => 'group_role',
+        'id' => 'other_org-outsider',
+        'label' => 'Other Org Outsider',
+        'provider' => 'group',
+        'config' => 'group.role.other_org-outsider',
+        'is_admin' => false,
+        'permissions' => ['view group'],
+    ];
+    $inventory['roles'][] = [
+        'entity_type' => 'user_role',
+        'id' => 'unrelated_blogger',
+        'label' => 'Unrelated Blogger',
+        'provider' => 'user',
+        'config' => 'user.role.unrelated_blogger',
+        'is_admin' => false,
+        'permissions' => ['edit own article content'],
+    ];
+    $inventory['config_overridden'][] = 'views.view.api_products';
+    $inventory['config_overridden'][] = 'system.site';
+
+    $index = write('INDEX_ACCESS.md', CATALOG);
+    $data = slice(['--index=' . $index, '--feature=partner-api', '--slice=access'], json_encode($inventory, JSON_THROW_ON_ERROR));
+
+    same('access', at($data, 'slice'), 'slice name');
+
+    $roles = at($data, 'roles');
+    assert(is_array($roles));
+    $roleIds = [];
+    foreach ($roles as $r) {
+        assert(is_array($r) && is_string($r['entity_type'] ?? null) && is_string($r['id'] ?? null));
+        $roleIds[] = $r['entity_type'] . ':' . $r['id'];
+    }
+    same(true, in_array('user_role:administrator', $roleIds, true), 'admin role resolved');
+    same(true, in_array('user_role:partner', $roleIds, true), 'persona + route _role + ext permission role resolved');
+    same(true, in_array('user_role:sub_manager', $roleIds, true), 'entity admin permission role resolved');
+    same(true, in_array('user_role:product_editor', $roleIds, true), 'bundle CRUD permission role resolved');
+    same(true, in_array('user_role:moderator', $roleIds, true), 'workflow transition permission role resolved');
+    same(true, in_array('group_role:partner_org-api_admin', $roleIds, true), 'group role with bundle permission resolved');
+    same(false, in_array('group_role:other_org-outsider', $roleIds, true), 'unrelated group_role excluded');
+    same(false, in_array('user_role:unrelated_blogger', $roleIds, true), 'unrelated role excluded');
+
+    $customPerms = at($data, 'custom_permissions');
+    assert(is_array($customPerms));
+    same(true, in_array(['extension' => 'acme_api', 'permission' => 'access acme api'], $customPerms, true), 'custom permissions included');
+
+    $accessChecks = at($data, 'custom_access_checks');
+    assert(is_array($accessChecks));
+    $targets = array_column($accessChecks, 'target');
+    $subAccess = '\\' . implode('\\', ['Drupal', 'acme_api', 'Access', 'SubscriptionAccess::access']);
+    same(true, in_array($subAccess, $targets, true), 'route _custom_access included');
+
+    $altered = at($data, 'altered_access_routes');
+    assert(is_array($altered));
+    same(['view.api_products.page_1'], array_column($altered, 'name'), 'in-scope altered_access_routes included');
+
+    $audit = at($data, 'storage_audit');
+    assert(is_array($audit));
+    same(true, in_array('node.api_product', array_column($audit, 'bundle'), true), 'storage_audit for in-scope bundle');
+
+    same(['views.view.api_products'], at($data, 'config_overridden'), 'only in-scope config_overridden included');
+    same(true, is_array(at($data, 'governance.config_drift')), 'governance config_drift included');
+    same(true, is_array(at($data, 'governance.config_splits')), 'governance config_splits included');
+};
+
+$tests['tests slice includes pre-classified extension tests and site_tests including playwright and cypress'] = static function (): void {
+    $inventory = loadInventory();
+    assert(is_array($inventory['site_tests'] ?? null));
+    $inventory['site_tests']['playwright'] = ['tests/playwright/api_products.spec.ts'];
+    $inventory['site_tests']['cypress'] = ['cypress/e2e/api_products.cy.js'];
+
+    $index = write('INDEX_TESTS.md', CATALOG);
+    $data = slice(['--index=' . $index, '--feature=partner-api', '--slice=tests'], json_encode($inventory, JSON_THROW_ON_ERROR));
+
+    same('tests', at($data, 'slice'), 'slice name');
+    same(
+        [
+            [
+                'extension' => 'acme_api',
+                'tests' => [
+                    'Unit' => ['tests/src/Unit/ClientTest.php'],
+                    'Kernel' => ['tests/src/Kernel/SubscriptionKernelTest.php'],
+                    'Functional' => ['tests/src/Functional/ProductsControllerTest.php'],
+                    'FunctionalJavascript' => [],
+                    'ExistingSite' => [],
+                    'ExistingSiteJavascript' => [],
+                ],
+            ],
+        ],
+        at($data, 'extension_tests'),
+        'pre-classified extension tests included',
+    );
+    same(
+        [
+            'php' => ['tests/src/ExistingSite/SmokeTest.php'],
+            'behat' => ['features/api_products.feature'],
+            'playwright' => ['tests/playwright/api_products.spec.ts'],
+            'cypress' => ['cypress/e2e/api_products.cy.js'],
+        ],
+        at($data, 'site_tests'),
+        'site_tests includes php, behat, playwright, and cypress',
+    );
+};
+
+$tests['supports cross-cutting contrib/config-only value loops without custom modules and produces deterministic JSON'] = static function (): void {
+    $index = write('INDEX_CONTRIB_ONLY.md', <<<'MD'
+        # Product Feature Catalog
+
+        ### Interactive Personas
+        - **Partner**: Authenticates via SSO. *(System representation: `user.role.partner`)*
+
+        ### 1. [SSO Onboarding](./sso-onboarding.md)
+        - **Business Value & Outcome**: Partners sign in via SAML and land on the API catalog.
+        - **Personas Served**: Partner
+        - **Discovery Footprint**: `samlauth`, `externalauth`, `views.view.api_products`
+        MD);
+
+    $summary = slice(['--index=' . $index, '--feature=sso-onboarding', '--batch-size=2', '--summary']);
+    same([], at($summary, 'in_scope.extensions'), 'no custom extensions');
+    same(['externalauth', 'samlauth'], at($summary, 'in_scope.contrib'), 'contrib projects in scope');
+    same(['api_products'], at($summary, 'in_scope.views'), 'view in scope');
+
+    $pres = slice(['--index=' . $index, '--feature=sso-onboarding', '--slice=presentation']);
+    same(['api_products'], array_column(is_array(at($pres, 'views')) ? at($pres, 'views') : [], 'id'), 'presentation includes view');
+
+    $dom1 = slice(['--index=' . $index, '--feature=sso-onboarding', '--batch-size=2', '--slice=domain:1']);
+    same('domain:1', at($dom1, 'slice'), 'domain:1 works without custom modules');
+    same(['externalauth', 'samlauth'], array_column(is_array(at($dom1, 'contrib')) ? at($dom1, 'contrib') : [], 'project'), 'domain:1 includes contrib projects');
+    same(true, in_array('views.view.api_products', array_column(is_array(at($dom1, 'configs')) ? at($dom1, 'configs') : [], 'name'), true), 'domain:1 includes config');
+
+    $acc = slice(['--index=' . $index, '--feature=sso-onboarding', '--slice=access']);
+    $roleIds = array_column(is_array(at($acc, 'roles')) ? at($acc, 'roles') : [], 'id');
+    same(true, in_array('partner', $roleIds, true), 'access resolves persona and view perm role');
+    same(['view.api_products.page_1'], array_column(is_array(at($acc, 'altered_access_routes')) ? at($acc, 'altered_access_routes') : [], 'name'), 'access includes view altered route');
+
+    $testsSlice = slice(['--index=' . $index, '--feature=sso-onboarding', '--slice=tests']);
+    same([], at($testsSlice, 'extension_tests'), 'tests slice has empty extension_tests');
+    same(['tests/src/ExistingSite/SmokeTest.php'], at($testsSlice, 'site_tests.php'), 'tests slice includes site_tests');
+
+    foreach (['presentation', 'domain', 'access', 'tests'] as $lens) {
+        $run1 = runCli(SCRIPT, ['--index=' . $index, '--feature=sso-onboarding', '--slice=' . $lens]);
+        $run2 = runCli(SCRIPT, ['--index=' . $index, '--feature=sso-onboarding', '--slice=' . $lens]);
+        same($run1['stdout'], $run2['stdout'], $lens . ' output is deterministic across runs');
+    }
 };
 
 $failures = 0;

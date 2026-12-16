@@ -30,6 +30,8 @@ const USAGE = <<<'TXT'
                           Missing file means no exclusions.
       --batch-size={n}    Optional. Maximum domain items per batch. Default: 12.
       --summary           Print the summary JSON report.
+      --slice={lens}      Print a lens slice: presentation, domain, domain:{n},
+                          access, or tests.
 
     Exit codes: 0 success, 1 unreadable file or missing feature, 2 usage error.
     TXT;
@@ -100,7 +102,7 @@ final readonly class Item
  */
 function main(array $argv): int
 {
-    $options = ['index' => null, 'feature' => null, 'state' => null, 'batch-size' => '12'];
+    $options = ['index' => null, 'feature' => null, 'state' => null, 'batch-size' => '12', 'slice' => null];
     $summary = false;
 
     foreach ($argv as $arg) {
@@ -130,8 +132,27 @@ function main(array $argv): int
         throw new UsageException('--index and --feature are required.');
     }
 
-    if (!$summary) {
-        throw new UsageException('--summary is required.');
+    $sliceArg = $options['slice'];
+    if ($summary === (null !== $sliceArg)) {
+        throw new UsageException('Specify exactly one of --summary or --slice={lens}.');
+    }
+
+    $sliceKind = null;
+    $domainBatchIndex = null;
+    if (null !== $sliceArg) {
+        if (in_array($sliceArg, ['presentation', 'domain', 'access', 'tests'], true)) {
+            $sliceKind = $sliceArg;
+        } elseif (1 === preg_match('/^domain:(\d+)$/', $sliceArg, $sm)) {
+            $batchNum = filter_var($sm[1], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            if (false === $batchNum) {
+                throw new UsageException('Domain batch number must be a positive integer: ' . $sliceArg);
+            }
+
+            $sliceKind = 'domain';
+            $domainBatchIndex = $batchNum;
+        } else {
+            throw new UsageException('Unknown --slice value: ' . $sliceArg);
+        }
     }
 
     $batchSize = filter_var($options['batch-size'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -235,15 +256,45 @@ function main(array $argv): int
     ));
     $domainBatches = batches($domainItems, $batchSize);
 
+    if (null !== $domainBatchIndex && $domainBatchIndex > count($domainBatches)) {
+        throw new UsageException(sprintf(
+            'Domain batch %d out of range (1..%d).',
+            $domainBatchIndex,
+            count($domainBatches),
+        ));
+    }
+
+    $featureContext = [
+        'slug' => $feature['slug'],
+        'title' => $feature['title'],
+        'business_value' => $feature['business_value'],
+        'personas_served' => $personasServed,
+        'footprint' => $feature['footprint'],
+    ];
+
+    if (null !== $sliceKind) {
+        $sliceReport = match ($sliceKind) {
+            'presentation' => buildPresentationSlice($inventory, $featureContext, $expanded),
+            'domain' => buildDomainSlice(
+                $inventory,
+                $featureContext,
+                $expanded,
+                $overlaps,
+                $domainBatches,
+                $domainBatchIndex,
+            ),
+            'access' => buildAccessSlice($inventory, $featureContext, $expanded, $excludedHits),
+            'tests' => buildTestsSlice($inventory, $featureContext, $expanded),
+        };
+
+        echo encode($sliceReport), "\n";
+
+        return 0;
+    }
+
     $report = [
         'drupal' => $inventory['drupal'] ?? null,
-        'feature' => [
-            'slug' => $feature['slug'],
-            'title' => $feature['title'],
-            'business_value' => $feature['business_value'],
-            'personas_served' => $personasServed,
-            'footprint' => $feature['footprint'],
-        ],
+        'feature' => $featureContext,
         'glossary' => $catalog['glossary'],
         'counts' => [
             'extensions' => count($expanded['extensions']),
@@ -1427,6 +1478,978 @@ function readFile(string $file): string
     }
 
     return $text;
+}
+
+/**
+ * @param array<string, mixed> $inventory
+ * @param array{slug: string, title: string, business_value: string, personas_served: list<array{name: string, tokens: list<string>}>, footprint: list<string>} $featureContext
+ * @param array{
+ *   extensions: list<string>,
+ *   contrib: list<string>,
+ *   bundles: list<string>,
+ *   workflows: list<string>,
+ *   views: list<string>,
+ *   search_api_indexes: list<string>,
+ *   configs: list<string>,
+ *   routes: list<string>,
+ *   services: list<string>,
+ *   plugins: list<string>,
+ *   hooks: list<array{extension: string, hook: string}>,
+ *   hook_candidates: list<array{extension: string, hook: string}>
+ * } $expanded
+ *
+ * @return array<string, mixed>
+ */
+function buildPresentationSlice(array $inventory, array $featureContext, array $expanded): array
+{
+    $inScopeExtSet = array_fill_keys($expanded['extensions'], true);
+    $inScopeConfigSet = array_fill_keys($expanded['configs'], true);
+    $inScopeViewSet = array_fill_keys($expanded['views'], true);
+
+    $inScopeEntityTypes = [];
+    foreach ($expanded['bundles'] as $bundleKey) {
+        $parts = explode('.', $bundleKey, 2);
+        if ('' !== $parts[0]) {
+            $inScopeEntityTypes[$parts[0]] = true;
+        }
+    }
+
+    $routesByName = [];
+    foreach (listOf($inventory['custom'] ?? []) as $code) {
+        $extName = stringValue($code['name'] ?? null);
+        if (!isset($inScopeExtSet[$extName])) {
+            continue;
+        }
+
+        foreach (listOf($code['routes'] ?? []) as $route) {
+            $rName = stringValue($route['name'] ?? null);
+            if ('' !== $rName) {
+                $route['extension'] = $extName;
+                $routesByName[$rName] = $route;
+            }
+        }
+    }
+
+    foreach (listOf($inventory['entity_routes'] ?? []) as $er) {
+        $rName = stringValue($er['name'] ?? null);
+        $et = stringValue($er['entity_type'] ?? null);
+        if ('' !== $rName && !isset($routesByName[$rName]) && (isset($inScopeEntityTypes[$et]) || matchesAny($featureContext['footprint'], $rName))) {
+            $er['extension'] = null;
+            $routesByName[$rName] = $er;
+        }
+    }
+
+    $routes = array_values($routesByName);
+    usort($routes, static fn(array $a, array $b): int => [stringValue($a['extension'] ?? ''), stringValue($a['name'] ?? '')] <=> [stringValue($b['extension'] ?? ''), stringValue($b['name'] ?? '')]);
+
+    $controllersAndForms = [];
+    foreach ($routes as $route) {
+        $defaults = is_array($route['defaults'] ?? null) ? $route['defaults'] : [];
+        foreach (['_controller' => 'controller', '_form' => 'form', '_entity_form' => 'entity_form'] as $key => $type) {
+            $target = $defaults[$key] ?? null;
+            if (is_string($target) && '' !== $target) {
+                $controllersAndForms[] = [
+                    'route' => stringValue($route['name'] ?? null),
+                    'path' => stringValue($route['path'] ?? null),
+                    'type' => $type,
+                    'target' => $target,
+                    'extension' => $route['extension'] ?? null,
+                ];
+            }
+        }
+    }
+
+    $views = [];
+    foreach (listOf($inventory['views'] ?? []) as $view) {
+        $vid = stringValue($view['id'] ?? null);
+        if (isset($inScopeViewSet[$vid])) {
+            $views[] = $view;
+        }
+    }
+
+    usort($views, static fn(array $a, array $b): int => stringValue($a['id'] ?? '') <=> stringValue($b['id'] ?? ''));
+
+    $blocksByKey = [];
+    foreach (listOf($inventory['custom'] ?? []) as $code) {
+        $extName = stringValue($code['name'] ?? null);
+        $extInScope = isset($inScopeExtSet[$extName]);
+        foreach (listOf($code['blocks'] ?? []) as $block) {
+            $cfg = stringValue($block['config'] ?? null);
+            $bid = stringValue($block['id'] ?? null);
+            if ($extInScope || ('' !== $cfg && isset($inScopeConfigSet[$cfg]))) {
+                $dedupKey = '' !== $cfg ? $cfg : $extName . ':' . $bid;
+                if (!isset($blocksByKey[$dedupKey])) {
+                    $block['extension'] = $extName;
+                    $blocksByKey[$dedupKey] = $block;
+                }
+            }
+        }
+    }
+
+    $blocks = array_values($blocksByKey);
+    usort($blocks, static fn(array $a, array $b): int => [stringValue($a['config'] ?? ''), stringValue($a['id'] ?? '')] <=> [stringValue($b['config'] ?? ''), stringValue($b['id'] ?? '')]);
+
+    $libraries = [];
+    $templates = [];
+    $themeFiles = [];
+    $packageJson = [];
+    foreach (listOf($inventory['custom'] ?? []) as $code) {
+        $extName = stringValue($code['name'] ?? null);
+        if (!isset($inScopeExtSet[$extName])) {
+            continue;
+        }
+
+        foreach (listOf($code['libraries'] ?? []) as $lib) {
+            $lib['extension'] = $extName;
+            $libraries[] = $lib;
+        }
+
+        foreach (is_array($code['templates'] ?? null) ? $code['templates'] : [] as $tpl) {
+            if (is_string($tpl) && '' !== $tpl) {
+                $templates[] = ['extension' => $extName, 'template' => $tpl];
+            }
+        }
+
+        foreach (is_array($code['theme_files'] ?? null) ? $code['theme_files'] : [] as $tf) {
+            if (is_string($tf) && '' !== $tf) {
+                $themeFiles[] = ['extension' => $extName, 'file' => $tf];
+            }
+        }
+
+        $packageJson[] = [
+            'extension' => $extName,
+            'package_json' => (bool) ($code['package_json'] ?? false),
+        ];
+    }
+
+    usort($libraries, static fn(array $a, array $b): int => [stringValue($a['extension'] ?? ''), stringValue($a['name'] ?? '')] <=> [stringValue($b['extension'] ?? ''), stringValue($b['name'] ?? '')]);
+    usort($templates, static fn(array $a, array $b): int => [$a['extension'], $a['template']] <=> [$b['extension'], $b['template']]);
+    usort($themeFiles, static fn(array $a, array $b): int => [$a['extension'], $a['file']] <=> [$b['extension'], $b['file']]);
+    usort($packageJson, static fn(array $a, array $b): int => $a['extension'] <=> $b['extension']);
+
+    $themeHooks = [];
+    foreach ($expanded['hooks'] as $h) {
+        if (isThemeHook($h['hook'])) {
+            $themeHooks[] = ['extension' => $h['extension'], 'hook' => $h['hook'], 'kind' => 'in_scope'];
+        }
+    }
+
+    foreach ($expanded['hook_candidates'] as $h) {
+        if (isThemeHook($h['hook'])) {
+            $themeHooks[] = ['extension' => $h['extension'], 'hook' => $h['hook'], 'kind' => 'candidate'];
+        }
+    }
+
+    usort($themeHooks, static fn(array $a, array $b): int => [$a['extension'], $a['hook'], $a['kind']] <=> [$b['extension'], $b['hook'], $b['kind']]);
+
+    return [
+        'slice' => 'presentation',
+        'drupal' => $inventory['drupal'] ?? null,
+        'feature' => $featureContext,
+        'routes' => $routes,
+        'controllers_and_forms' => $controllersAndForms,
+        'views' => $views,
+        'blocks' => $blocks,
+        'libraries' => $libraries,
+        'templates' => $templates,
+        'theme_files' => $themeFiles,
+        'theme_hooks' => $themeHooks,
+        'package_json' => $packageJson,
+    ];
+}
+
+function isThemeHook(string $hook): bool
+{
+    return 'theme' === $hook || str_starts_with($hook, 'theme_') || str_starts_with($hook, 'preprocess_');
+}
+
+/**
+ * @param array<string, mixed> $inventory
+ * @param array{slug: string, title: string, business_value: string, personas_served: list<array{name: string, tokens: list<string>}>, footprint: list<string>} $featureContext
+ * @param array{
+ *   extensions: list<string>,
+ *   contrib: list<string>,
+ *   bundles: list<string>,
+ *   workflows: list<string>,
+ *   views: list<string>,
+ *   search_api_indexes: list<string>,
+ *   configs: list<string>,
+ *   routes: list<string>,
+ *   services: list<string>,
+ *   plugins: list<string>,
+ *   hooks: list<array{extension: string, hook: string}>,
+ *   hook_candidates: list<array{extension: string, hook: string}>
+ * } $expanded
+ * @param array{
+ *   sibling_overlaps: list<array{extension: string, siblings: list<string>}>,
+ *   owner_features: array{routes: array<string, list<string>>, services: array<string, list<string>>, plugins: array<string, list<string>>}
+ * } $overlaps
+ * @param list<list<string>> $domainBatches
+ *
+ * @return array<string, mixed>
+ */
+function buildDomainSlice(
+    array $inventory,
+    array $featureContext,
+    array $expanded,
+    array $overlaps,
+    array $domainBatches,
+    ?int $domainBatchIndex,
+): array {
+    $batchMeta = null;
+    if (null !== $domainBatchIndex) {
+        $batchItems = $domainBatches[$domainBatchIndex - 1];
+        $batchMeta = [
+            'index' => $domainBatchIndex,
+            'total' => count($domainBatches),
+            'items' => $batchItems,
+        ];
+        $selectedExts = [];
+        $selectedContrib = [];
+        $selectedBundles = [];
+        $selectedWorkflows = [];
+        $selectedSearchApi = [];
+        foreach ($batchItems as $itemKey) {
+            if (str_starts_with($itemKey, 'extension:')) {
+                $selectedExts[] = substr($itemKey, strlen('extension:'));
+            } elseif (str_starts_with($itemKey, 'contrib:')) {
+                $selectedContrib[] = substr($itemKey, strlen('contrib:'));
+            } elseif (str_starts_with($itemKey, 'bundle:')) {
+                $selectedBundles[] = substr($itemKey, strlen('bundle:'));
+            } elseif (str_starts_with($itemKey, 'workflow:')) {
+                $selectedWorkflows[] = substr($itemKey, strlen('workflow:'));
+            } elseif (str_starts_with($itemKey, 'search_api_index:')) {
+                $selectedSearchApi[] = substr($itemKey, strlen('search_api_index:'));
+            }
+        }
+    } else {
+        $selectedExts = $expanded['extensions'];
+        $selectedContrib = $expanded['contrib'];
+        $selectedBundles = $expanded['bundles'];
+        $selectedWorkflows = $expanded['workflows'];
+        $selectedSearchApi = $expanded['search_api_indexes'];
+    }
+
+    $extSet = array_fill_keys($selectedExts, true);
+    $contribSet = array_fill_keys($selectedContrib, true);
+    $bundleSet = array_fill_keys($selectedBundles, true);
+    $workflowSet = array_fill_keys($selectedWorkflows, true);
+    $searchApiSet = array_fill_keys($selectedSearchApi, true);
+
+    $extensionsMeta = is_array($inventory['extensions'] ?? null) ? $inventory['extensions'] : [];
+    $extensions = [];
+    foreach (listOf($extensionsMeta['custom'] ?? []) as $ext) {
+        $name = stringValue($ext['name'] ?? null);
+        if (isset($extSet[$name])) {
+            $extensions[] = $ext;
+        }
+    }
+
+    usort($extensions, static fn(array $a, array $b): int => stringValue($a['name'] ?? '') <=> stringValue($b['name'] ?? ''));
+
+    $serviceOwners = [];
+    $customByName = [];
+    foreach (listOf($inventory['custom'] ?? []) as $code) {
+        $extName = stringValue($code['name'] ?? null);
+        if ('' === $extName) {
+            continue;
+        }
+
+        $customByName[$extName] = $code;
+        foreach (is_array($code['services'] ?? null) ? $code['services'] : [] as $svc) {
+            if (is_string($svc) && '' !== $svc) {
+                $serviceOwners[$svc] = $extName;
+            }
+        }
+    }
+
+    $serviceAliases = is_array($inventory['service_aliases'] ?? null) ? $inventory['service_aliases'] : [];
+    $aliasesByTarget = [];
+    foreach ($serviceAliases as $alias => $target) {
+        if (is_string($alias) && is_string($target) && '' !== $alias && '' !== $target) {
+            $aliasesByTarget[$target][] = $alias;
+        }
+    }
+
+    $serviceArgs = is_array($inventory['service_args'] ?? null) ? $inventory['service_args'] : [];
+    $serviceTags = is_array($inventory['service_tags'] ?? null) ? $inventory['service_tags'] : [];
+    $privateById = [];
+    foreach (listOf($inventory['private_services'] ?? []) as $ps) {
+        $psId = stringValue($ps['id'] ?? null);
+        if ('' !== $psId) {
+            $privateById[$psId] = $ps;
+        }
+    }
+
+    $selectedServiceIds = [];
+    if (null === $domainBatchIndex) {
+        $selectedServiceIds = $expanded['services'];
+    } else {
+        $inScopeExtSet = array_fill_keys($expanded['extensions'], true);
+        foreach ($expanded['services'] as $svcId) {
+            $owner = $serviceOwners[$svcId] ?? null;
+            if (null !== $owner && isset($extSet[$owner])) {
+                $selectedServiceIds[] = $svcId;
+            } elseif (1 === $domainBatchIndex && (null === $owner || !isset($inScopeExtSet[$owner]))) {
+                $selectedServiceIds[] = $svcId;
+            }
+        }
+    }
+
+    $services = [];
+    foreach (sortedUnique($selectedServiceIds) as $svcId) {
+        $aliases = sortedUnique($aliasesByTarget[$svcId] ?? []);
+        $tags = [];
+        foreach (array_merge([$svcId], $aliases) as $tagKey) {
+            foreach (is_array($serviceTags[$tagKey] ?? null) ? $serviceTags[$tagKey] : [] as $tag) {
+                if (is_string($tag) && '' !== $tag) {
+                    $tags[] = $tag;
+                }
+            }
+        }
+
+        $rawArgs = is_array($serviceArgs[$svcId] ?? null) ? $serviceArgs[$svcId] : [];
+        $args = array_values(array_filter($rawArgs, is_string(...)));
+        $services[] = [
+            'id' => $svcId,
+            'owner' => $serviceOwners[$svcId] ?? null,
+            'args' => $args,
+            'aliases' => $aliases,
+            'tags' => sortedUnique($tags),
+            'private' => $privateById[$svcId] ?? null,
+        ];
+    }
+
+    $plugins = [];
+    $eventListeners = [];
+    foreach ($selectedExts as $extName) {
+        $code = $customByName[$extName] ?? null;
+        if (null === $code) {
+            continue;
+        }
+
+        foreach (is_array($code['plugins'] ?? null) ? $code['plugins'] : [] as $pluginType => $pluginList) {
+            foreach (listOf($pluginList) as $plugin) {
+                $plugins[] = [
+                    'extension' => $extName,
+                    'type' => (string) $pluginType,
+                    'id' => stringValue($plugin['id'] ?? null),
+                    'class' => stringValue($plugin['class'] ?? null),
+                ];
+            }
+        }
+
+        foreach (listOf($code['event_listeners'] ?? []) as $el) {
+            $eventListeners[] = [
+                'extension' => $extName,
+                'event' => stringValue($el['event'] ?? null),
+                'listener' => stringValue($el['listener'] ?? null),
+            ];
+        }
+    }
+
+    usort($plugins, static fn(array $a, array $b): int => [$a['extension'], $a['type'], $a['id']] <=> [$b['extension'], $b['type'], $b['id']]);
+    usort($eventListeners, static fn(array $a, array $b): int => [$a['extension'], $a['event'], $a['listener']] <=> [$b['extension'], $b['event'], $b['listener']]);
+
+    $hooks = array_values(array_filter(
+        $expanded['hooks'],
+        static fn(array $h): bool => isset($extSet[$h['extension']]),
+    ));
+    $hookCandidates = array_values(array_filter(
+        $expanded['hook_candidates'],
+        static fn(array $h): bool => isset($extSet[$h['extension']]) || (1 === ($domainBatchIndex ?? 1) && !in_array($h['extension'], $expanded['extensions'], true)),
+    ));
+
+    $bundles = [];
+    $entityTypeIds = [];
+    foreach (listOf($inventory['bundles'] ?? []) as $bundle) {
+        $bk = stringValue($bundle['entity_type'] ?? null) . '.' . stringValue($bundle['bundle'] ?? null);
+        if (isset($bundleSet[$bk])) {
+            $bundles[] = $bundle;
+            $et = stringValue($bundle['entity_type'] ?? null);
+            if ('' !== $et) {
+                $entityTypeIds[$et] = true;
+            }
+        }
+    }
+
+    usort($bundles, static fn(array $a, array $b): int => [stringValue($a['entity_type'] ?? ''), stringValue($a['bundle'] ?? '')] <=> [stringValue($b['entity_type'] ?? ''), stringValue($b['bundle'] ?? '')]);
+
+    $entities = [];
+    foreach (listOf($inventory['entity_types'] ?? []) as $entityType) {
+        $eid = stringValue($entityType['id'] ?? null);
+        $provider = stringValue($entityType['provider'] ?? null);
+        $bundleOf = stringValue($entityType['bundle_of'] ?? null);
+        if (isset($entityTypeIds[$eid]) || ('' !== $bundleOf && isset($entityTypeIds[$bundleOf])) || ('' !== $provider && isset($extSet[$provider]))) {
+            $entities[] = $entityType;
+        }
+    }
+
+    usort($entities, static fn(array $a, array $b): int => stringValue($a['id'] ?? '') <=> stringValue($b['id'] ?? ''));
+
+    $workflows = [];
+    foreach (listOf($inventory['workflows'] ?? []) as $wf) {
+        if (isset($workflowSet[stringValue($wf['id'] ?? null)])) {
+            $workflows[] = $wf;
+        }
+    }
+
+    usort($workflows, static fn(array $a, array $b): int => stringValue($a['id'] ?? '') <=> stringValue($b['id'] ?? ''));
+
+    $searchApiIndexes = [];
+    foreach (listOf($inventory['search_api_indexes'] ?? []) as $idx) {
+        if (isset($searchApiSet[stringValue($idx['id'] ?? null)])) {
+            $searchApiIndexes[] = $idx;
+        }
+    }
+
+    usort($searchApiIndexes, static fn(array $a, array $b): int => stringValue($a['id'] ?? '') <=> stringValue($b['id'] ?? ''));
+
+    $contrib = [];
+    foreach (listOf($extensionsMeta['contrib'] ?? []) as $proj) {
+        if (isset($contribSet[stringValue($proj['project'] ?? null)])) {
+            $contrib[] = $proj;
+        }
+    }
+
+    usort($contrib, static fn(array $a, array $b): int => stringValue($a['project'] ?? '') <=> stringValue($b['project'] ?? ''));
+
+    $rawConfigDeps = is_array($inventory['config_dependencies'] ?? null) ? $inventory['config_dependencies'] : [];
+    $configs = [];
+    foreach ($expanded['configs'] as $cfgName) {
+        $deps = is_array($rawConfigDeps[$cfgName] ?? null) ? flattenConfigDeps($rawConfigDeps[$cfgName]) : ['config' => [], 'module' => [], 'theme' => []];
+        $configs[] = [
+            'name' => $cfgName,
+            'dependencies' => $deps,
+        ];
+    }
+
+    $siblingOverlaps = array_values(array_filter(
+        $overlaps['sibling_overlaps'],
+        static fn(array $o): bool => isset($extSet[$o['extension']]),
+    ));
+
+    return [
+        'slice' => null !== $domainBatchIndex ? 'domain:' . $domainBatchIndex : 'domain',
+        'batch' => $batchMeta,
+        'drupal' => $inventory['drupal'] ?? null,
+        'feature' => $featureContext,
+        'extensions' => $extensions,
+        'services' => $services,
+        'plugins' => $plugins,
+        'hooks' => $hooks,
+        'hook_candidates' => $hookCandidates,
+        'event_listeners' => $eventListeners,
+        'entities' => $entities,
+        'bundles' => $bundles,
+        'workflows' => $workflows,
+        'search_api_indexes' => $searchApiIndexes,
+        'contrib' => $contrib,
+        'configs' => $configs,
+        'sibling_overlaps' => $siblingOverlaps,
+        'owner_features' => $overlaps['owner_features'],
+    ];
+}
+
+/**
+ * @param array<string, mixed> $inventory
+ * @param array{slug: string, title: string, business_value: string, personas_served: list<array{name: string, tokens: list<string>}>, footprint: list<string>} $featureContext
+ * @param array{
+ *   extensions: list<string>,
+ *   contrib: list<string>,
+ *   bundles: list<string>,
+ *   workflows: list<string>,
+ *   views: list<string>,
+ *   search_api_indexes: list<string>,
+ *   configs: list<string>,
+ *   routes: list<string>,
+ *   services: list<string>,
+ *   plugins: list<string>,
+ *   hooks: list<array{extension: string, hook: string}>,
+ *   hook_candidates: list<array{extension: string, hook: string}>
+ * } $expanded
+ * @param list<array{item: string, disposition: string, reason: string}> $excludedHits
+ *
+ * @return array<string, mixed>
+ */
+function buildAccessSlice(array $inventory, array $featureContext, array $expanded, array $excludedHits): array
+{
+    $inScopeExtSet = array_fill_keys($expanded['extensions'], true);
+    $inScopeContribSet = array_fill_keys($expanded['contrib'], true);
+    $inScopeBundleSet = array_fill_keys($expanded['bundles'], true);
+    $inScopeWorkflowSet = array_fill_keys($expanded['workflows'], true);
+    $inScopeViewSet = array_fill_keys($expanded['views'], true);
+    $inScopeConfigSet = array_fill_keys($expanded['configs'], true);
+    $inScopeRouteSet = array_fill_keys($expanded['routes'], true);
+
+    $inScopeEntityTypes = [];
+    foreach ($expanded['bundles'] as $bk) {
+        $parts = explode('.', $bk, 2);
+        if ('' !== $parts[0]) {
+            $inScopeEntityTypes[$parts[0]] = true;
+        }
+    }
+
+    $customPermissions = [];
+    $extPermSet = [];
+    $customAccessChecks = [];
+    $routeRoleReqs = [];
+    $routePermReqs = [];
+    $configIgnore = [];
+
+    $collectRouteAccess = static function (array $route, ?string $source) use (&$customAccessChecks, &$routeRoleReqs, &$routePermReqs): void {
+        $rName = stringValue($route['name'] ?? null);
+        $access = is_array($route['access'] ?? null) ? $route['access'] : [];
+
+        $customAccess = $access['_custom_access'] ?? null;
+        if (is_string($customAccess) && '' !== $customAccess) {
+            $customAccessChecks[] = [
+                'source' => $source ?? 'route',
+                'route' => $rName,
+                'target' => $customAccess,
+            ];
+        }
+
+        $roleReq = $access['_role'] ?? null;
+        if (is_string($roleReq) && '' !== $roleReq) {
+            $roleParts = preg_split('/[,+]/', $roleReq);
+            foreach (false === $roleParts ? [] : $roleParts as $rid) {
+                $rid = trim($rid);
+                if ('' !== $rid) {
+                    $routeRoleReqs[$rid] = true;
+                }
+            }
+        }
+
+        $permReq = $access['_permission'] ?? null;
+        if (is_string($permReq) && '' !== $permReq) {
+            $permParts = preg_split('/[,+]/', $permReq);
+            foreach (false === $permParts ? [] : $permParts as $perm) {
+                $perm = trim($perm);
+                if ('' !== $perm) {
+                    $routePermReqs[$perm] = true;
+                }
+            }
+        }
+    };
+
+    foreach (listOf($inventory['custom'] ?? []) as $code) {
+        $extName = stringValue($code['name'] ?? null);
+        if (!isset($inScopeExtSet[$extName])) {
+            continue;
+        }
+
+        foreach (is_array($code['permissions'] ?? null) ? $code['permissions'] : [] as $perm) {
+            if (is_string($perm) && '' !== $perm) {
+                $customPermissions[] = ['extension' => $extName, 'permission' => $perm];
+                $extPermSet[$perm] = true;
+            }
+        }
+
+        foreach (listOf($code['routes'] ?? []) as $route) {
+            $collectRouteAccess($route, 'extension:' . $extName);
+        }
+
+        foreach (is_array($code['config_ignore'] ?? null) ? $code['config_ignore'] : [] as $ci) {
+            if (is_string($ci) && '' !== $ci) {
+                $configIgnore[] = ['source' => 'extension:' . $extName, 'pattern' => $ci];
+            }
+        }
+    }
+
+    foreach (listOf($inventory['entity_routes'] ?? []) as $er) {
+        $rName = stringValue($er['name'] ?? null);
+        $et = stringValue($er['entity_type'] ?? null);
+        if (isset($inScopeEntityTypes[$et]) || isset($inScopeRouteSet[$rName]) || matchesAny($featureContext['footprint'], $rName)) {
+            $collectRouteAccess($er, 'entity_route');
+        }
+    }
+
+    foreach (listOf($inventory['views'] ?? []) as $view) {
+        $vid = stringValue($view['id'] ?? null);
+        if (!isset($inScopeViewSet[$vid])) {
+            continue;
+        }
+
+        foreach (listOf($view['displays'] ?? []) as $display) {
+            $access = is_array($display['access'] ?? null) ? $display['access'] : [];
+            $type = stringValue($access['type'] ?? null);
+            $opts = is_array($access['options'] ?? null) ? $access['options'] : [];
+            if ('perm' === $type && is_string($opts['perm'] ?? null) && '' !== $opts['perm']) {
+                $routePermReqs[$opts['perm']] = true;
+            } elseif ('role' === $type && is_array($opts['role'] ?? null)) {
+                foreach ($opts['role'] as $rid) {
+                    if (is_string($rid) && '' !== $rid) {
+                        $routeRoleReqs[$rid] = true;
+                    }
+                }
+            }
+        }
+    }
+
+    $alteredAccessRoutes = [];
+    foreach (listOf($inventory['altered_access_routes'] ?? []) as $ar) {
+        $rName = stringValue($ar['name'] ?? null);
+        $isViewRoute = false;
+        if (str_starts_with($rName, 'view.')) {
+            $parts = explode('.', $rName, 3);
+            $isViewRoute = isset($inScopeViewSet[$parts[1] ?? '']);
+        }
+
+        $arCustomPerms = array_values(array_filter(is_array($ar['custom_permissions'] ?? null) ? $ar['custom_permissions'] : [], is_string(...)));
+        $hitsExtPerm = [] !== array_intersect($arCustomPerms, array_keys($extPermSet));
+
+        if (isset($inScopeRouteSet[$rName]) || $isViewRoute || $hitsExtPerm || matchesAny($featureContext['footprint'], $rName)) {
+            $alteredAccessRoutes[] = $ar;
+            $collectRouteAccess($ar, 'altered_route');
+            foreach (is_array($ar['custom_access_checks'] ?? null) ? $ar['custom_access_checks'] : [] as $chk) {
+                if (is_string($chk) && '' !== $chk) {
+                    $customAccessChecks[] = [
+                        'source' => 'altered_route',
+                        'route' => $rName,
+                        'target' => $chk,
+                    ];
+                }
+            }
+        }
+    }
+
+    $extensionsMeta = is_array($inventory['extensions'] ?? null) ? $inventory['extensions'] : [];
+    foreach (listOf($extensionsMeta['contrib'] ?? []) as $contrib) {
+        $project = stringValue($contrib['project'] ?? null);
+        if (!isset($inScopeContribSet[$project])) {
+            continue;
+        }
+
+        $access = is_array($contrib['access'] ?? null) ? $contrib['access'] : [];
+        foreach (is_array($access['access_checks'] ?? null) ? $access['access_checks'] : [] as $chk) {
+            if (is_string($chk) && '' !== $chk) {
+                $customAccessChecks[] = [
+                    'source' => 'contrib:' . $project,
+                    'route' => null,
+                    'target' => $chk,
+                ];
+            }
+        }
+
+        foreach (is_array($contrib['config_ignore'] ?? null) ? $contrib['config_ignore'] : [] as $ci) {
+            if (is_string($ci) && '' !== $ci) {
+                $configIgnore[] = ['source' => 'contrib:' . $project, 'pattern' => $ci];
+            }
+        }
+    }
+
+    usort($customPermissions, static fn(array $a, array $b): int => [$a['extension'], $a['permission']] <=> [$b['extension'], $b['permission']]);
+    usort($alteredAccessRoutes, static fn(array $a, array $b): int => stringValue($a['name'] ?? '') <=> stringValue($b['name'] ?? ''));
+
+    // Deduplicate customAccessChecks.
+    $uniqueChecks = [];
+    foreach ($customAccessChecks as $chk) {
+        $k = $chk['source'] . '|' . ($chk['route'] ?? '') . '|' . $chk['target'];
+        $uniqueChecks[$k] = $chk;
+    }
+
+    $customAccessChecks = array_values($uniqueChecks);
+    usort($customAccessChecks, static fn(array $a, array $b): int => [$a['source'], $a['route'] ?? '', $a['target']] <=> [$b['source'], $b['route'] ?? '', $b['target']]);
+
+    // Entity admin permissions for in-scope entity types.
+    $entityAdminPerms = [];
+    foreach (listOf($inventory['entity_types'] ?? []) as $et) {
+        $eid = stringValue($et['id'] ?? null);
+        $provider = stringValue($et['provider'] ?? null);
+        $adminPerm = $et['admin_permission'] ?? null;
+        if (is_string($adminPerm) && '' !== $adminPerm && (isset($inScopeEntityTypes[$eid]) || isset($inScopeExtSet[$provider]))) {
+            $entityAdminPerms[$adminPerm] = true;
+        }
+    }
+
+    // Disguised-entity storage audit facts for in-scope bundles.
+    $storageAudit = [];
+    foreach (listOf($inventory['bundles'] ?? []) as $bundle) {
+        $et = stringValue($bundle['entity_type'] ?? null);
+        $bid = stringValue($bundle['bundle'] ?? null);
+        $bk = $et . '.' . $bid;
+        if (!isset($inScopeBundleSet[$bk])) {
+            continue;
+        }
+
+        $storageAudit[] = [
+            'bundle' => $bk,
+            'entity_type' => $et,
+            'provider' => stringValue($bundle['provider'] ?? null),
+            'storage_audit' => $bundle['storage_audit'] ?? null,
+        ];
+    }
+
+    usort($storageAudit, static fn(array $a, array $b): int => $a['bundle'] <=> $b['bundle']);
+
+    $configOverridden = [];
+    foreach (is_array($inventory['config_overridden'] ?? null) ? $inventory['config_overridden'] : [] as $cfg) {
+        if (is_string($cfg) && isset($inScopeConfigSet[$cfg])) {
+            $configOverridden[] = $cfg;
+        }
+    }
+
+    $configOverridden = sortedUnique($configOverridden);
+
+    $roles = resolveRelevantRoles(
+        $inventory,
+        $featureContext,
+        $expanded,
+        array_keys($extPermSet),
+        array_keys($entityAdminPerms),
+        array_keys($routeRoleReqs),
+        array_keys($routePermReqs),
+        array_keys($inScopeWorkflowSet),
+    );
+
+    return [
+        'slice' => 'access',
+        'drupal' => $inventory['drupal'] ?? null,
+        'feature' => $featureContext,
+        'roles' => $roles,
+        'custom_permissions' => $customPermissions,
+        'custom_access_checks' => $customAccessChecks,
+        'altered_access_routes' => $alteredAccessRoutes,
+        'storage_audit' => $storageAudit,
+        'config_overridden' => $configOverridden,
+        'governance' => [
+            'config_ignore' => $configIgnore,
+            'config_splits' => listOf($inventory['config_splits'] ?? []),
+            'config_drift' => $inventory['config_drift'] ?? ['only_active' => [], 'only_sync' => []],
+            'excluded_hits' => $excludedHits,
+        ],
+    ];
+}
+
+/**
+ * @param array<string, mixed> $inventory
+ * @param array{slug: string, title: string, business_value: string, personas_served: list<array{name: string, tokens: list<string>}>, footprint: list<string>} $featureContext
+ * @param array{
+ *   extensions: list<string>,
+ *   contrib: list<string>,
+ *   bundles: list<string>,
+ *   workflows: list<string>,
+ *   views: list<string>,
+ *   search_api_indexes: list<string>,
+ *   configs: list<string>,
+ *   routes: list<string>,
+ *   services: list<string>,
+ *   plugins: list<string>,
+ *   hooks: list<array{extension: string, hook: string}>,
+ *   hook_candidates: list<array{extension: string, hook: string}>
+ * } $expanded
+ * @param list<string> $extPerms
+ * @param list<string> $entityAdminPerms
+ * @param list<string> $routeRoles
+ * @param list<string> $routePerms
+ * @param list<string> $workflowIds
+ *
+ * @return list<array<string, mixed>>
+ */
+function resolveRelevantRoles(
+    array $inventory,
+    array $featureContext,
+    array $expanded,
+    array $extPerms,
+    array $entityAdminPerms,
+    array $routeRoles,
+    array $routePerms,
+    array $workflowIds,
+): array {
+    $extPermSet = array_fill_keys($extPerms, true);
+    $entityAdminPermSet = array_fill_keys($entityAdminPerms, true);
+    $routeRoleSet = array_fill_keys($routeRoles, true);
+    $routePermSet = array_fill_keys($routePerms, true);
+
+    $bundleTargets = [];
+    $inScopeGroupTypes = [];
+    foreach ($expanded['bundles'] as $bk) {
+        $parts = explode('.', $bk, 2);
+        if (2 === count($parts)) {
+            $bundleTargets[] = ['entity_type' => $parts[0], 'bundle' => $parts[1]];
+            if ('group' === $parts[0]) {
+                $inScopeGroupTypes[$parts[1]] = true;
+            }
+        }
+    }
+
+    $resolved = [];
+    foreach (listOf($inventory['roles'] ?? []) as $role) {
+        $entityType = stringValue($role['entity_type'] ?? 'user_role');
+        $id = stringValue($role['id'] ?? null);
+        $config = stringValue($role['config'] ?? '');
+        $isAdmin = true === ($role['is_admin'] ?? false);
+        $perms = array_values(array_filter(is_array($role['permissions'] ?? null) ? $role['permissions'] : [], is_string(...)));
+
+        $matchedBy = [];
+
+        if ($isAdmin) {
+            $matchedBy[] = 'admin_role';
+        }
+
+        // Personas served.
+        foreach ($featureContext['personas_served'] as $persona) {
+            $tokens = $persona['tokens'];
+            if ([] === $tokens) {
+                continue;
+            }
+
+            $roleIdentifiers = array_filter([$config, $id, $entityType . '.' . $id], static fn(string $v): bool => '' !== $v);
+            foreach ($roleIdentifiers as $rid) {
+                if (matchesAny($tokens, $rid)) {
+                    $matchedBy[] = 'persona:' . $persona['name'];
+                }
+            }
+
+            foreach ($perms as $perm) {
+                if (matchesAny($tokens, $perm)) {
+                    $matchedBy[] = 'persona_permission:' . $persona['name'];
+                }
+            }
+        }
+
+        // Route role requirements.
+        if (isset($routeRoleSet[$id]) || ('' !== $config && isset($routeRoleSet[$config]))) {
+            $matchedBy[] = 'route_role:' . $id;
+        }
+
+        // Group role matching an in-scope group type bundle.
+        if ('group_role' === $entityType) {
+            $dashPos = strpos($id, '-');
+            $groupType = false !== $dashPos ? substr($id, 0, $dashPos) : '';
+            if ('' !== $groupType && isset($inScopeGroupTypes[$groupType])) {
+                $matchedBy[] = 'group_role:' . $groupType;
+            }
+        }
+
+        // Permission-based matching.
+        foreach ($perms as $perm) {
+            if (isset($extPermSet[$perm])) {
+                $matchedBy[] = 'extension_permission:' . $perm;
+            }
+
+            if (isset($entityAdminPermSet[$perm])) {
+                $matchedBy[] = 'entity_admin_permission:' . $perm;
+            }
+
+            if (isset($routePermSet[$perm])) {
+                $matchedBy[] = 'route_permission:' . $perm;
+            }
+
+            foreach ($workflowIds as $wfId) {
+                if (str_starts_with($perm, 'use ' . $wfId . ' transition ')) {
+                    $matchedBy[] = 'workflow_permission:' . $wfId;
+                }
+            }
+
+            foreach ($bundleTargets as $bt) {
+                if (isBundleCrudPermission($perm, $bt['entity_type'], $bt['bundle'])) {
+                    $matchedBy[] = 'bundle_crud:' . $bt['entity_type'] . '.' . $bt['bundle'];
+                }
+            }
+        }
+
+        if ([] !== $matchedBy) {
+            $role['matched_by'] = sortedUnique($matchedBy);
+            $resolved[] = $role;
+        }
+    }
+
+    usort($resolved, static fn(array $a, array $b): int => [stringValue($a['entity_type'] ?? ''), stringValue($a['id'] ?? '')] <=> [stringValue($b['entity_type'] ?? ''), stringValue($b['id'] ?? '')]);
+
+    return $resolved;
+}
+
+function isBundleCrudPermission(string $permission, string $entityType, string $bundle): bool
+{
+    if ('' === $bundle) {
+        return false;
+    }
+
+    $crudPrefixes = ['create ', 'edit ', 'update ', 'delete ', 'view ', 'revert ', 'administer '];
+    $hasCrud = false;
+    foreach ($crudPrefixes as $prefix) {
+        if (str_starts_with($permission, $prefix)) {
+            $hasCrud = true;
+
+            break;
+        }
+    }
+
+    if (!$hasCrud) {
+        return false;
+    }
+
+    // Group relation permissions, e.g. "create group_node:api_product entity".
+    if (1 === preg_match('/:' . preg_quote($bundle, '/') . '(?:\s|$|:)/', $permission)) {
+        return true;
+    }
+
+    return 1 === preg_match('/(?:^|\s)' . preg_quote($bundle, '/') . '(?:\s|$)/', $permission);
+}
+
+/**
+ * @param array<string, mixed> $inventory
+ * @param array{slug: string, title: string, business_value: string, personas_served: list<array{name: string, tokens: list<string>}>, footprint: list<string>} $featureContext
+ * @param array{
+ *   extensions: list<string>,
+ *   contrib: list<string>,
+ *   bundles: list<string>,
+ *   workflows: list<string>,
+ *   views: list<string>,
+ *   search_api_indexes: list<string>,
+ *   configs: list<string>,
+ *   routes: list<string>,
+ *   services: list<string>,
+ *   plugins: list<string>,
+ *   hooks: list<array{extension: string, hook: string}>,
+ *   hook_candidates: list<array{extension: string, hook: string}>
+ * } $expanded
+ *
+ * @return array<string, mixed>
+ */
+function buildTestsSlice(array $inventory, array $featureContext, array $expanded): array
+{
+    $inScopeExtSet = array_fill_keys($expanded['extensions'], true);
+
+    $extensionTests = [];
+    foreach (listOf($inventory['custom'] ?? []) as $code) {
+        $extName = stringValue($code['name'] ?? null);
+        if (!isset($inScopeExtSet[$extName])) {
+            continue;
+        }
+
+        $tests = is_array($code['tests'] ?? null) ? $code['tests'] : [];
+        $normalized = [];
+        foreach ($tests as $suite => $files) {
+            if (is_string($suite) && is_array($files)) {
+                $normalized[$suite] = sortedUnique(array_values(array_filter($files, is_string(...))));
+            }
+        }
+
+        $extensionTests[] = [
+            'extension' => $extName,
+            'tests' => $normalized,
+        ];
+    }
+
+    usort($extensionTests, static fn(array $a, array $b): int => $a['extension'] <=> $b['extension']);
+
+    $rawSiteTests = is_array($inventory['site_tests'] ?? null) ? $inventory['site_tests'] : [];
+    $siteTests = [];
+    foreach (['php', 'behat', 'playwright', 'cypress'] as $suite) {
+        $entries = $rawSiteTests[$suite] ?? [];
+        $siteTests[$suite] = sortedUnique(array_values(array_filter(is_array($entries) ? $entries : [], is_string(...))));
+    }
+
+    return [
+        'slice' => 'tests',
+        'drupal' => $inventory['drupal'] ?? null,
+        'feature' => $featureContext,
+        'extension_tests' => $extensionTests,
+        'site_tests' => $siteTests,
+    ];
 }
 
 function encode(mixed $data): string
