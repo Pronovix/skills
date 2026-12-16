@@ -314,18 +314,38 @@ $tests['--slice gives one batch or one lens its part of the inventory'] = static
 
         if ('config_split' === ($proj['project'] ?? null)) {
             $proj['access'] = ['hooks' => [], 'access_checks' => ['access_check.config_split'], 'auth_providers' => []];
+            $proj['config_ignore'] = ['config_split.config_split.prod'];
         } elseif ('samlauth' === ($proj['project'] ?? null)) {
             $proj['access'] = ['hooks' => [], 'access_checks' => [], 'auth_providers' => ['samlauth']];
         }
     }
 
     unset($proj);
-    $accessSynthetic = json_decode(runCli(['--slice=access'], json_encode($synthetic, JSON_THROW_ON_ERROR))['stdout'], true, 512, JSON_THROW_ON_ERROR);
+    if (is_array($synthetic['custom'] ?? null) && is_array($synthetic['custom'][0] ?? null)) {
+        $synthetic['custom'][0]['config_ignore'] = ['acme_api.settings'];
+    }
+
+    $syntheticJson = json_encode($synthetic, JSON_THROW_ON_ERROR);
+    $accessSynthetic = json_decode(runCli(['--slice=access'], $syntheticJson)['stdout'], true, 512, JSON_THROW_ON_ERROR);
     if (!is_array($accessSynthetic)) {
         throw new AssertionError('Not JSON');
     }
 
     same(['config_split', 'eck', 'entity', 'group', 'samlauth'], array_column(is_array($accessSynthetic['contrib_access'] ?? null) ? $accessSynthetic['contrib_access'] : [], 'project'), 'contrib_access keeps access_checks-only and auth_providers-only projects');
+
+    $contribSynthetic = json_decode(runCli(['--scope=all', '--batch-size=2', '--slice=contrib:1'], $syntheticJson)['stdout'], true, 512, JSON_THROW_ON_ERROR);
+    if (!is_array($contribSynthetic)) {
+        throw new AssertionError('Not JSON');
+    }
+
+    same(['config_split.config_split.prod'], at($contribSynthetic, 'contrib.0.config_ignore'), 'contrib slice preserves config_ignore');
+
+    $codeSynthetic = json_decode(runCli(['--scope=all', '--batch-size=2', '--slice=code:1'], $syntheticJson)['stdout'], true, 512, JSON_THROW_ON_ERROR);
+    if (!is_array($codeSynthetic)) {
+        throw new AssertionError('Not JSON');
+    }
+
+    same(['acme_api.settings'], at($codeSynthetic, 'custom.0.config_ignore'), 'code slice preserves config_ignore');
 };
 
 $tests['--summary drops items, and keeps the rest of the report'] = static function (): void {

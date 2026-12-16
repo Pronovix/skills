@@ -28,7 +28,7 @@ declare(strict_types=1);
  *   extensions      custom: [{name, type, label, package, path, dependencies}].
  *                   contrib: [{project, version, path, extensions, config_entities
  *                   [{entity_type, id, label, status, config}], configs [{name, status}],
- *                   access {hooks, access_checks, auth_providers}}].
+ *                   access {hooks, access_checks, auth_providers}, config_ignore}].
  *                   core: enabled core extension names.
  *                   An extension is custom when its path has no "/contrib/" segment, is
  *                   outside core/, and info.yml has no project key (Drupal.org packaging).
@@ -45,8 +45,8 @@ declare(strict_types=1);
  *   custom          [{name, routes [{name, path, access {requirement: value}}],
  *                   permissions, hooks, event_listeners [{event, listener}], plugins
  *                   {manager: [plugin id]}, services, config_entities [{entity_type,
- *                   id, label, status, config}]}]: one entry per enabled custom
- *                   extension. A route belongs to an extension when its controller,
+ *                   id, label, status, config}], config_ignore}]: one entry per enabled
+ *                   custom extension. A route belongs to an extension when its controller,
  *                   form, or access class is in the extension namespace, its name starts
  *                   with "{extension}.", or it is an "entity.{type}." route of an entity
  *                   type that the extension provides.
@@ -1141,6 +1141,113 @@ function configDrift(): ?array
     return $drift;
 }
 
+/**
+ * Extracts active config_ignore import patterns from config_ignore.settings.
+ *
+ * @param array<string, Extension> $enabled
+ * @param list<string> $configNames
+ *
+ * @return list<string>
+ */
+function configIgnorePatterns(array $enabled, array $configNames): array
+{
+    if (!isset($enabled['config_ignore']) || !in_array('config_ignore.settings', $configNames, true)) {
+        return [];
+    }
+
+    $raw = \Drupal::configFactory()->get('config_ignore.settings')->get('ignored_config_entities');
+    if (!is_array($raw)) {
+        return [];
+    }
+
+    if (array_key_exists('import', $raw) || array_key_exists('export', $raw)) {
+        $raw = is_array($raw['import'] ?? null) ? $raw['import'] : [];
+    }
+
+    $all = flattenIgnorePatterns($raw);
+    $negated = [];
+    $positive = [];
+    foreach ($all as $pattern) {
+        if (str_starts_with($pattern, '~')) {
+            $negated[substr($pattern, 1)] = true;
+        } else {
+            $positive[] = $pattern;
+        }
+    }
+
+    return sortedUnique(array_values(array_filter($positive, static fn(string $pattern): bool => !isset($negated[$pattern]))));
+}
+
+/**
+ * @param array<mixed> $entries
+ *
+ * @return list<string>
+ */
+function flattenIgnorePatterns(array $entries): array
+{
+    $patterns = [];
+    foreach ($entries as $entry) {
+        if (is_string($entry)) {
+            $trimmed = trim($entry);
+            if ('' !== $trimmed) {
+                $patterns[] = $trimmed;
+            }
+        } elseif (is_array($entry)) {
+            array_push($patterns, ...flattenIgnorePatterns($entry));
+        }
+    }
+
+    return $patterns;
+}
+
+/**
+ * Returns config_ignore patterns matching any of the given extensions or their configs.
+ *
+ * @param list<string> $patterns
+ * @param list<string> $extensionNames
+ * @param list<string> $ownedConfigs
+ *
+ * @return list<string>
+ */
+function matchingConfigIgnore(array $patterns, array $extensionNames, array $ownedConfigs): array
+{
+    if ([] === $patterns) {
+        return [];
+    }
+
+    $matched = [];
+    foreach ($patterns as $pattern) {
+        $colon = strpos($pattern, ':');
+        $configPattern = false === $colon ? $pattern : substr($pattern, 0, $colon);
+        if ('' === $configPattern || str_starts_with($configPattern, '*')) {
+            continue;
+        }
+
+        $hit = false;
+        foreach ($extensionNames as $extName) {
+            if (str_starts_with($configPattern, $extName . '.') || fnmatch($configPattern, $extName . '.', FNM_NOESCAPE)) {
+                $hit = true;
+                break;
+            }
+        }
+
+        if (!$hit) {
+            foreach ($ownedConfigs as $configName) {
+                if (fnmatch($configPattern, $configName, FNM_NOESCAPE)) {
+                    $hit = true;
+                    break;
+                }
+            }
+        }
+
+        if ($hit) {
+            $matched[] = $pattern;
+        }
+    }
+
+    return sortedUnique($matched);
+}
+
 function main(): void
 {
     $enabled = enabledExtensions();
@@ -1182,13 +1289,17 @@ function main(): void
         }
     }
 
+    $ignorePatterns = configIgnorePatterns($enabled, $configNames);
     $contribAccessMap = contribAccess($contribByExt);
     foreach ($extensions['contrib'] as &$project) {
         $projectName = is_string($project['project'] ?? null) ? $project['project'] : '';
         $projectExtensions = array_values(array_filter(is_array($project['extensions'] ?? null) ? $project['extensions'] : [], is_string(...)));
-        $project['config_entities'] = $discoveredEntities['contrib'][$projectName] ?? [];
-        $project['configs'] = contribSimpleConfigs($projectExtensions, $enabled, $configNames, $coveredConfigs);
+        $projectEntities = $discoveredEntities['contrib'][$projectName] ?? [];
+        $projectConfigs = contribSimpleConfigs($projectExtensions, $enabled, $configNames, $coveredConfigs);
+        $project['config_entities'] = $projectEntities;
+        $project['configs'] = $projectConfigs;
         $project['access'] = $contribAccessMap[$projectName] ?? ['hooks' => [], 'access_checks' => [], 'auth_providers' => []];
+        $project['config_ignore'] = matchingConfigIgnore($ignorePatterns, $projectExtensions, [...array_column($projectEntities, 'config'), ...array_column($projectConfigs, 'name')]);
     }
 
     unset($project);
@@ -1196,7 +1307,10 @@ function main(): void
     $custom = customCode($customNames);
     foreach ($custom as &$entry) {
         $name = is_string($entry['name'] ?? null) ? $entry['name'] : '';
-        $entry['config_entities'] = $discoveredEntities['custom'][$name] ?? [];
+        $customEntities = $discoveredEntities['custom'][$name] ?? [];
+        $customConfigs = '' === $name ? [] : array_values(array_filter($configNames, static fn(string $configName): bool => str_starts_with($configName, $name . '.')));
+        $entry['config_entities'] = $customEntities;
+        $entry['config_ignore'] = matchingConfigIgnore($ignorePatterns, '' !== $name ? [$name] : [], [...array_column($customEntities, 'config'), ...$customConfigs]);
     }
 
     unset($entry);
