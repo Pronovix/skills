@@ -1,39 +1,67 @@
 ---
 name: drupal-spec-feature
-description: Reverse-engineer a Drupal feature into a canonical specification (docs/features/{feature-slug}.md).
+description: Reverse-engineer a Drupal feature from a booted site and catalog into a canonical specification (docs/features/{feature-slug}.md).
 disable-model-invocation: true
-compatibility: Requires PHP 8.3+ and Drupal 11.4+.
+compatibility: Requires PHP 8.3+, Drupal 11.4+, and Drush.
 ---
 
 Reverse-engineer a single Drupal capability into a canonical feature specification at `docs/features/{feature-slug}.md` (or a user-supplied path). Treat the Drupal application as **read-only**.
 
 Requires the `grilling` skill. If it is not available, stop and tell the user to install it (`npx skills add mattpocock/skills@grilling`).
 
+`{skill-dir}` is the folder of this `SKILL.md`. The bundled scripts are in `{skill-dir}/scripts/`.
+
+The booted site is **ground truth**: Drupal lists the extensions, entities, fields, routes, permissions, hooks, plugins, services, and active configuration. `INDEX.md`, an existing `{feature-slug}.md`, in-repo `README`s, and externally supplied context (direct input, MCP) are **claims** to verify against it.
+
 ## Steps
 
-1. **Reconnaissance**: Read `docs/features/INDEX.md` and the target `docs/features/{feature-slug}.md` (when present) to baseline the shared **Domain Glossary**, **Personas & Actors**, **discovery footprint**, and previously settled specification decisions. Treat executable code, config sync, automated tests, and live `drush` state as **ground truth**, and `INDEX.md`, an existing `{feature-slug}.md`, in-repo `README`s, or externally supplied context (direct input, MCP) as **claims** to verify against it. Dispatch parallel read-only subagents scoped to the feature's footprint across four lenses, each returning a compact synthesis and flagging unmapped artifacts missed by any existing spec:
-   - **Presentation & entry points**: Routes, controllers, forms, views, blocks, Twig templates, and interactive frontend bundles.
-   - **Domain logic & integrations**: Services, domain or **disguised entities**, plugins, hooks, events, queues, state machines, and external API/IdP/webhook contracts.
-   - **Access, governance & storage**: Permissions, custom access checkers, tenant/persona resolution, InfoSec/audit telemetry channels, and `config/sync` (glob feature-matching filenames before content grep) or live `drush` schema/configuration.
-   - **Verification seams**: Existing Unit, Kernel, Functional, and FunctionalJavascript tests covering the feature, plus untested behavioral paths.
+1. **Inventory and baseline**: Bind `{index}` (user-supplied catalog path, else `docs/features/INDEX.md`), `{feature}` (the target feature slug), and `{state}` (`.discover-state.json` in the folder of `{index}`). Bind `{temp}` (a temporary folder outside the repository: user option, else `$TMPDIR` or `/tmp` with a unique subfolder, else ask the user). Bind `{drush}` from the first available source: user option, project wrapper (`ddev drush`, `lando drush`, or a `composer.json` script), `vendor/bin/drush`, `drush` on `PATH`, or ask the user.
 
-   **Completion criterion**: All four lenses have returned syntheses tracing the feature end-to-end across entry points, domain logic, storage/config, access/telemetry, and existing tests, with every claim from `INDEX.md`, `{feature-slug}.md`, `README`s, or external inputs verified against ground truth or flagged as **drift**.
+   Run the inventory from the project root and save it to `{temp}/inventory.json`:
 
-2. **Synthesize the feature model**: Translate the verified reconnaissance findings using the [Reference](#reference) rubrics into a draft specification model:
+   ```bash
+   {drush} php:script {skill-dir}/scripts/inventory.php > {temp}/inventory.json
+   ```
+
+   When Drush runs in a container that cannot read `{skill-dir}`, pipe the script without its `<?php` line: `tail -n +2 {skill-dir}/scripts/inventory.php | {drush} php:script - > {temp}/inventory.json`. If the site does not boot, stop and tell the user to install a local site from committed config (for example `{drush} site:install --existing-config`). The site needs no content.
+
+   Run the slicer summary from the project root and save it to `{temp}/summary.json` (pass `--state={state}` when `{state}` exists):
+
+   ```bash
+   php {skill-dir}/scripts/slice.php --index={index} --feature={feature} [--state={state}] --summary < {temp}/inventory.json > {temp}/summary.json
+   ```
+
+   If `{index}` is missing or `slice.php` exits `1` because `{feature}` is missing from `{index}`, stop and tell the user to run `drupal-discover-features` first.
+
+   Check `config_drift` in `{temp}/inventory.json`. When `config_drift` is non-null and any of `only_active`, `only_sync`, or `different` is non-empty, show the config names and ask the user in **ASD-STE100 Simplified Technical English** whether to continue (because the specification will reflect the local site, not the committed config). Stop when the user says no.
+
+   Read `{index}`, any existing `docs/features/{feature-slug}.md` (update mode), in-repo `README`s, and external inputs directly to collect the baseline **claims**, **Domain Glossary**, **Personas & Actors**, and **discovery footprint**.
+
+   **Completion criterion**: `inventory.php` and `slice.php --summary` exited `0`; `{temp}/inventory.json` and `{temp}/summary.json` exist in `{temp}`; `{index}` contains `{feature}`; any `config_drift` was confirmed by the user after a question in ASD-STE100; and baseline claims, glossary, personas, and footprint are collected.
+
+2. **Sliced reconnaissance**: Read [LENSES.md](LENSES.md) and execute its slicing, dispatch (or inline sequential fallback), verification, handoff merge, and retry protocol against `{temp}/inventory.json` and `{temp}/summary.json`.
+
+   **Completion criterion**: [LENSES.md](LENSES.md)'s completion criterion is satisfied.
+
+3. **Synthesize and grill**: Translate the verified findings using the [Reference](#reference) rubrics into a draft feature model:
    - The end-to-end **value loop** and user stories across all four persona dimensions in **Domain Glossary** terms, promoting every **disguised entity** to its business noun.
    - Architectural and storage contracts, including **disguised entity** backing and any bundle-storage side effects.
-   - Candidate **sediment**, **drift**, and ambiguous mechanics (hardcoded fallbacks, asymmetrical permissions, missing validations, unstated `so that <benefit>` motivations) queued for grilling.
+   - Candidate **sediment**, **drift**, `config_overridden` environment-specific notes, and ambiguous mechanics (hardcoded fallbacks, asymmetrical permissions, missing validations, unstated `so that <benefit>` motivations).
    - Highest verification **seams**, existing test coverage, and untested behavioral gaps.
 
-   **Completion criterion**: Every route, service, entity/bundle, access rule, integration contract, telemetry event, and test from Step 1 is mapped to a user story, implementation decision, verification seam, out-of-scope boundary, or frontier question.
+   Use the `grilling` skill to resolve every open question before writing the specification. Ground every question and `➡️` recommendation in the synthesis: business motivation (`so that <benefit>`), intentional business rules versus defects or **sediment**, **disguised entity** side effects, **drift** between claims and ground truth, `config_overridden` environment-specific settings, invisible governance/InfoSec requirements, `Out of Scope` boundaries, any candidate footprint token removals, and target verification **seams**. In update mode (when `{feature-slug}.md` exists), preserve settled decisions and verified user-story motivations, scoping grilling to new gaps, unmapped artifacts, and **drift**.
 
-3. **Grill the user**: Use the `grilling` skill to resolve every open question before writing the specification. Ground every question and `➡️` recommendation in the Step 2 synthesis: business motivation (`so that <benefit>`) where ground truth shows only mechanics, intentional business rules versus accidental defects or **sediment**, **disguised entity** side effects, **drift** between claims and ground truth, invisible governance/InfoSec requirements, `Out of Scope` boundaries, and target verification **seams**. When updating an existing `{feature-slug}.md`, preserve verified decisions and user-story motivations, scoping the grilling frontier to newly uncovered gaps, unmapped artifacts, and **drift**.
+   **Completion criterion**: every route, service, entity/bundle, access rule, integration contract, telemetry event, and test from Step 2 is mapped; the grilling frontier is empty; and the user has confirmed business intent, intentional rules versus defects or sediment, scope boundaries, any footprint token removals, and verification seams.
 
-   **Completion criterion**: The grilling frontier is empty and the user has confirmed shared understanding of business intent, intentional rules versus defects or sediment, scope boundaries, and verification seams.
+4. **Write the specification and update the catalog**: Write `docs/features/{feature-slug}.md` (or the user-supplied path) using the [Specification template](#specification-template) in **ASD-STE100 Simplified Technical English** (treating **Domain Glossary** terms and **Personas** as approved Technical Names, and Drupal identifiers as technical names inside `Implementation Decisions` and `Testing Decisions`). Seed `Further Notes` (with confirmed quirks, disguised-entity side effects, and environment-specific `config_overridden` notes) and `Coverage Gaps`.
 
-4. **Write the specification**: Write `docs/features/{feature-slug}.md` (or the user-supplied path) using the [Specification template](#specification-template) in **ASD-STE100 Simplified Technical English** (treating **Domain Glossary** terms and **Personas** as approved Technical Names, and Drupal identifiers as technical names inside `Implementation Decisions` and `Testing Decisions`). When `docs/features/INDEX.md` exists, update the feature's entry to link to `./{feature-slug}.md` and reflect any glossary, persona, or **discovery footprint** changes settled during grilling.
+   Update `{index}` for the feature:
+   - Preserve the existing `./{feature-slug}.md` link.
+   - Apply any settled **Domain Glossary** and **Personas & Actors** updates.
+   - Update the feature's `Discovery Footprint` add-only by default in canonical backtick format (remove existing tokens only when the user explicitly confirmed removal in Step 3).
+   - Leave `{state}` (`.discover-state.json`) unchanged.
 
-   **Completion criterion**: The specification file exists on disk with all seven template sections written in **ASD-STE100**, `Problem Statement`, `Solution`, and `User Stories` restricted to pure domain vocabulary, every state machine or moderation workflow diagrammed in Mermaid with its states, triggers, and guard conditions, every multi-actor integration flow diagrammed in Mermaid with its actors, payloads/events, and failure paths, every Mermaid diagram parses cleanly (verified via the repo's Mermaid check when present), and `docs/features/INDEX.md` (when present) linked to `./{feature-slug}.md` with aligned glossary, persona, and footprint entries.
+   **Completion criterion**: the specification file exists on disk with all seven template sections written in **ASD-STE100**; `Problem Statement`, `Solution`, and `User Stories` restricted to pure domain vocabulary; every state machine or moderation workflow diagrammed in Mermaid with its states, triggers, and guard conditions; every multi-actor integration flow diagrammed in Mermaid with its actors, payloads/events, and failure paths; every Mermaid diagram parses cleanly (verified via the repo's Mermaid check when present); `Further Notes` and `Coverage Gaps` are seeded; `{index}` preserves the `./{feature-slug}.md` link with aligned glossary, persona, and canonical backtick footprint entries (add-only unless removal was explicitly confirmed); and `{state}` is unchanged.
 
 ## Reference
 
