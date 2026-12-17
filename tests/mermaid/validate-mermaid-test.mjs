@@ -353,3 +353,130 @@ test('infers diagram type past YAML frontmatter when a block fails', () => {
     assert.match(res.stderr, /block 1, stateDiagram-v2/);
   });
 });
+
+test('validates HTML file with entity-encoded <pre class="mermaid"> blocks and ignores non-mermaid <pre>', () => {
+  withTempDir((dir) => {
+    const htmlPath = path.join(dir, 'audit-report.html');
+    fs.writeFileSync(
+      htmlPath,
+      [
+        '<!doctype html>',
+        '<html lang="en">',
+        '<body>',
+        '  <pre class="language-php">echo "not mermaid {{{";</pre>',
+        '  <!-- <pre class="mermaid">flowchart TD\n  A --> --> B</pre> -->',
+        '  <pre class="mermaid">',
+        '    flowchart LR',
+        '      A[&quot;Input &lt; 10&quot;] --&gt; B[Valid &amp; Clean]',
+        '  </pre>',
+        '  <pre id="seq" class=\'mermaid extra-class\'>',
+        '    sequenceDiagram',
+        '      Alice-&gt;&gt;Bob: Hi &amp; bye',
+        '  </pre>',
+        '</body>',
+        '</html>',
+        '',
+      ].join('\n'),
+    );
+
+    const res = runValidator([htmlPath]);
+    assert.equal(res.status, 0, `Expected exit 0, got ${res.status}\nstderr: ${res.stderr}\nstdout: ${res.stdout}`);
+    assert.match(res.stdout, /2 Mermaid blocks/i);
+  });
+});
+
+test('exits cleanly on HTML file with no Mermaid blocks', () => {
+  withTempDir((dir) => {
+    const htmlPath = path.join(dir, 'empty-report.html');
+    fs.writeFileSync(
+      htmlPath,
+      [
+        '<!doctype html>',
+        '<html><body>',
+        '  <h1>Audit Report</h1>',
+        '  <pre><code>SELECT * FROM users;</code></pre>',
+        '</body></html>',
+        '',
+      ].join('\n'),
+    );
+
+    const res = runValidator([htmlPath]);
+    assert.equal(res.status, 0, `Expected exit 0, got ${res.status}\nstderr: ${res.stderr}\nstdout: ${res.stdout}`);
+    assert.match(res.stdout, /0 Mermaid blocks/i);
+  });
+});
+
+test('reports diagnostics and exits non-zero on invalid HTML <pre class="mermaid"> block', () => {
+  withTempDir((dir) => {
+    const htmlPath = path.join(dir, 'broken-report.html');
+    fs.writeFileSync(
+      htmlPath,
+      [
+        '<!doctype html>',
+        '<html><body>',
+        '  <pre class="mermaid">',
+        '    flowchart TD',
+        '      A --&gt; --&gt; B',
+        '  </pre>',
+        '</body></html>',
+        '',
+      ].join('\n'),
+    );
+
+    const res = runValidator([htmlPath]);
+    assert.notEqual(res.status, 0, 'Expected non-zero exit code');
+    assert.match(res.stderr, /broken-report\.html:3 \(block 1, flowchart\)/);
+    assert.match(res.stderr, /Error at line|Expected/i);
+    assert.match(res.stderr, /1 of 1 Mermaid block failed/i);
+  });
+});
+
+test('reports all failing blocks across multiple HTML blocks and mixed Markdown/HTML files without stopping on first error', () => {
+  withTempDir((dir) => {
+    const htmlPath = path.join(dir, 'mixed-report.html');
+    const mdPath = path.join(dir, 'notes.md');
+
+    fs.writeFileSync(
+      htmlPath,
+      [
+        '<!doctype html>',
+        '<html><body>',
+        '  <pre class="mermaid">',
+        '    flowchart TD',
+        '      A --&gt; --&gt; B',
+        '  </pre>',
+        '  <pre class="mermaid">',
+        '    flowchart LR',
+        '      X --&gt; Y',
+        '  </pre>',
+        '  <pre class="mermaid">',
+        '    stateDiagram-v2',
+        '      [*] --&gt;',
+        '  </pre>',
+        '</body></html>',
+        '',
+      ].join('\n'),
+    );
+
+    fs.writeFileSync(
+      mdPath,
+      [
+        '# Notes',
+        '',
+        '```mermaid',
+        'sequenceDiagram',
+        '  Alice ->->-> Bob: broken',
+        '```',
+        '',
+      ].join('\n'),
+    );
+
+    const res = runValidator([htmlPath, mdPath]);
+    assert.notEqual(res.status, 0, 'Expected non-zero exit code');
+    assert.match(res.stderr, /mixed-report\.html:3 \(block 1, flowchart\)/);
+    assert.match(res.stdout, /mixed-report\.html:7 \(block 2, flowchart/);
+    assert.match(res.stderr, /mixed-report\.html:11 \(block 3, stateDiagram-v2\)/);
+    assert.match(res.stderr, /notes\.md:3 \(block 1, sequenceDiagram\)/);
+    assert.match(res.stderr, /3 of 4 Mermaid blocks failed/i);
+  });
+});

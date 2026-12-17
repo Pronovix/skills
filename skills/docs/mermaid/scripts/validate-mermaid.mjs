@@ -24,7 +24,7 @@ function printUsage() {
     [
       'Usage: node validate-mermaid.mjs [--cache-dir <dir>] <file...>',
       '',
-      'Validates fenced Mermaid blocks in Markdown files using official mermaid.parse().',
+      'Validates Mermaid blocks in Markdown and HTML files using official mermaid.parse().',
       '',
       'Options:',
       '  --cache-dir <dir>  Override the isolated dependency cache directory',
@@ -163,7 +163,7 @@ function ensureDependencies(cacheDir) {
   return safeCacheDir;
 }
 
-async function loadMermaid(cacheDir) {
+async function loadValidatorRuntime(cacheDir) {
   const req = createRequire(path.join(cacheDir, 'noop.js'));
   const jsdomEntry = req.resolve('jsdom');
   const mermaidEntry = req.resolve('mermaid');
@@ -180,7 +180,29 @@ async function loadMermaid(cacheDir) {
   const mermaidMod = await import(pathToFileURL(mermaidEntry).href);
   const mermaid = mermaidMod.default;
   mermaid.initialize({ startOnLoad: false });
-  return mermaid;
+  return { mermaid, JSDOM };
+}
+
+function isHtmlFile(filePath) {
+  const ext = path.extname(filePath).toLowerCase();
+  return ext === '.html' || ext === '.htm';
+}
+
+function extractHtmlMermaidBlocks(content, JSDOM) {
+  const dom = new JSDOM(content, { includeNodeLocations: true });
+  const elements = dom.window.document.querySelectorAll('pre.mermaid');
+  const blocks = [];
+
+  for (const element of elements) {
+    const location = dom.nodeLocation(element);
+    blocks.push({
+      index: blocks.length + 1,
+      line: location ? location.startLine : 1,
+      source: element.textContent ?? '',
+    });
+  }
+
+  return blocks;
 }
 
 function extractMarkdownMermaidBlocks(content) {
@@ -297,9 +319,10 @@ async function main() {
       : resolveDefaultCacheDir());
 
   let mermaid;
+  let JSDOM;
   try {
     const safeCacheDir = ensureDependencies(cacheDirRaw);
-    mermaid = await loadMermaid(safeCacheDir);
+    ({ mermaid, JSDOM } = await loadValidatorRuntime(safeCacheDir));
   } catch (err) {
     process.stderr.write(`Error: Failed to prepare Mermaid validator cache: ${err.message}\n`);
     process.exitCode = 1;
@@ -320,7 +343,9 @@ async function main() {
       continue;
     }
 
-    const blocks = extractMarkdownMermaidBlocks(content);
+    const blocks = isHtmlFile(filePath)
+      ? extractHtmlMermaidBlocks(content, JSDOM)
+      : extractMarkdownMermaidBlocks(content);
     if (blocks.length === 0) {
       process.stdout.write(`OK: ${filePath} (0 Mermaid blocks)\n`);
       continue;
