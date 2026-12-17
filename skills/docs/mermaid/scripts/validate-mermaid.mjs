@@ -131,6 +131,22 @@ function readInstalledVersion(cacheDir, pkgName) {
   }
 }
 
+function npmInvocation() {
+  const isWindows = process.platform === 'win32';
+  const npmBin = isWindows ? 'npm.cmd' : 'npm';
+  const nodeDir = path.dirname(process.execPath);
+  const siblingNpm = path.join(nodeDir, npmBin);
+  const pathKey = Object.keys(process.env).find((key) => key.toLowerCase() === 'path') ?? 'PATH';
+  const currentPath = process.env[pathKey] ?? '';
+  // Prepend nodeDir to PATH so npm's `#!/usr/bin/env node` and Windows cmd.exe resolve the paired toolchain.
+  const env = {
+    ...process.env,
+    [pathKey]: currentPath ? `${nodeDir}${path.delimiter}${currentPath}` : nodeDir,
+  };
+  const cmd = !isWindows && fs.existsSync(siblingNpm) ? siblingNpm : npmBin;
+  return { cmd, env, shell: isWindows };
+}
+
 function ensureDependencies(cacheDir) {
   const safeCacheDir = ensureSafeCacheDir(cacheDir);
 
@@ -142,9 +158,9 @@ function ensureDependencies(cacheDir) {
     if (!fs.existsSync(manifestPath)) {
       fs.writeFileSync(manifestPath, JSON.stringify({ private: true }, null, 2) + '\n', { mode: 0o600 });
     }
-    const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+    const { cmd, env, shell } = npmInvocation();
     execFileSync(
-      npmCmd,
+      cmd,
       [
         'install',
         '--prefix',
@@ -157,8 +173,9 @@ function ensureDependencies(cacheDir) {
       ],
       {
         cwd: safeCacheDir,
+        env,
         stdio: ['ignore', 'pipe', 'pipe'],
-        shell: process.platform === 'win32',
+        shell,
       },
     );
   }
