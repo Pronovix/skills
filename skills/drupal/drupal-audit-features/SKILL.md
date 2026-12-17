@@ -9,6 +9,8 @@ Audit a Drupal project for security vulnerabilities, logic and state defects, an
 
 Requires the `grilling` skill. If it is not available, stop and tell the user to install it (`npx skills add mattpocock/skills@grilling`).
 
+Requires the `mermaid` skill. If it is not available, stop and tell the user to install it (`npx skills add Pronovix/skills@mermaid`).
+
 ## Steps
 
 1. **Scope & runner discovery**: Read `docs/features/INDEX.md` to load the **Domain Glossary**, **Personas & Actors**, and **High-Value Features** with their **discovery footprints**:
@@ -34,9 +36,13 @@ Requires the `grilling` skill. If it is not available, stop and tell the user to
 
    **Completion criterion**: The intent **frontier** is empty, confirmed intentional rules are recorded in `docs/features/{feature-slug}.md` in **ASD-STE100** and removed from the candidate list, and only verified defects, vulnerabilities, and **drift** remain.
 
-4. **Present findings as an HTML report**: Write a self-contained visual HTML report in **ASD-STE100** to `<tmpdir>/feature-audit-<timestamp>.html` (resolving `<tmpdir>` from `$TMPDIR` or `/tmp`), open it for the user (`xdg-open`, `open`, or `start` when available), and print its absolute path. Follow [HTML-REPORT.md](HTML-REPORT.md) for the scaffold, card anatomy, visual medium selection, and `#top-priority` section. Ask the user: *"Which of these findings would you like to triage or remediate?"*
+4. **Present findings as an HTML report**: Bind `{report}` to `{tmpdir}/feature-audit-{timestamp}.html` (resolving `{tmpdir}` from `$TMPDIR` or `/tmp`). Write `{report}` as a self-contained visual HTML report in **ASD-STE100**, following [HTML-REPORT.md](HTML-REPORT.md) for the scaffold, card anatomy, visual medium selection, and `#top-priority` section, and authoring every `<pre class="mermaid">` block with the `mermaid` skill.
 
-   **Completion criterion**: `<tmpdir>/feature-audit-<timestamp>.html` is written in **ASD-STE100** and opened using canonical **Domain Glossary** and **Persona** terms from `INDEX.md`, every card renders its classification badges, target **seam**, and visual proof (plus a deterministic CVSS v3.1 score and vector on every `Security` card), and the user has been prompted to select a finding.
+   Before opening or presenting `{report}`, validate every `<pre class="mermaid">` block in `{report}` with the `mermaid` skill (Steps 2–3), selecting a **Repository check** only when it validates HTML `<pre class="mermaid">` blocks, and reporting any **unverified** diagrams to the user in **ASD-STE100** with the reason.
+
+   Open `{report}` for the user (`xdg-open`, `open`, or `start` when available), print its absolute path, and ask the user: *"Which of these findings would you like to triage or remediate?"*
+
+   **Completion criterion**: `{report}` is written in **ASD-STE100**; the `mermaid` skill's Step 3 completion criterion is satisfied for `{report}` before presentation (with any **unverified** report to the user in **ASD-STE100**); `{report}` is opened using canonical **Domain Glossary** and **Persona** terms from `INDEX.md`; every card renders its classification badges, target **seam**, and visual proof (plus a deterministic CVSS v3.1 score and vector on every `Security` card); and the user has been prompted to select a finding.
 
 5. **Grill, sync specs & remediate**: When the user selects findings from the report, use the `grilling` skill to walk the remediation design tree: contract boundaries, backwards compatibility, data/config migration, and target verification **seam**.
    - **Sync living specs inline**: Update `docs/features/{feature-slug}.md` in **ASD-STE100** as decisions settle—recording confirmed defects and caveats in `Further Notes` and `Coverage Gaps`, and updating `Implementation Decisions` or `User Stories` when contracts change.

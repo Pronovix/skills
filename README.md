@@ -24,7 +24,7 @@ Agent skills from Pronovix. The skills follow the [Agent Skills](https://agentsk
 
 **User** skills start only when you type their name. **Model** skills can also start automatically when the agent finds that the task matches.
 
-The three `*-features` skills work as a set: discover, then specify, then audit. They need the [`grilling`](https://github.com/mattpocock/skills) skill.
+The three `*-features` skills work as a set: discover, then specify, then audit. They need the [`grilling`](https://github.com/mattpocock/skills) skill, and `drupal-spec-feature` and `drupal-audit-features` also need the [`mermaid`](skills/docs/mermaid/SKILL.md) skill.
 
 ## Install
 
@@ -32,6 +32,7 @@ Use the [`skills`](https://github.com/vercel-labs/skills) CLI:
 
 ```bash
 npx skills add Pronovix/skills@drupal-spec-feature
+npx skills add Pronovix/skills@mermaid
 npx skills add mattpocock/skills@grilling
 ```
 

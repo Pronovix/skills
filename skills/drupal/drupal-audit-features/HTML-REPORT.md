@@ -1,6 +1,6 @@
 # HTML Audit Report Format
 
-Render the feature audit as a single self-contained HTML file in `<tmpdir>/feature-audit-<timestamp>.html` using Tailwind CSS and Mermaid from CDNs. Match the visual medium to the defect: side-by-side diagrams for flow, state, and access-chain defects, and pinpoint annotated code excerpts where a defect lives in a query, condition, cache context, or config line.
+Render the feature audit as a single self-contained HTML file in `{tmpdir}/feature-audit-{timestamp}.html` using Tailwind CSS and Mermaid from CDNs. Match the visual medium to the defect: side-by-side diagrams for flow, state, and access-chain defects, and pinpoint annotated code excerpts where a defect lives in a query, condition, cache context, or config line. Author every `<pre class="mermaid">` block to the `mermaid` skill's Authoring rules.
 
 ## Scaffold
 
@@ -68,17 +68,17 @@ Two columns side by side (`grid-cols-1 md:grid-cols-2 gap-4`):
     <div class="text-xs uppercase tracking-wider text-slate-500 mb-2">Spec Contract · Query-Level Access</div>
     <pre class="mermaid">
       flowchart LR
-        V[Views / EntityQuery] --> NG[hook_node_grants]
-        NG --> NAR[node_access table]
-        NAR --> R[Scoped API Products]
+        V["Views / EntityQuery"] --&gt; NG[hook_node_grants]
+        NG --&gt; NAR[node_access table]
+        NAR --&gt; R[Scoped API Products]
     </pre>
   </div>
   <div class="rounded-lg border border-red-200 bg-white p-4">
     <div class="text-xs uppercase tracking-wider text-red-700 mb-2">Actual Ground Truth · Listing Bypass</div>
     <pre class="mermaid">
       flowchart LR
-        V[Views / EntityQuery] -.skips hook_node_access.-> DB[(node_field_data)]
-        DB -.leaks all tenants.-> R[Unfiltered API Products]
+        V["Views / EntityQuery"] -.skips hook_node_access.-&gt; DB[(node_field_data)]
+        DB -.leaks all tenants.-&gt; R[Unfiltered API Products]
         classDef breach stroke:#dc2626,stroke-width:2px;
         class V,DB,R breach
     </pre>

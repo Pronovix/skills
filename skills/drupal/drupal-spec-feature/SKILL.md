@@ -9,6 +9,8 @@ Reverse-engineer a single Drupal capability into a canonical feature specificati
 
 Requires the `grilling` skill. If it is not available, stop and tell the user to install it (`npx skills add mattpocock/skills@grilling`).
 
+Requires the `mermaid` skill. If it is not available, stop and tell the user to install it (`npx skills add Pronovix/skills@mermaid`).
+
 `{skill-dir}` is the folder of this `SKILL.md`. The bundled scripts are in `{skill-dir}/scripts/`.
 
 The booted site is **ground truth**: Drupal lists the extensions, entities, fields, routes, permissions, hooks, plugins, services, and active configuration. `INDEX.md`, an existing `{feature-slug}.md`, in-repo `README`s, and externally supplied context (direct input, MCP) are **claims** to verify against it.
@@ -53,7 +55,9 @@ The booted site is **ground truth**: Drupal lists the extensions, entities, fiel
 
    **Completion criterion**: every route, service, entity/bundle, access rule, integration contract, telemetry event, and test from Step 2 is mapped; the grilling frontier is empty; and the user has confirmed business intent, intentional rules versus defects or sediment, scope boundaries, any footprint token removals, and verification seams.
 
-4. **Write the specification and update the catalog**: Write `docs/features/{feature-slug}.md` (or the user-supplied path) using the [Specification template](#specification-template) in **ASD-STE100 Simplified Technical English** (treating **Domain Glossary** terms and **Personas** as approved Technical Names, and Drupal identifiers as technical names inside `Implementation Decisions` and `Testing Decisions`). Seed `Further Notes` (with confirmed quirks, disguised-entity side effects, and environment-specific `config_overridden` notes) and `Coverage Gaps`.
+4. **Write the specification and update the catalog**: Write `docs/features/{feature-slug}.md` (or the user-supplied path) using the [Specification template](#specification-template) in **ASD-STE100 Simplified Technical English** (treating **Domain Glossary** terms and **Personas** as approved Technical Names, and Drupal identifiers as technical names inside `Implementation Decisions` and `Testing Decisions`), authoring every Mermaid block with the `mermaid` skill. Seed `Further Notes` (with confirmed quirks, disguised-entity side effects, and environment-specific `config_overridden` notes) and `Coverage Gaps`.
+
+   Validate every Markdown Mermaid block in the specification with the `mermaid` skill (Steps 2–3), reporting any **unverified** diagrams to the user in **ASD-STE100** with the reason.
 
    Update `{index}` for the feature:
    - Preserve the existing `./{feature-slug}.md` link.
@@ -61,7 +65,7 @@ The booted site is **ground truth**: Drupal lists the extensions, entities, fiel
    - Update the feature's `Discovery Footprint` add-only by default in canonical backtick format (remove existing tokens only when the user explicitly confirmed removal in Step 3).
    - Leave `{state}` (`.discover-state.json`) unchanged.
 
-   **Completion criterion**: the specification file exists on disk with all seven template sections written in **ASD-STE100**; `Problem Statement`, `Solution`, and `User Stories` restricted to pure domain vocabulary; every state machine or moderation workflow diagrammed in Mermaid with its states, triggers, and guard conditions; every multi-actor integration flow diagrammed in Mermaid with its actors, payloads/events, and failure paths; every Mermaid diagram parses cleanly (verified via the repo's Mermaid check when present); `Further Notes` and `Coverage Gaps` are seeded; `{index}` preserves the `./{feature-slug}.md` link with aligned glossary, persona, and canonical backtick footprint entries (add-only unless removal was explicitly confirmed); and `{state}` is unchanged.
+   **Completion criterion**: the specification file exists on disk with all seven template sections written in **ASD-STE100**; `Problem Statement`, `Solution`, and `User Stories` restricted to pure domain vocabulary; every state machine or moderation workflow diagrammed in Mermaid with its states, triggers, and guard conditions; every multi-actor integration flow diagrammed in Mermaid with its actors, payloads/events, and failure paths; the `mermaid` skill's Step 3 completion criterion is satisfied for the specification (with any **unverified** report to the user in **ASD-STE100**); `Further Notes` and `Coverage Gaps` are seeded; `{index}` preserves the `./{feature-slug}.md` link with aligned glossary, persona, and canonical backtick footprint entries (add-only unless removal was explicitly confirmed); and `{state}` is unchanged.
 
 ## Reference
 
