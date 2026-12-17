@@ -58,7 +58,7 @@ The booted site is **ground truth**: Drupal lists the extensions, entities, fiel
 
    In update mode (when `{feature-slug}.md` exists), preserve settled decisions and verified business intent, scoping grilling to new gaps, unmapped artifacts, and **drift**. Treat any existing specification whose headings do not match [Specification template](#specification-template) as outdated and rewrite it to the canonical template in Step 4.
 
-   **Completion criterion**: every route, service, entity/bundle, access rule, integration contract, telemetry event, and test from Step 2 is mapped; the grilling frontier is empty; and the user has confirmed business intent, `Key Invariants`, intentional rules versus defects or confirmed **sediment**, feature boundaries, any footprint token removals, and supported `Test Harnesses and Local Doubles`.
+   **Completion criterion**: every route, service, entity/bundle, lifecycle, access rule, integration contract, telemetry event, and test from Step 2 is mapped; the grilling frontier is empty; and the user has confirmed business intent, `Key Invariants`, intentional rules versus defects or confirmed **sediment**, feature boundaries, any footprint token removals, and supported `Test Harnesses and Local Doubles`.
 
 4. **Write the specification and update the catalog**: Write `docs/features/{feature-slug}.md` (or the user-supplied path) using the [Specification template](#specification-template) in **ASD-STE100 Simplified Technical English** (treating **Domain Glossary** terms and **Personas** as approved Technical Names, and code identifiers as technical names outside `Overview` and `Actors and Behavior`), authoring every Mermaid block with the `mermaid` skill. Set `Verified` from `git rev-parse --short HEAD` (or `no-git` outside a Git repository), today's date (`YYYY-MM-DD`), and `config_drift` (`clean` when `config_drift` is null or empty, else `confirmed-local`). Use the relative path from the specification to `{index}` for `Catalog`.
 
@@ -141,7 +141,7 @@ Verified: `{short-commit}` on `{YYYY-MM-DD}` (`config_drift`: `{clean | confirme
 
 ### Domain Model and Storage
 
-{Entities, schemas, disguised-entity bundle backing, and storage constraints. Use Mermaid `stateDiagram-v2` only for genuine multi-state lifecycles with three or more states and Step 2 evidence for every transition, using unquoted single-clause transition labels.}
+{Entities, schemas, disguised-entity bundle backing, and storage constraints. Diagram every lifecycle with three or more states in Mermaid `stateDiagram-v2`, with Step 2 evidence for every transition and unquoted single-clause transition labels.}
 
 ### Persona and Access Resolution
 
