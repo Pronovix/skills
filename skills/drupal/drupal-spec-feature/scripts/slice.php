@@ -33,10 +33,13 @@ const USAGE = <<<'TXT'
       --slice={lens}      Print a lens slice: presentation, domain, domain:{n},
                           access, or tests.
 
-    Exit codes: 0 success, 1 unreadable file or missing feature, 2 usage error.
+    Exit codes: 0 success, 1 unreadable file, missing feature, or invalid
+                Domain Glossary table, 2 usage error.
     TXT;
 
 const DISPOSITIONS = ['plumbing', 'brochureware', 'sediment', 'local'];
+
+const GLOSSARY_COLUMNS = ['Term', 'Definition', 'Owning Feature', 'System Backing'];
 
 const GENERIC_HOOKS = [
     'cron',
@@ -366,39 +369,71 @@ function parseCatalog(string $file): array
     $personas = [];
     $features = [];
 
-    $section = '';
+    $inGlossarySection = false;
+    $glossaryLevel = 0;
+    $inFence = false;
+    /** @var list<array{line: int, text: string}> $tableRows */
+    $tableRows = [];
     /** @var ?array{slug: string, title: string, business_value: string, personas_served: list<string>, footprint: list<string>} $currentFeature */
     $currentFeature = null;
 
-    foreach ($lines as $line) {
+    $flushTable = static function () use (&$tableRows, &$glossary, &$inGlossarySection, $file): void {
+        if ([] === $tableRows) {
+            return;
+        }
+
+        array_push($glossary, ...glossaryEntriesFromTable($tableRows, $inGlossarySection, $file));
+        $tableRows = [];
+    };
+
+    foreach ($lines as $index => $line) {
+        $lineNumber = $index + 1;
         $trimmed = trim($line);
 
-        if (1 === preg_match('/^##\s+(.+)$/', $trimmed, $m)) {
-            if (null !== $currentFeature) {
-                $features[$currentFeature['slug']] = $currentFeature;
-                $currentFeature = null;
-            }
-
-            $section = strtolower(trim($m[1]));
+        if (str_starts_with($trimmed, '```') || str_starts_with($trimmed, '~~~')) {
+            $flushTable();
+            $inFence = !$inFence;
 
             continue;
         }
 
-        if (1 === preg_match('/^###\s+(.+)$/', $trimmed, $m)) {
-            if (null !== $currentFeature) {
-                $features[$currentFeature['slug']] = $currentFeature;
-                $currentFeature = null;
+        if ($inFence) {
+            continue;
+        }
+
+        if (str_starts_with($trimmed, '|')) {
+            $tableRows[] = ['line' => $lineNumber, 'text' => $line];
+
+            continue;
+        }
+
+        $flushTable();
+
+        if (1 === preg_match('/^(#{1,6})\s+(.+?)\s*$/', $trimmed, $headingMatch)) {
+            $level = strlen($headingMatch[1]);
+            $headingText = trim($headingMatch[2], "# \t");
+            if (0 === strcasecmp($headingText, 'Domain Glossary')) {
+                $inGlossarySection = true;
+                $glossaryLevel = $level;
+            } elseif ($inGlossarySection && $level <= $glossaryLevel) {
+                $inGlossarySection = false;
             }
 
-            $heading = trim($m[1]);
-            if (1 === preg_match('/\[([^\]]+)\]\(\.\/([^)#\s]+)\.md(?:#[^)]*)?\)/', $heading, $fm)) {
-                $currentFeature = [
-                    'slug' => $fm[2],
-                    'title' => trim($fm[1]),
-                    'business_value' => '',
-                    'personas_served' => [],
-                    'footprint' => [],
-                ];
+            if (2 === $level || 3 === $level) {
+                if (null !== $currentFeature) {
+                    $features[$currentFeature['slug']] = $currentFeature;
+                    $currentFeature = null;
+                }
+
+                if (3 === $level && 1 === preg_match('/\[([^\]]+)\]\(\.\/([^)#\s]+)\.md(?:#[^)]*)?\)/', $headingText, $fm)) {
+                    $currentFeature = [
+                        'slug' => $fm[2],
+                        'title' => trim($fm[1]),
+                        'business_value' => '',
+                        'personas_served' => [],
+                        'footprint' => [],
+                    ];
+                }
             }
 
             continue;
@@ -417,29 +452,6 @@ function parseCatalog(string $file): array
             continue;
         }
 
-        if (str_starts_with($trimmed, '|') && ('' === $section || str_contains($section, 'glossary'))) {
-            $cells = array_map(trim(...), explode('|', trim($trimmed, " \t|")));
-            if (count($cells) >= 3) {
-                $termRaw = $cells[0];
-                if ('Term' === $termRaw || 1 === preg_match('/^:?-{2,}:?$/', $termRaw)) {
-                    continue;
-                }
-
-                $term = trim($termRaw, "* \t");
-                $backing = $cells[2];
-                if ('' !== $term) {
-                    $glossary[] = [
-                        'term' => $term,
-                        'definition' => $cells[1],
-                        'system_backing' => $backing,
-                        'tokens' => extractTokens($backing),
-                    ];
-                }
-            }
-
-            continue;
-        }
-
         if (1 === preg_match('/^-\s+\*\*([^*]+)\*\*:\s*(.+)$/', $trimmed, $pm)) {
             $name = trim($pm[1]);
             $pos = strpos($pm[2], 'System representation');
@@ -453,6 +465,8 @@ function parseCatalog(string $file): array
         }
     }
 
+    $flushTable();
+
     if (null !== $currentFeature) {
         $features[$currentFeature['slug']] = $currentFeature;
     }
@@ -462,6 +476,103 @@ function parseCatalog(string $file): array
         'personas' => $personas,
         'features' => $features,
     ];
+}
+
+/**
+ * Validates and parses a Domain Glossary table by header name (mirrors
+ * drupal-discover-features/scripts/frontier.php glossaryTableSpans). Non-glossary
+ * tables are ignored. `Owning Feature` is validated for presence only.
+ *
+ * @param non-empty-list<array{line: int, text: string}> $tableRows
+ *
+ * @return list<array{term: string, definition: string, system_backing: string, tokens: list<string>}>
+ */
+function glossaryEntriesFromTable(array $tableRows, bool $inGlossarySection, string $file): array
+{
+    $rows = array_map(
+        static fn(array $row): array => ['line' => $row['line'], 'cells' => parseTableRow($row['text'])],
+        $tableRows,
+    );
+    $headers = $rows[0]['cells'];
+    $isGlossary = $inGlossarySection || (in_array('Term', $headers, true) && in_array('System Backing', $headers, true));
+    if (!$isGlossary) {
+        return [];
+    }
+
+    $missing = array_values(array_diff(GLOSSARY_COLUMNS, $headers));
+    if ([] !== $missing) {
+        throw new RuntimeException('Domain Glossary table in ' . $file . ' is missing required column(s): ' . implode(', ', $missing) . '. Expected: ' . implode(', ', GLOSSARY_COLUMNS) . '.');
+    }
+
+    $termIndex = array_search('Term', $headers, true);
+    $definitionIndex = array_search('Definition', $headers, true);
+    $backingIndex = array_search('System Backing', $headers, true);
+    assert(is_int($termIndex) && is_int($definitionIndex) && is_int($backingIndex));
+
+    $expectedColumns = count($headers);
+    $entries = [];
+    foreach (array_slice($rows, 1) as $row) {
+        $cells = $row['cells'];
+        if (count($cells) !== $expectedColumns) {
+            throw new RuntimeException(sprintf(
+                'Domain Glossary table row at line %d in %s has %d column(s), expected %d.',
+                $row['line'],
+                $file,
+                count($cells),
+                $expectedColumns,
+            ));
+        }
+
+        if (isSeparatorRow($cells)) {
+            continue;
+        }
+
+        $term = trim($cells[$termIndex], "* \t");
+        $backing = $cells[$backingIndex];
+        if ('' !== $term) {
+            $entries[] = [
+                'term' => $term,
+                'definition' => $cells[$definitionIndex],
+                'system_backing' => $backing,
+                'tokens' => extractTokens($backing),
+            ];
+        }
+    }
+
+    return $entries;
+}
+
+/**
+ * @return list<string>
+ */
+function parseTableRow(string $line): array
+{
+    $trimmed = trim($line);
+    if (str_starts_with($trimmed, '|')) {
+        $trimmed = substr($trimmed, 1);
+    }
+
+    if (str_ends_with($trimmed, '|') && !str_ends_with($trimmed, '\|')) {
+        $trimmed = substr($trimmed, 0, -1);
+    }
+
+    $cells = preg_split('/(?<!\\\\)\|/', $trimmed);
+
+    return array_map(trim(...), false === $cells ? [] : $cells);
+}
+
+/**
+ * @param list<string> $cells
+ */
+function isSeparatorRow(array $cells): bool
+{
+    foreach ($cells as $cell) {
+        if (1 !== preg_match('/^:?-+:?$/', $cell)) {
+            return false;
+        }
+    }
+
+    return true;
 }
 
 /**
