@@ -850,6 +850,79 @@ $tests['supports cross-cutting contrib/config-only value loops without custom mo
     }
 };
 
+$tests['summary passes config_drift through verbatim as final key and falls back to null'] = static function (): void {
+    $index = write('INDEX_SUMMARY_DRIFT.md', CATALOG);
+
+    // Default fixture: three-key config_drift object, final key after batches.
+    $defaultSummary = slice(['--index=' . $index, '--feature=partner-api', '--summary']);
+    $keys = array_keys($defaultSummary);
+    same('config_drift', $keys[count($keys) - 1], 'config_drift is the final key in --summary');
+    same('batches', $keys[count($keys) - 2], 'config_drift immediately follows batches');
+    same(['only_active' => [], 'only_sync' => [], 'different' => []], at($defaultSummary, 'config_drift'), 'default fixture passes three-key config_drift');
+
+    // Populated drift including collection-prefixed names passes through verbatim.
+    $populatedDrift = [
+        'only_active' => ['system.site', 'language.fr:system.site'],
+        'only_sync' => ['views.view.archive'],
+        'different' => ['language.de:node.type.api_product', 'user.role.partner'],
+    ];
+    $inventoryPopulated = loadInventory();
+    $inventoryPopulated['config_drift'] = $populatedDrift;
+    $populatedSummary = slice(
+        ['--index=' . $index, '--feature=partner-api', '--summary'],
+        json_encode($inventoryPopulated, JSON_THROW_ON_ERROR),
+    );
+    same($populatedDrift, at($populatedSummary, 'config_drift'), 'populated config_drift passes through verbatim');
+
+    // Explicit null.
+    $inventoryNull = loadInventory();
+    $inventoryNull['config_drift'] = null;
+    $nullSummary = slice(
+        ['--index=' . $index, '--feature=partner-api', '--summary'],
+        json_encode($inventoryNull, JSON_THROW_ON_ERROR),
+    );
+    same(true, array_key_exists('config_drift', $nullSummary), 'explicit null keeps config_drift key present');
+    same(null, $nullSummary['config_drift'], 'explicit null preserves null value');
+
+    // Omitted key.
+    $inventoryOmitted = loadInventory();
+    unset($inventoryOmitted['config_drift']);
+    $omittedSummary = slice(
+        ['--index=' . $index, '--feature=partner-api', '--summary'],
+        json_encode($inventoryOmitted, JSON_THROW_ON_ERROR),
+    );
+    same(true, array_key_exists('config_drift', $omittedSummary), 'omitted config_drift still reports key present');
+    same(null, $omittedSummary['config_drift'], 'omitted config_drift falls back to null');
+};
+
+$tests['access slice passes governance.config_drift through and falls back to null'] = static function (): void {
+    $index = write('INDEX_ACCESS_DRIFT.md', CATALOG);
+
+    // Explicit null.
+    $inventoryNull = loadInventory();
+    $inventoryNull['config_drift'] = null;
+    $nullAccess = slice(
+        ['--index=' . $index, '--feature=partner-api', '--slice=access'],
+        json_encode($inventoryNull, JSON_THROW_ON_ERROR),
+    );
+    $nullGov = at($nullAccess, 'governance');
+    assert(is_array($nullGov));
+    same(true, array_key_exists('config_drift', $nullGov), 'explicit null keeps governance.config_drift key present');
+    same(null, $nullGov['config_drift'], 'explicit null preserves null value in governance.config_drift');
+
+    // Omitted key.
+    $inventoryOmitted = loadInventory();
+    unset($inventoryOmitted['config_drift']);
+    $omittedAccess = slice(
+        ['--index=' . $index, '--feature=partner-api', '--slice=access'],
+        json_encode($inventoryOmitted, JSON_THROW_ON_ERROR),
+    );
+    $omittedGov = at($omittedAccess, 'governance');
+    assert(is_array($omittedGov));
+    same(true, array_key_exists('config_drift', $omittedGov), 'omitted config_drift keeps governance.config_drift key present');
+    same(null, $omittedGov['config_drift'], 'omitted config_drift falls back to null in governance.config_drift');
+};
+
 $failures = 0;
 foreach ($tests as $name => $test) {
     try {

@@ -337,6 +337,7 @@ function main(array $argv): int
         'batches' => [
             'domain' => $domainBatches,
         ],
+        'config_drift' => $inventory['config_drift'] ?? null,
     ];
 
     echo encode($report), "\n";
@@ -2216,7 +2217,7 @@ function buildAccessSlice(array $inventory, array $featureContext, array $expand
         'governance' => [
             'config_ignore' => $configIgnore,
             'config_splits' => listOf($inventory['config_splits'] ?? []),
-            'config_drift' => $inventory['config_drift'] ?? ['only_active' => [], 'only_sync' => []],
+            'config_drift' => $inventory['config_drift'] ?? null,
             'excluded_hits' => $excludedHits,
         ],
     ];
