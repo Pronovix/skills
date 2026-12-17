@@ -25,8 +25,11 @@ const USAGE = <<<'TXT'
 
     Options:
       --index={path}      The feature catalog (INDEX.md). Its backtick tokens in the System
-                          Backing, System representation, and Discovery Footprint fields map
-                          items. A missing file is an empty catalog.
+                          Backing column of the 4-column Domain Glossary table (Term,
+                          Definition, Owning Feature, System Backing) and in the System
+                          representation and Discovery Footprint fields map items. A
+                          missing file is an empty catalog. Missing glossary columns or
+                          mismatched row column counts exit 1.
       --state={path}      The discovery state file (.discover-state.json). A missing file
                           has no exclusions.
       --batch-size={n}    The maximum custom extensions or contrib projects in one batch.
@@ -76,7 +79,8 @@ const USAGE = <<<'TXT'
     TXT;
 
 const DISPOSITIONS = ['plumbing', 'brochureware', 'sediment', 'local'];
-const BACKING_FIELDS = ['System Backing', 'System representation', 'Discovery Footprint'];
+const INLINE_BACKING_FIELDS = ['System representation', 'Discovery Footprint'];
+const GLOSSARY_COLUMNS = ['Term', 'Definition', 'Owning Feature', 'System Backing'];
 
 final class UsageException extends RuntimeException {}
 
@@ -279,7 +283,8 @@ function items(array $inventory): array
 
 /**
  * The backtick tokens of the backing fields of the catalog: the System Backing column of
- * the glossary table, the System representation notes, and the Discovery Footprint lines.
+ * the Domain Glossary table, the System representation notes, and the Discovery Footprint
+ * lines.
  *
  * @return list<string>
  */
@@ -290,25 +295,68 @@ function catalogTokens(string $file): array
     }
 
     $text = readFile($file);
-    $spans = [];
+    $backingSpans = [];
     $lines = preg_split('/\R/', $text);
+    $inGlossarySection = false;
+    $glossaryLevel = 0;
+    $inFence = false;
+    /** @var list<string> $tableRows */
+    $tableRows = [];
+
     foreach (false === $lines ? [] : $lines as $line) {
-        if (str_starts_with(ltrim($line), '|')) {
-            $cells = explode('|', trim($line, " \t|"));
-            $spans[] = end($cells);
+        $trimmedLine = ltrim($line);
+        if (str_starts_with($trimmedLine, '```') || str_starts_with($trimmedLine, '~~~')) {
+            if ([] !== $tableRows) {
+                array_push($backingSpans, ...glossaryTableSpans($tableRows, $inGlossarySection, $file));
+                $tableRows = [];
+            }
+
+            $inFence = !$inFence;
+
+            continue;
         }
 
-        foreach (BACKING_FIELDS as $field) {
+        if ($inFence) {
+            continue;
+        }
+
+        if (str_starts_with($trimmedLine, '|')) {
+            $tableRows[] = $line;
+
+            continue;
+        }
+
+        if ([] !== $tableRows) {
+            array_push($backingSpans, ...glossaryTableSpans($tableRows, $inGlossarySection, $file));
+            $tableRows = [];
+        }
+
+        if (1 === preg_match('/^(#{1,6})\s+(.+?)\s*$/', $line, $headingMatch)) {
+            $level = strlen($headingMatch[1]);
+            $heading = trim($headingMatch[2], "# \t");
+            if (0 === strcasecmp($heading, 'Domain Glossary')) {
+                $inGlossarySection = true;
+                $glossaryLevel = $level;
+            } elseif ($inGlossarySection && $level <= $glossaryLevel) {
+                $inGlossarySection = false;
+            }
+        }
+
+        foreach (INLINE_BACKING_FIELDS as $field) {
             $position = strpos($line, $field);
             if (false !== $position) {
-                $spans[] = substr($line, $position + strlen($field));
+                $backingSpans[] = substr($line, $position + strlen($field));
             }
         }
     }
 
+    if ([] !== $tableRows) {
+        array_push($backingSpans, ...glossaryTableSpans($tableRows, $inGlossarySection, $file));
+    }
+
     $tokens = [];
-    foreach ($spans as $span) {
-        preg_match_all('/`([^`]+)`/', (string) $span, $matches);
+    foreach ($backingSpans as $span) {
+        preg_match_all('/`([^`]+)`/', $span, $matches);
         foreach ($matches[1] as $code) {
             $parts = preg_split('/\s*[,;]\s*|\s+/', $code);
             foreach (false === $parts ? [] : $parts as $token) {
@@ -324,6 +372,81 @@ function catalogTokens(string $file): array
     sort($tokens);
 
     return $tokens;
+}
+
+/**
+ * Validates a Markdown table when it is a Domain Glossary table and returns the
+ * System Backing cell contents. Non-glossary tables are ignored.
+ *
+ * @param list<string> $tableRows
+ *
+ * @return list<string>
+ */
+function glossaryTableSpans(array $tableRows, bool $inGlossarySection, string $file): array
+{
+    $rows = array_map(parseTableRow(...), $tableRows);
+    $headers = $rows[0];
+    $isGlossary = $inGlossarySection || (in_array('Term', $headers, true) && in_array('System Backing', $headers, true));
+    if (!$isGlossary) {
+        return [];
+    }
+
+    $missing = array_values(array_diff(GLOSSARY_COLUMNS, $headers));
+    if ([] !== $missing) {
+        throw new RuntimeException('Domain Glossary table in ' . $file . ' is missing required column(s): ' . implode(', ', $missing) . '. Expected: ' . implode(', ', GLOSSARY_COLUMNS) . '.');
+    }
+
+    $backingIndex = array_search('System Backing', $headers, true);
+    assert(is_int($backingIndex));
+
+    $expectedColumns = count($headers);
+    $spans = [];
+    foreach (array_slice($rows, 1) as $row) {
+        if (count($row) !== $expectedColumns) {
+            throw new RuntimeException('Domain Glossary table row in ' . $file . ' has ' . count($row) . ' column(s), expected ' . $expectedColumns . '.');
+        }
+
+        if (isSeparatorRow($row)) {
+            continue;
+        }
+
+        $spans[] = $row[$backingIndex];
+    }
+
+    return $spans;
+}
+
+/**
+ * @return list<string>
+ */
+function parseTableRow(string $line): array
+{
+    $trimmed = trim($line);
+    if (str_starts_with($trimmed, '|')) {
+        $trimmed = substr($trimmed, 1);
+    }
+
+    if (str_ends_with($trimmed, '|') && !str_ends_with($trimmed, '\|')) {
+        $trimmed = substr($trimmed, 0, -1);
+    }
+
+    $cells = preg_split('/(?<!\\\\)\|/', $trimmed);
+
+    return array_map(trim(...), false === $cells ? [] : $cells);
+}
+
+/**
+ * @param list<string> $cells
+ */
+function isSeparatorRow(array $cells): bool
+{
+    foreach ($cells as $cell) {
+        if (1 !== preg_match('/^:?-+:?$/', $cell)) {
+            return false;
+        }
+    }
+
+    return true;
 }
 
 /**

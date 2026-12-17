@@ -461,14 +461,14 @@ $tests['parity check: flat token splitting and wildcard matching match frontier.
     $fullIndex = write('FULL_INDEX.md', <<<'MD'
         # Product Feature Catalog
 
-        | Term | Definition | System Backing |
-        |:-----|:-----------|:---------------|
-        | **API Product** | A product. | `node.type.api_product` |
-        | **Subscription** | A plan. | `acme_subscription`, `acme_api.type.*` |
-        | **Sync Log** | A sync log. | `acme_sync_log` |
-        | **Gadget** | ECK gadget. | `eck.eck_type.thing.gadget` |
-        | **CTA** | Paragraph CTA. | `paragraphs.paragraphs_type.cta` |
-        | **Region** | Taxonomy region. | `taxonomy.vocabulary.regions` |
+        | Term | Definition | Owning Feature | System Backing |
+        |:-----|:-----------|:---------------|:---------------|
+        | **API Product** | A product. | [Partner API](./partner-api.md) | `node.type.api_product` |
+        | **Subscription** | A plan. | [Partner API](./partner-api.md) | `acme_subscription`, `acme_api.type.*` |
+        | **Sync Log** | A sync log. | [Partner API](./partner-api.md) | `acme_sync_log` |
+        | **Gadget** | ECK gadget. | [Partner API](./partner-api.md) | `eck.eck_type.thing.gadget` |
+        | **CTA** | Paragraph CTA. | [Partner API](./partner-api.md) | `paragraphs.paragraphs_type.cta` |
+        | **Region** | Taxonomy region. | [Partner API](./partner-api.md) | `taxonomy.vocabulary.regions` |
 
         ### Interactive Personas
         - **Partner**: Uses the API. *(System representation: `user.role.partner`)*
