@@ -480,3 +480,11 @@ test('reports all failing blocks across multiple HTML blocks and mixed Markdown/
     assert.match(res.stderr, /3 of 4 Mermaid blocks failed/i);
   });
 });
+
+test('validator manifest pins exact mermaid and jsdom versions', () => {
+  const manifestPath = path.join(repoRoot, 'skills/docs/mermaid/scripts/package.json');
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const exactSemver = /^\d+\.\d+\.\d+$/;
+  assert.match(manifest.dependencies?.mermaid ?? '', exactSemver, 'mermaid must be an exact X.Y.Z version');
+  assert.match(manifest.dependencies?.jsdom ?? '', exactSemver, 'jsdom must be an exact X.Y.Z version');
+});

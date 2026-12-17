@@ -1,0 +1,9 @@
+{
+  "name": "pronovix-mermaid-validator",
+  "private": true,
+  "license": "MIT",
+  "dependencies": {
+    "jsdom": "31.3.0",
+    "mermaid": "13.0.0"
+  }
+}

@@ -57,10 +57,13 @@ try {
   assert.equal(res.status, 0, `Expected exit 0, got ${res.status}\nstderr: ${res.stderr}\nstdout: ${res.stdout}`);
   assert.match(res.stdout, /1 Mermaid block/i);
 
+  const validatorManifest = JSON.parse(
+    fs.readFileSync(path.join(repoRoot, 'skills/docs/mermaid/scripts/package.json'), 'utf8'),
+  );
   const mermaidPkg = JSON.parse(fs.readFileSync(path.join(coldCacheDir, 'node_modules/mermaid/package.json'), 'utf8'));
   const jsdomPkg = JSON.parse(fs.readFileSync(path.join(coldCacheDir, 'node_modules/jsdom/package.json'), 'utf8'));
-  assert.equal(mermaidPkg.version, '13.0.0');
-  assert.equal(jsdomPkg.version, '31.3.0');
+  assert.equal(mermaidPkg.version, validatorManifest.dependencies.mermaid);
+  assert.equal(jsdomPkg.version, validatorManifest.dependencies.jsdom);
 
   assert.equal(fs.readFileSync(manifestPath, 'utf8'), manifestContent);
   assert.equal(fs.readFileSync(lockPath, 'utf8'), lockContent);

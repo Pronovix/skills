@@ -16,8 +16,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const PINNED_MERMAID_VERSION = '13.0.0';
-const PINNED_JSDOM_VERSION = '31.3.0';
+const validatorManifest = JSON.parse(
+  fs.readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
+);
+const PINNED_MERMAID_VERSION = validatorManifest.dependencies.mermaid;
+const PINNED_JSDOM_VERSION = validatorManifest.dependencies.jsdom;
 
 function printUsage() {
   process.stdout.write(
