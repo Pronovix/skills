@@ -16,6 +16,12 @@ Agent skills from Pronovix. The skills follow the [Agent Skills](https://agentsk
 | [`drupal-security-triage`](skills/drupal/drupal-security-triage/SKILL.md) | Model | Triage Drupal security advisories (SA-CORE, SA-CONTRIB, PSA) for a date, advisory IDs, or modules into a report with urgency verdicts, mitigations, and patch ratings for sign-off. Optionally checks the exposure of one project from its `composer.lock` and config sync. Asks for a filter when a release has more than 15 advisories. |
 | [`drupal-cacheability`](skills/drupal/drupal-cacheability/SKILL.md) | Model | Apply cacheability rules to domain models, access checkers, render arrays, and responses. |
 
+### Docs
+
+| Skill | Invocation | Use it to |
+| --- | --- | --- |
+| [`mermaid`](skills/docs/mermaid/SKILL.md) | Model | Author Mermaid diagrams using low-failure syntax and validate every Mermaid block in Markdown and HTML files with headless `mermaid.parse()`. |
+
 **User** skills start only when you type their name. **Model** skills can also start automatically when the agent finds that the task matches.
 
 The three `*-features` skills work as a set: discover, then specify, then audit. They need the [`grilling`](https://github.com/mattpocock/skills) skill.
@@ -29,7 +35,7 @@ npx skills add Pronovix/skills@drupal-spec-feature
 npx skills add mattpocock/skills@grilling
 ```
 
-`drupal-review-module` needs `php`, `composer`, `git`, and `curl`. `drupal-security-triage` needs `php` with `allow_url_fopen` on, and `git`. `drupal-discover-features` and `drupal-spec-feature` need `php` and Drush, and a site that boots.
+`drupal-review-module` needs `php`, `composer`, `git`, and `curl`. `drupal-security-triage` needs `php` with `allow_url_fopen` on, and `git`. `drupal-discover-features` and `drupal-spec-feature` need `php` and Drush, and a site that boots. `mermaid` needs Node.js (`^22.22.2 || ^24.15.0 || >=26.0.0`) and `npm` (internet access on first run to populate its isolated cache).
 
 ## Contribute
 

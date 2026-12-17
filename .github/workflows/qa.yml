@@ -77,6 +77,21 @@ jobs:
       - name: markdownlint
         run: npx markdownlint-cli2
 
+  node:
+    name: Node.js
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Skill script tests
+        env:
+          MERMAID_VALIDATOR_CACHE_DIR: ${{ github.workspace }}
+          npm_config_offline: "true"
+        run: for test in tests/*/*-test.mjs; do node --test "$test" || exit 1; done
+
   skills:
     name: Skills
     runs-on: ubuntu-24.04

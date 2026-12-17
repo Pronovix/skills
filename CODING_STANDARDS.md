@@ -32,7 +32,8 @@ Run the check for every file type you changed and fix every finding before you c
 | Markdown | markdownlint | `npx markdownlint-cli2` | `npx markdownlint-cli2 --fix` |
 | Skills | agnix | `.tools/bin/agnix --target generic --strict skills AGENTS.md && .tools/bin/agnix --target claude-code --strict skills AGENTS.md` | by hand |
 | Skills | bundled script paths | `bin/check-skill-script-paths.sh` | by hand |
-| Skill scripts | offline CLI tests | `for test in tests/*/*-test.php; do php "$test" \|\| exit 1; done` | by hand |
+| Skill scripts | offline CLI tests (PHP) | `for test in tests/*/*-test.php; do php "$test" \|\| exit 1; done` | by hand |
+| Skill scripts | offline CLI tests (Node.js) | `for test in tests/*/*-test.mjs; do MERMAID_VALIDATOR_CACHE_DIR="$PWD" npm_config_offline=true node --test "$test" \|\| exit 1; done` | by hand |
 
 Run Rector before PHP CS Fixer: Rector output is not always PHP CS Fixer clean.
 
@@ -78,7 +79,7 @@ Skill scripts run in the user's project, on the user's PHP:
 
 ## Tests for skill scripts
 
-Tests live in `tests/{skill}/`, outside `skills/`, so they do not ship. Each `*-test.php` file is a standalone script that runs the skill script as a CLI, prints one `ok` or `not ok` line for each test, and exits non-zero on a failure. A test that needs a network service replays a fixture through a local `php -S` server: CI runs offline.
+Tests live in `tests/{skill}/`, outside `skills/`, so they do not ship. Each `*-test.php` file is a standalone script that runs the skill script as a CLI, prints one `ok` or `not ok` line for each test, and exits non-zero on a failure. A test that needs a network service replays a fixture through a local `php -S` server: CI runs offline. Node.js skill scripts use `*-test.mjs` files run with `node --test` against pre-installed dependencies in `package.json`; smoke scripts that require network access (such as `tests/mermaid/provision-smoke.mjs`) do not end in `-test.mjs`, so CI skips them.
 
 A skill script that runs inside Drupal (`{drush} php:script`) cannot run offline. Test it with a fixture site: commit its `composer.json`, `composer.lock`, custom code, and exported config under `tests/{skill}/site/`, and a smoke script (its name does not end in `-test.php`, so CI does not run it) that builds the site and compares the script output with a committed expected file. Use that expected file as the input of the offline tests of the scripts that read it. Exclude the site folder from PHP CS Fixer, Rector, PHPStan, and the syntax check (`php -l` in the `php` job of `.github/workflows/qa.yml`): it is Drupal code, not skill code. PHPStan reads the Drupal API from the site's `vendor/` (`phpstan.drupal.php`), so the root `composer.json` stays free of Drupal; install it with `--no-plugins --no-scripts`, which builds no site. `tests/drupal-discover-features/site-smoke.php` is an example.
 
