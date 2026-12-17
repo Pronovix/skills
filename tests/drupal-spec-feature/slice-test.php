@@ -140,10 +140,10 @@ const CATALOG = <<<'MD'
 
     ## Domain Glossary
 
-    | Term | Definition | System Backing |
-    |:-----|:-----------|:---------------|
-    | **API Product** | A published API offering. | `node.type.api_product` |
-    | **Subscription** | A partner plan subscription. | `acme_subscription`, `acme_api.type.*` |
+    | Term | Definition | Owning Feature | System Backing |
+    |:-----|:-----------|:---------------|:---------------|
+    | **API Product** | A published API offering. | [Partner API](./partner-api.md) | `node.type.api_product` |
+    | **Subscription** | A partner plan subscription. | [Partner API](./partner-api.md) | `acme_subscription`, `acme_api.type.*` |
 
     ## Personas & Actors
 
@@ -200,6 +200,9 @@ $tests['parses catalog feature, personas, glossary, and expands 1-hop dependenci
         'personas served resolved to system representation tokens',
     );
     same('API Product', at($data, 'glossary.0.term'), 'glossary term parsed');
+    same('`node.type.api_product`', at($data, 'glossary.0.system_backing'), 'glossary system_backing parsed');
+    same(['node.type.api_product'], at($data, 'glossary.0.tokens'), 'glossary tokens extracted');
+    same(['acme_api.type.*', 'acme_subscription'], at($data, 'glossary.1.tokens'), 'second glossary entry tokens extracted');
 
     $extensions = at($data, 'in_scope.extensions');
     same(['acme_api'], $extensions, 'acme_api in scope, acme_tools dropped as local');
@@ -461,14 +464,14 @@ $tests['parity check: flat token splitting and wildcard matching match frontier.
     $fullIndex = write('FULL_INDEX.md', <<<'MD'
         # Product Feature Catalog
 
-        | Term | Definition | System Backing |
-        |:-----|:-----------|:---------------|
-        | **API Product** | A product. | `node.type.api_product` |
-        | **Subscription** | A plan. | `acme_subscription`, `acme_api.type.*` |
-        | **Sync Log** | A sync log. | `acme_sync_log` |
-        | **Gadget** | ECK gadget. | `eck.eck_type.thing.gadget` |
-        | **CTA** | Paragraph CTA. | `paragraphs.paragraphs_type.cta` |
-        | **Region** | Taxonomy region. | `taxonomy.vocabulary.regions` |
+        | Term | Definition | Owning Feature | System Backing |
+        |:-----|:-----------|:---------------|:---------------|
+        | **API Product** | A product. | [Partner API](./partner-api.md) | `node.type.api_product` |
+        | **Subscription** | A plan. | [Partner API](./partner-api.md) | `acme_subscription`, `acme_api.type.*` |
+        | **Sync Log** | A sync log. | [Partner API](./partner-api.md) | `acme_sync_log` |
+        | **Gadget** | ECK gadget. | [Partner API](./partner-api.md) | `eck.eck_type.thing.gadget` |
+        | **CTA** | Paragraph CTA. | [Partner API](./partner-api.md) | `paragraphs.paragraphs_type.cta` |
+        | **Region** | Taxonomy region. | [Partner API](./partner-api.md) | `taxonomy.vocabulary.regions` |
 
         ### Interactive Personas
         - **Partner**: Uses the API. *(System representation: `user.role.partner`)*
@@ -921,6 +924,98 @@ $tests['access slice passes governance.config_drift through and falls back to nu
     assert(is_array($omittedGov));
     same(true, array_key_exists('config_drift', $omittedGov), 'omitted config_drift keeps governance.config_drift key present');
     same(null, $omittedGov['config_drift'], 'omitted config_drift falls back to null in governance.config_drift');
+};
+
+$tests['fails fast on legacy 3-column Domain Glossary table'] = static function (): void {
+    $legacyIndex = write('INDEX_LEGACY_GLOSSARY.md', <<<'MD'
+        # Product Feature Catalog
+
+        ## Domain Glossary
+
+        | Term | Definition | System Backing |
+        |:-----|:-----------|:---------------|
+        | **API Product** | A published API offering. | `node.type.api_product` |
+
+        ### 1. [Partner API](./partner-api.md)
+        - **Personas Served**: Partner
+        - **Discovery Footprint**: `acme_api`
+        MD);
+
+    $result = runCli(SCRIPT, ['--index=' . $legacyIndex, '--feature=partner-api', '--summary']);
+    same(1, $result['exit'], 'legacy 3-column glossary exits 1');
+    same(true, str_contains($result['stderr'], 'missing required column(s): Owning Feature'), 'stderr names missing Owning Feature column clearly');
+};
+
+$tests['resolves reordered 4-column Domain Glossary headers by name'] = static function (): void {
+    $reorderedIndex = write('INDEX_REORDERED_GLOSSARY.md', <<<'MD'
+        # Product Feature Catalog
+
+        ## Domain Glossary
+
+        | System Backing | Owning Feature | Term | Definition |
+        |:---------------|:---------------|:-----|:-----------|
+        | `node.type.api_product` | [Partner API](./partner-api.md) | **API Product** | A published \| API offering. |
+        | `acme_subscription`, `acme_api.type.*` | [Partner API](./partner-api.md) | **Subscription** | A partner plan subscription. |
+
+        ```markdown
+        | Term | Definition |
+        |:-----|:-----------|
+        | **Fenced** | Ignored table inside code fence. |
+        ```
+
+        ### 1. [Partner API](./partner-api.md)
+        - **Personas Served**: Partner
+        - **Discovery Footprint**: `acme_api`, `node.type.api_product`
+        MD);
+
+    $data = slice(['--index=' . $reorderedIndex, '--feature=partner-api', '--summary']);
+    same('API Product', at($data, 'glossary.0.term'), 'term resolved from Term column');
+    same('A published \| API offering.', at($data, 'glossary.0.definition'), 'definition with escaped pipe resolved from Definition column');
+    same('`node.type.api_product`', at($data, 'glossary.0.system_backing'), 'system_backing resolved from System Backing column');
+    same(['node.type.api_product'], at($data, 'glossary.0.tokens'), 'tokens extracted from System Backing column');
+    same('`acme_subscription`, `acme_api.type.*`', at($data, 'glossary.1.system_backing'), 'second row system_backing resolved');
+    same(['acme_api.type.*', 'acme_subscription'], at($data, 'glossary.1.tokens'), 'second row tokens extracted and sorted');
+    same(2, count(is_array(at($data, 'glossary')) ? at($data, 'glossary') : []), 'fenced table is ignored');
+};
+
+$tests['fails fast on Domain Glossary table missing required columns and malformed rows'] = static function (): void {
+    $missingColsIndex = write('INDEX_MISSING_GLOSSARY_COLS.md', <<<'MD'
+        # Product Feature Catalog
+
+        ## Domain Glossary
+
+        | Definition | Owning Feature |
+        |:-----------|:---------------|
+        | A published API offering. | [Partner API](./partner-api.md) |
+
+        ### 1. [Partner API](./partner-api.md)
+        - **Personas Served**: Partner
+        - **Discovery Footprint**: `acme_api`
+        MD);
+
+    $missingResult = runCli(SCRIPT, ['--index=' . $missingColsIndex, '--feature=partner-api', '--summary']);
+    same(1, $missingResult['exit'], 'missing required glossary columns exits 1');
+    same(true, str_contains($missingResult['stderr'], 'Term'), 'stderr names missing Term column');
+    same(true, str_contains($missingResult['stderr'], 'System Backing'), 'stderr names missing System Backing column');
+
+    $malformedRowIndex = write('INDEX_MALFORMED_GLOSSARY_ROW.md', <<<'MD'
+        # Product Feature Catalog
+
+        ## Domain Glossary
+
+        | Term | Definition | Owning Feature | System Backing |
+        |:-----|:-----------|:---------------|:---------------|
+        | **API Product** | A published API offering. | `node.type.api_product` |
+
+        ### 1. [Partner API](./partner-api.md)
+        - **Personas Served**: Partner
+        - **Discovery Footprint**: `acme_api`
+        MD);
+
+    $malformedResult = runCli(SCRIPT, ['--index=' . $malformedRowIndex, '--feature=partner-api', '--summary']);
+    same(1, $malformedResult['exit'], 'malformed glossary row exits 1');
+    same(true, str_contains($malformedResult['stderr'], 'at line 7'), 'stderr includes failing row line number');
+    same(true, str_contains($malformedResult['stderr'], '3 column(s), expected 4'), 'stderr reports mismatched column count');
 };
 
 $failures = 0;

@@ -32,7 +32,7 @@ Start the `access` sub-agent first at the strongest tier so a harness with a par
 
 - **Owns**: `extensions`, `services`, `plugins`, `hooks`, `hook_candidates`, `event_listeners`, `entities`, `bundles`, `workflows`, `search_api_indexes`, `contrib`, `configs`, `sibling_overlaps`, and `owner_features`, plus external APIs, IdPs, webhooks, queues, secret stores, and telemetry channels. When `counts.domain_batches > 1`, dispatch one sub-agent per batch `domain:1`..`domain:{n}`.
 - **Skip when**: `counts.domain_batches` is `0` and `in_scope.configs`, `in_scope.services`, `in_scope.plugins`, `in_scope.hooks`, and `hook_candidates` are all empty.
-- **Reading rules**: cite slice facts first; run targeted code searches in each in-scope custom extension folder for **bundle IDs** (disguised entities), **service IDs**, **frontend settings** (`drupalSettings` or `page_attachments`), **logger channels** (InfoSec or audit telemetry), external HTTP clients, webhooks, queues, and secret stores. Read only the files those matches name. When `configs` need deeper inspection, read `{config_sync}/{name}.yml` if `drupal.config_sync` is set, or run `{drush} config:get {name}` read-only if `drupal.config_sync` is `null`.
+- **Reading rules**: cite slice facts first; run targeted code searches in each in-scope custom extension folder for **bundle IDs** (disguised entities), **service IDs**, **lifecycles** (PHP enums, state fields, and their transition sites), **frontend settings** (`drupalSettings` or `page_attachments`), **logger channels** (InfoSec or audit telemetry), external HTTP clients, webhooks, queues, and secret stores. Read only the files those matches name. When `configs` need deeper inspection, read `{config_sync}/{name}.yml` if `drupal.config_sync` is set, or run `{drush} config:get {name}` read-only if `drupal.config_sync` is `null`. Record each lifecycle with three or more states (`workflows`, list-field `allowed_values`, or a PHP enum or state field in custom code) as a `lifecycle:{name}` item whose `capability` lists every transition as `{from} → {to} on {trigger}` and whose `evidence` cites the inventory fact or `{file}:{line}` that performs each transition.
 - **Handoffs**: record route or UI entry points and `drupalSettings` under `presentation`; record permission checks, custom access logic, tenant resolution, or audit telemetry governance controls under `access`.
 
 ### Tests (`tests`, mid-tier)
@@ -58,7 +58,7 @@ Give each sub-agent:
   "items": [
     {
       "key": "extension:acme_api",
-      "capability": "One sentence: what the artifact does in the feature.",
+      "capability": "What the artifact does in the feature (one sentence, or transition list for lifecycle:{name}).",
       "evidence": ["inventory:extensions/acme_api/services/acme_api.client", "web/modules/custom/acme_api/src/Client.php:42"],
       "unmapped": false,
       "environment_specific": false,

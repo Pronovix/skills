@@ -147,11 +147,13 @@ const CATALOG = <<<'MD'
 
     The `ACME API` serves partners. This prose token is not a backing token: `node.type.retired`.
 
-    | Term | Definition | System Backing |
-    |:-----|:-----------|:---------------|
-    | **API Product** | A product. | `node.type.api_product` |
-    | **Subscription** | A plan. | `acme_subscription`, `acme_api.type.*` |
-    | **Gadget** | A device. | `eck.eck_type.thing.gone` |
+    ## Domain Glossary
+
+    | Term | Definition | Owning Feature | System Backing |
+    |:-----|:-----------|:---------------|:---------------|
+    | **API Product** | A product. | [Partner API](./partner-api.md) | `node.type.api_product` |
+    | **Subscription** | A plan. | [Partner API](./partner-api.md) | `acme_subscription`, `acme_api.type.*` |
+    | **Gadget** | A device. | [Partner API](./partner-api.md) | `eck.eck_type.thing.gone` |
 
     ### Interactive Personas
     - **Partner**: Uses the API. *(System representation: `user.role.partner`, `access acme api`)*
@@ -188,7 +190,7 @@ $tests['catalog tokens map items by config name, machine name, alias, and glob']
 };
 
 $tests['the ID of an entity type without bundles maps its bundle item'] = static function (): void {
-    $index = write('INDEX.md', "| Term | Definition | System Backing |\n|:--|:--|:--|\n| **Sync Log** | A log. | `acme_sync_log`, `acme_subscription` |\n");
+    $index = write('INDEX.md', "| Term | Definition | Owning Feature | System Backing |\n|:--|:--|:--|:--|\n| **Sync Log** | A log. | [Sync](./sync.md) | `acme_sync_log`, `acme_subscription` |\n");
     $statuses = statuses(frontier(['--index=' . $index]));
     same('mapped', $statuses['bundle:acme_sync_log.acme_sync_log'] ?? null, 'entity type ID without bundles');
     same('unmapped', $statuses['bundle:acme_subscription.basic'] ?? null, 'the ID of an entity type with bundles maps no bundle');
@@ -201,7 +203,7 @@ $tests['dangling tokens are drift candidates from the backing fields only'] = st
 };
 
 $tests['non-custom route paths in route_paths are not dangling, and service-ID routes belong to their extension'] = static function (): void {
-    $index = write('ROUTE_PATHS_INDEX.md', "| Term | Definition | System Backing |\n|:--|:--|:--|\n| **API** | API. | `/user/login`, `/node/{node}`, `/service-products`, `acme.service_products`, `acme.products_controller`, `/old/path` |\n");
+    $index = write('ROUTE_PATHS_INDEX.md', "| Term | Definition | Owning Feature | System Backing |\n|:--|:--|:--|:--|\n| **API** | API. | [API](./api.md) | `/user/login`, `/node/{node}`, `/service-products`, `acme.service_products`, `acme.products_controller`, `/old/path` |\n");
     $data = frontier(['--index=' . $index]);
     same(['/old/path'], $data['dangling'], 'non-custom route_paths and service-ID route tokens are not dangling');
 
@@ -215,7 +217,7 @@ $tests['non-custom route paths in route_paths are not dangling, and service-ID r
     }
 
     $inventory['route_paths'][] = '/articles';
-    $nonCustomIndex = write('NON_CUSTOM_PATH_INDEX.md', "| Term | Definition | System Backing |\n|:--|:--|:--|\n| **Articles** | Articles listing. | `/articles` |\n");
+    $nonCustomIndex = write('NON_CUSTOM_PATH_INDEX.md', "| Term | Definition | Owning Feature | System Backing |\n|:--|:--|:--|:--|\n| **Articles** | Articles listing. | [Articles](./articles.md) | `/articles` |\n");
     $nonCustomData = frontier(['--index=' . $nonCustomIndex], json_encode($inventory, JSON_THROW_ON_ERROR));
 
     same([], $nonCustomData['dangling'] ?? null, 'synthetic non-custom route path in route_paths is not dangling');
@@ -267,7 +269,7 @@ $tests['non-core role entity types use role:{entity_type}.{id} and map by config
     /** @var array<string, mixed> $unmapped */
     same('unmapped', statuses($unmapped)['role:group_role.project-outsider'] ?? null, 'non-core role key');
 
-    $index = write('GROUP_INDEX.md', "| Term | Definition | System Backing |\n|:--|:--|:--|\n| **Outsider** | Group outsider. | `group.role.project-outsider` |\n");
+    $index = write('GROUP_INDEX.md', "| Term | Definition | Owning Feature | System Backing |\n|:--|:--|:--|:--|\n| **Outsider** | Group outsider. | [Groups](./groups.md) | `group.role.project-outsider` |\n");
     $mappedResult = runCli(['--index=' . $index], $inventoryJson);
     same(0, $mappedResult['exit'], $mappedResult['stderr']);
     $mapped = json_decode($mappedResult['stdout'], true, 512, JSON_THROW_ON_ERROR);
@@ -278,7 +280,7 @@ $tests['non-core role entity types use role:{entity_type}.{id} and map by config
     /** @var array<string, mixed> $mapped */
     same('mapped', statuses($mapped)['role:group_role.project-outsider'] ?? null, 'non-core role mapped by config name');
 
-    $indexByTypeId = write('GROUP_TYPE_ID_INDEX.md', "| Term | Definition | System Backing |\n|:--|:--|:--|\n| **Outsider** | Group outsider. | `group_role.project-outsider` |\n");
+    $indexByTypeId = write('GROUP_TYPE_ID_INDEX.md', "| Term | Definition | Owning Feature | System Backing |\n|:--|:--|:--|:--|\n| **Outsider** | Group outsider. | [Groups](./groups.md) | `group_role.project-outsider` |\n");
     $mappedByTypeId = runCli(['--index=' . $indexByTypeId], $inventoryJson);
     same(0, $mappedByTypeId['exit'], $mappedByTypeId['stderr']);
     $mappedTypeIdData = json_decode($mappedByTypeId['stdout'], true, 512, JSON_THROW_ON_ERROR);
@@ -294,7 +296,7 @@ $tests['non-core role entity types use role:{entity_type}.{id} and map by config
     same(0, $emptyCoreResult['exit'], $emptyCoreResult['stderr']);
     same(true, str_contains($emptyCoreResult['stdout'], '"core_config_entities": {}'), 'empty core_config_entities encodes as {} in --slice=data');
 
-    $liveBareIdIndex = write('LIVE_GROUP_ROLE_ID.md', "| Term | Definition | System Backing |\n|:--|:--|:--|\n| **Group Member** | Member role. | `partner_org-member` |\n");
+    $liveBareIdIndex = write('LIVE_GROUP_ROLE_ID.md', "| Term | Definition | Owning Feature | System Backing |\n|:--|:--|:--|:--|\n| **Group Member** | Member role. | [Groups](./groups.md) | `partner_org-member` |\n");
     same('mapped', statuses(frontier(['--index=' . $liveBareIdIndex]))['role:group_role.partner_org-member'] ?? null, 'live non-core role mapped by bare id');
 };
 
@@ -381,6 +383,95 @@ $tests['--summary drops items, and keeps the rest of the report'] = static funct
 $tests['the same input gives the same output'] = static function (): void {
     $index = write('INDEX.md', CATALOG);
     same(runCli(['--index=' . $index])['stdout'], runCli(['--index=' . $index])['stdout'], 'output');
+};
+
+$tests['glossary parsing harvests only System Backing and supports reordered 4-column headers'] = static function (): void {
+    $index = write('REORDERED_INDEX.md', <<<'MD'
+        # Product Feature Catalog
+
+        ## Domain Glossary
+
+        | System Backing | Term | Owning Feature | Definition |
+        |:---------------|:-----|:---------------|:-----------|
+        | `node.type.api_product` | **API Product** (`acme_theme`) | [`acme_tools`](./partner-api.md) | Uses `node.type.page` \| or `acme_tools` in prose. |
+
+        ## Cross-Feature Shared State
+
+        | Shared Component | Consumers |
+        |:-----------------|:----------|
+        | Shared theme | `acme_theme`, `node.type.stale_ignored` |
+        MD);
+    $data = frontier(['--index=' . $index]);
+    $statuses = statuses($data);
+    same('mapped', $statuses['bundle:node.api_product'] ?? null, 'System Backing maps even when first column');
+    same('unmapped', $statuses['extension:acme_theme'] ?? null, 'backticks in Term and other tables are ignored');
+    same('unmapped', $statuses['extension:acme_tools'] ?? null, 'backticks in Owning Feature link are ignored');
+    same('unmapped', $statuses['bundle:node.page'] ?? null, 'backticks in Definition are ignored');
+    same([], $data['dangling'], 'ignored tables do not produce dangling tokens');
+};
+
+$tests['malformed or legacy Domain Glossary tables fail fast with exit 1'] = static function (): void {
+    $legacy = write('LEGACY_GLOSSARY.md', "| Term | Definition | System Backing |\n|:--|:--|:--|\n| **API Product** | A product. | `node.type.api_product` |\n");
+    $legacyResult = runCli(['--index=' . $legacy]);
+    same(1, $legacyResult['exit'], 'legacy 3-column glossary exits 1');
+    same(true, str_contains($legacyResult['stderr'], 'Owning Feature'), 'legacy 3-column stderr names missing column');
+
+    $missing = write('MISSING_COL_GLOSSARY.md', "## Domain Glossary\n\n| Term | Definition | Owning Feature |\n|:--|:--|:--|\n| **API Product** | A product. | [Partner API](./partner-api.md) |\n");
+    $missingResult = runCli(['--index=' . $missing]);
+    same(1, $missingResult['exit'], 'glossary missing System Backing exits 1');
+    same(true, str_contains($missingResult['stderr'], 'System Backing'), 'missing-column stderr names missing column');
+
+    $malformedRow = write('MALFORMED_ROW_GLOSSARY.md', "## Domain Glossary\n\n| Term | Definition | Owning Feature | System Backing |\n|:--|:--|:--|:--|\n| **API Product** | A product. | `node.type.api_product` |\n");
+    $malformedResult = runCli(['--index=' . $malformedRow]);
+    same(1, $malformedResult['exit'], 'glossary row with mismatched column count exits 1');
+    same(true, str_contains($malformedResult['stderr'], 'column'), 'malformed-row stderr explains column mismatch');
+
+    $extraCellRow = write('EXTRA_CELL_GLOSSARY.md', "## Domain Glossary\n\n| Term | Definition | Owning Feature | System Backing |\n|:--|:--|:--|:--|\n| **API Product** | A product. | [Partner API](./partner-api.md) | `node.type.api_product` | extra |\n");
+    $extraResult = runCli(['--index=' . $extraCellRow]);
+    same(1, $extraResult['exit'], 'glossary row with extra column exits 1');
+    same(true, str_contains($extraResult['stderr'], 'column'), 'extra-column stderr explains column mismatch');
+};
+
+$tests['clean sediment handoff yields empty frontier, dangling, and stale'] = static function (): void {
+    $beforeIndex = write('SEDIMENT_BEFORE_INDEX.md', <<<'MD'
+        # Product Feature Catalog
+
+        ## Domain Glossary
+
+        | Term | Definition | Owning Feature | System Backing |
+        |:-----|:-----------|:---------------|:---------------|
+        | **API Product** | A product. | [Partner API](./partner-api.md) | `node.type.api_product`, `acme_api.type.*`, `acme_sync_log`, `group.type.partner_org`, `group.relationship_type.partner_org-group_membership`, `paragraphs.paragraphs_type.cta`, `taxonomy.vocabulary.regions` |
+
+        ## Personas & Actors
+
+        ### Interactive Personas
+        - **Partner**: Uses the API. *(System representation: `user.role.partner`, `user.role.anonymous`, `user.role.authenticated`, `group.role.partner_org-member`)*
+
+        ## High-Value Features
+
+        ### 1. [Partner API](./partner-api.md)
+        - **Discovery Footprint**: `acme_api`, `acme_theme`, `eck`, `entity`, `entity_reference_revisions`, `externalauth`, `flexible_permissions`, `group`, `paragraphs`, `samlauth`, `workflows.workflow.editorial`, `eck.eck_type.thing.gadget`
+        MD);
+    $beforeState = write('sediment-before-state.json', (string) json_encode(['excluded' => [
+        ['item' => 'extension:acme_tools', 'disposition' => 'local', 'reason' => 'Local split only.'],
+        ['item' => 'contrib:config_split', 'disposition' => 'local', 'reason' => 'Local split only.'],
+        ['item' => 'bundle:node.page', 'disposition' => 'brochureware', 'reason' => 'Editorial pages.'],
+    ]]));
+    $beforeData = frontier(['--index=' . $beforeIndex, '--state=' . $beforeState]);
+    same('mapped', statuses($beforeData)['bundle:thing.gadget'] ?? null, 'before handoff, sediment candidate is mapped in Discovery Footprint');
+
+    $afterIndex = write('SEDIMENT_AFTER_INDEX.md', str_replace(', `eck.eck_type.thing.gadget`', '', (string) file_get_contents($beforeIndex)));
+    $afterState = write('sediment-after-state.json', (string) json_encode(['excluded' => [
+        ['item' => 'extension:acme_tools', 'disposition' => 'local', 'reason' => 'Local split only.'],
+        ['item' => 'contrib:config_split', 'disposition' => 'local', 'reason' => 'Local split only.'],
+        ['item' => 'bundle:node.page', 'disposition' => 'brochureware', 'reason' => 'Editorial pages.'],
+        ['item' => 'bundle:thing.gadget', 'disposition' => 'sediment', 'reason' => 'Confirmed unused entity.'],
+    ]]));
+    $data = frontier(['--index=' . $afterIndex, '--state=' . $afterState]);
+    same([], $data['frontier'], 'frontier is empty after sediment handoff');
+    same([], $data['dangling'], 'dangling is empty after sediment token removal');
+    same([], $data['stale'], 'stale is empty after sediment handoff');
+    same('excluded', statuses($data)['bundle:thing.gadget'] ?? null, 'confirmed sediment item is excluded');
 };
 
 $tests['errors exit 1, usage errors exit 2'] = static function (): void {

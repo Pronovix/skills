@@ -29,7 +29,7 @@ The booted site is **ground truth**: Drupal itself lists the extensions, entitie
    php {skill-dir}/scripts/frontier.php --index={index} --state={state} < {inventory} > {frontier}
    ```
 
-   Run it with `--help` for the fields. Keep `{frontier}` for the next steps, and read the report from a second run of the same command with `--summary`: it prints all fields except `items`. Before you continue, ask the user two questions, in ASD-STE100 Simplified Technical English:
+   If `frontier.php` exits `1` (for example, on a malformed or legacy `Domain Glossary` table), stop, report its `stderr` message, and tell the user to fix `{index}`'s `Domain Glossary` or move `{index}` aside to regenerate it cleanly. Run it with `--help` for the fields. Keep `{frontier}` for the next steps, and read the report from a second run of the same command with `--summary`: it prints all fields except `items`. Before you continue, ask the user two questions, in ASD-STE100 Simplified Technical English:
 
    - When `config_drift` has a config name, show the names, and ask whether to continue: the catalog then shows the local site, not the committed config. Stop when the user says no, and tell them to import the config (`{drush} config:import`).
    - When `local` has an item that is in `frontier`, show those items, and ask which ones are **plumbing** and which ones to leave out as **local**. Keep the answers for Step 5, and take these items out of the frontier of Step 2.
@@ -41,7 +41,7 @@ The booted site is **ground truth**: Drupal itself lists the extensions, entitie
    **Completion criterion**: every frontier item has a record with evidence from the inventory or a file of a named item, and every `dangling` token is either found in ground truth or recorded as **drift**.
 
 3. **Synthesize the domain model**: Translate the records with the [Reference](#reference) rubrics, together with the settled glossary terms, personas, value loops, and `./{feature-slug}.md` links of `INDEX.md`, into:
-   - A **Domain Glossary** promoting every **disguised entity** alongside custom entities and core domain nouns.
+   - A **Domain Glossary** promoting every **disguised entity** alongside custom entities and core domain nouns, each assigned to an **Owning Feature** (its primary value loop when shared).
    - A **Persona Catalog** across all four actor dimensions.
    - **5–15 value loops**, each with a 1-line **discovery footprint**, plus an explicit list of candidate **plumbing**, **brochureware**, **sediment**, and unresolved **drift** to exclude or verify.
 
@@ -51,11 +51,11 @@ The booted site is **ground truth**: Drupal itself lists the extensions, entitie
 
    **Completion criterion**: The grilling frontier is empty; every confirmed **sediment** item has production verification or explicit user confirmation; every content type (`node.type.*`) confirmed as **sediment** or **brochureware** has a user-supplied production entity count or the user's confirmation that none is available; and the user has confirmed shared understanding of the glossary, personas, value loops, exclusions, and resolved drift.
 
-5. **Write the catalog**: Write the confirmed catalog to `{index}` using the [Catalog template](#catalog-template) in **ASD-STE100 Simplified Technical English** (treating **Domain Glossary** terms and **Personas** as approved Technical Names), preserving existing `./{feature-slug}.md` links for unchanged value loops. Record only the authoritative domain behavior settled in Step 4, confining Drupal machine names and module identifiers to `System Backing`, `System representation`, and `Discovery Footprint`. Write each machine name as its config name (`node.type.api_product`, `user.role.partner`, `group.role.outsider`, `workflows.workflow.editorial`), the ID of an entity type without bundles, extension or project name, or route path, in backticks: `frontier.php` maps the items by these tokens.
+5. **Write the catalog**: Write the confirmed catalog to `{index}` using the [Catalog template](#catalog-template) in **ASD-STE100 Simplified Technical English** (treating **Domain Glossary** terms and **Personas** as approved Technical Names), preserving existing `./{feature-slug}.md` links for unchanged value loops. Set `Verified` from `git rev-parse --short HEAD` (or `no-git` outside a Git repository), today's date (`YYYY-MM-DD`), and `config_drift` (`clean` when `config_drift` is empty, else `confirmed-local`). Give every bolded domain noun in `{index}` prose (excluding persona names, feature titles, and template labels) a row in the 4-column `Domain Glossary`. Record only the authoritative domain behavior settled in Step 4, confining Drupal machine names and module identifiers to `System Backing`, `System representation`, and `Discovery Footprint` (while permitting the `Verified` stamp, `System Context` summary, and domain-level references to shared base fields and cross-module service wiring inside optional `Cross-Feature Shared State`, which `frontier.php` does not parse). Write each machine name as its config name (`node.type.api_product`, `user.role.partner`, `group.role.outsider`, `workflows.workflow.editorial`), the ID of an entity type without bundles, extension or project name, or route path, in backticks: `frontier.php` maps the items by these tokens.
 
    Then write the exclusions to `{state}`: one entry for each confirmed **plumbing**, **brochureware**, **sediment**, and **local** item, with its item key and a one-line reason in ASD-STE100. Remove the `stale` entries. The format is in `frontier.php --help`.
 
-   **Completion criterion**: The catalog file exists on disk with all four sections written in capability-level **ASD-STE100** domain prose, machine identifiers confined to the three backing fields, every value loop linked to `./{feature-slug}.md` with a 1-line `Discovery Footprint`, and all plumbing, brochureware, confirmed sediment, local, and resolved drift notes excluded; `{state}` has an entry with a one-line ASD-STE100 reason for each excluded item; and a new run of `frontier.php` on `{inventory}` gives an empty `frontier` and empty `dangling` and `stale` lists.
+   **Completion criterion**: `{index}` follows [Catalog template](#catalog-template) in **ASD-STE100** domain prose with the `Verified` stamp, every bolded domain noun in the 4-column `Domain Glossary`, machine identifiers confined per Step 5, every value loop linked to `./{feature-slug}.md` with a 1-line `Discovery Footprint`, and all **plumbing**, **brochureware**, **sediment**, **local**, and resolved **drift** items omitted; `{state}` has a one-line ASD-STE100 reason for each excluded item; and a new run of `frontier.php` on `{inventory}` yields empty `frontier`, `dangling`, and `stale` lists.
 
 ## Reference
 
@@ -71,7 +71,7 @@ Give each disguised entity its canonical business name for product prose and rec
 
 ### Personas
 
-Derive functional personas from capability clusters across four dimensions:
+Derive functional personas from capability clusters across four dimensions, and state boundary disambiguation whenever administrative or domain roles overlap (what each role owns and its authority boundary):
 
 1. **Merged-role personas**: Multiple role configs (`user.role.*` or non-core role entities such as `group.role.*`) that combine in practice to represent one real-world user or administrator.
 2. **Context-resolved personas**: Actors whose access depends on tenant, organization, upstream API claims, or account lifecycle state.
@@ -103,15 +103,19 @@ Attach a 1-line **discovery footprint** to each value loop naming the custom ext
 ```markdown
 # Product Feature Catalog
 
+Verified: `{short-commit}` on `{YYYY-MM-DD}` (`config_drift`: `{clean | confirmed-local}`)
+
 ## Product Overview
 
 {1–2 paragraphs summarizing the product's mission, primary audiences, and system boundaries in business language.}
 
+**System Context**: {2–3 lines summarizing the config-sync versus environment override model, secret store, and primary external platforms.}
+
 ## Domain Glossary
 
-| Term | Definition | System Backing |
-|:-----|:-----------|:---------------|
-| **{Canonical Business Term}** | {Domain definition in business language} | `{bundle config name (node.type.api_product), custom entity type, or upstream API object}` |
+| Term | Definition | Owning Feature | System Backing |
+|:-----|:-----------|:---------------|:---------------|
+| **{Canonical Business Term}** | {Domain definition in business language} | [{Feature Title}](./{feature-slug}.md) | `{bundle config name (node.type.api_product), custom entity type, or upstream API object}` |
 
 ## Personas & Actors
 
@@ -124,6 +128,10 @@ Attach a 1-line **discovery footprint** to each value loop naming the custom ext
 ### External System Actors
 - **{Actor Name}**: {Integration role and value loop participation.} *(System representation: `{inbound/outbound API, IdP, webhook, or queue identifiers}`)*
 
+## Cross-Feature Shared State
+
+{Optional section: domain-level references to shared base fields and cross-module service wiring across features.}
+
 ## High-Value Features
 
 ### 1. [{Feature Title}](./{feature-slug}.md)
@@ -132,5 +140,6 @@ Attach a 1-line **discovery footprint** to each value loop naming the custom ext
 - **Core Capabilities**:
   - {End-to-end capability or workflow step in business language}
   - {Business governance, access, or integration outcome in domain language}
+- **Related Features**: {Optional: comma-separated relative links, such as [Other Feature](./other-feature-slug.md)}
 - **Discovery Footprint**: `{1-line list of custom extensions, bundle config names, route paths, or config names}`
 ```

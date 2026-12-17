@@ -488,3 +488,50 @@ test('validator manifest pins exact mermaid and jsdom versions', () => {
   assert.match(manifest.dependencies?.mermaid ?? '', exactSemver, 'mermaid must be an exact X.Y.Z version');
   assert.match(manifest.dependencies?.jsdom ?? '', exactSemver, 'jsdom must be an exact X.Y.Z version');
 });
+
+// Mirrors npmInvocation() in validate-mermaid.mjs: only meaningful when npm sits beside node.
+const siblingNpmPath = path.join(path.dirname(process.execPath), 'npm');
+
+test(
+  'prefers sibling npm beside process.execPath over an earlier npm wrapper on PATH',
+  {
+    skip: process.platform === 'win32' || !fs.existsSync(siblingNpmPath),
+  },
+  () => {
+    withTempDir((dir) => {
+      const decoyBinDir = path.join(dir, 'decoy-bin');
+      const markerPath = path.join(dir, 'decoy-called');
+      const emptyCacheDir = path.join(dir, 'empty-cache');
+      const emptyNpmCache = path.join(dir, 'empty-npm-cache');
+      const mdPath = path.join(dir, 'valid.md');
+
+      fs.mkdirSync(decoyBinDir);
+      fs.writeFileSync(
+        path.join(decoyBinDir, 'npm'),
+        `#!/bin/sh\necho called > "${markerPath}"\nexit 0\n`,
+        { mode: 0o755 },
+      );
+      fs.writeFileSync(mdPath, VALID_FLOWCHART);
+
+      const res = runValidator(['--cache-dir', emptyCacheDir, mdPath], {
+        env: {
+          PATH: `${decoyBinDir}${path.delimiter}${process.env.PATH ?? ''}`,
+          npm_config_offline: 'true',
+          npm_config_cache: emptyNpmCache,
+        },
+      });
+
+      assert.notEqual(res.status, 0, 'Expected offline install into empty cache to fail');
+      assert.match(
+        res.stderr,
+        new RegExp(siblingNpmPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
+        `Expected stderr to show sibling npm (${siblingNpmPath}) ran, got:\n${res.stderr}`,
+      );
+      assert.equal(
+        fs.existsSync(markerPath),
+        false,
+        'Expected validator to invoke sibling npm beside process.execPath rather than earlier PATH wrapper',
+      );
+    });
+  },
+);

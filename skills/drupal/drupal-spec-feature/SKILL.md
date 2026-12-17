@@ -33,7 +33,7 @@ The booted site is **ground truth**: Drupal lists the extensions, entities, fiel
    php {skill-dir}/scripts/slice.php --index={index} --feature={feature} [--state={state}] --summary < {temp}/inventory.json > {temp}/summary.json
    ```
 
-   If `{index}` is missing or `slice.php` exits `1` because `{feature}` is missing from `{index}`, stop and tell the user to run `drupal-discover-features` first.
+   If `{index}` is missing or `slice.php` exits `1` (for example, because `{feature}` is missing or `Domain Glossary` is invalid), stop, report its `stderr` message, and tell the user to run `drupal-discover-features` first.
 
    Check `config_drift` in `{temp}/summary.json`. When `config_drift` is non-null and any of `only_active`, `only_sync`, or `different` is non-empty, show every drifted config name and ask the user in **ASD-STE100 Simplified Technical English** whether to continue (because the specification will reflect the local site, not the committed config). Stop when the user says no, and tell the user in ASD-STE100 to import the committed config (for example `{drush} config:import`, which deletes `only_active` config and overwrites `different` config).
 
@@ -46,26 +46,32 @@ The booted site is **ground truth**: Drupal lists the extensions, entities, fiel
    **Completion criterion**: [LENSES.md](LENSES.md)'s completion criterion is satisfied.
 
 3. **Synthesize and grill**: Translate the verified findings using the [Reference](#reference) rubrics into a draft feature model:
-   - The end-to-end **value loop** and user stories across all four persona dimensions in **Domain Glossary** terms, promoting every **disguised entity** to its business noun.
-   - Architectural and storage contracts, including **disguised entity** backing and any bundle-storage side effects.
-   - Candidate **sediment**, **drift**, `config_overridden` environment-specific notes, and ambiguous mechanics (hardcoded fallbacks, asymmetrical permissions, missing validations, unstated `so that <benefit>` motivations).
-   - Highest verification **seams**, existing test coverage, and untested behavioral gaps.
+   - The end-to-end capability, `Key Invariants`, and actor behavior (`Actor | Capability | Business Rule and Intent`) for interactive and governance/operational personas in **Domain Glossary** terms, promoting every **disguised entity** to its business noun, and routing machine-to-machine contracts per [Personas](#personas).
+   - Architectural and storage contracts, including **disguised entity** backing, bundle-storage side effects, and `Runtime and Environment Overrides`.
+   - Candidate **sediment**, **drift**, and ambiguous mechanics (hardcoded fallbacks, asymmetrical permissions, missing validations, unstated business intent).
+   - `Test Harnesses and Local Doubles`, existing test coverage classified by **seam**, and `Coverage Gaps` (untested behavioral blind spots).
 
-   Use the `grilling` skill to resolve every open question before writing the specification. Ground every question and `➡️` recommendation in the synthesis: business motivation (`so that <benefit>`), intentional business rules versus defects or **sediment**, **disguised entity** side effects, **drift** between claims and ground truth, `config_overridden` environment-specific settings, invisible governance/InfoSec requirements, `Out of Scope` boundaries, any candidate footprint token removals, and target verification **seams**. In update mode (when `{feature-slug}.md` exists), preserve settled decisions and verified user-story motivations, scoping grilling to new gaps, unmapped artifacts, and **drift**.
+   Use the `grilling` skill to resolve every open question before writing the specification, grounding every question and `➡️` recommendation in the synthesis:
+   - Business intent, rules, `Key Invariants`, and invisible governance or InfoSec requirements.
+   - Intentional rules versus defects or **sediment**, **disguised entity** side effects, and **drift** between claims and ground truth.
+   - `Runtime and Environment Overrides` (`config_overridden`, `settings.php` switches, feature flags, secret-store key entity names), feature boundaries, shared-module ownership splits, candidate footprint token removals (confirmed **sediment** versus tokens moved to sibling features), and supported `Test Harnesses and Local Doubles`.
 
-   **Completion criterion**: every route, service, entity/bundle, access rule, integration contract, telemetry event, and test from Step 2 is mapped; the grilling frontier is empty; and the user has confirmed business intent, intentional rules versus defects or sediment, scope boundaries, any footprint token removals, and verification seams.
+   In update mode (when `{feature-slug}.md` exists), preserve settled decisions and verified business intent, scoping grilling to new gaps, unmapped artifacts, and **drift**. Treat any existing specification whose headings do not match [Specification template](#specification-template) as outdated and rewrite it to the canonical template in Step 4.
 
-4. **Write the specification and update the catalog**: Write `docs/features/{feature-slug}.md` (or the user-supplied path) using the [Specification template](#specification-template) in **ASD-STE100 Simplified Technical English** (treating **Domain Glossary** terms and **Personas** as approved Technical Names, and Drupal identifiers as technical names inside `Implementation Decisions` and `Testing Decisions`), authoring every Mermaid block with the `mermaid` skill. Seed `Further Notes` (with confirmed quirks, disguised-entity side effects, and environment-specific `config_overridden` notes) and `Coverage Gaps`.
+   **Completion criterion**: every route, service, entity/bundle, lifecycle, access rule, integration contract, telemetry event, and test from Step 2 is mapped; the grilling frontier is empty; and the user has confirmed business intent, `Key Invariants`, intentional rules versus defects or confirmed **sediment**, feature boundaries, any footprint token removals, and supported `Test Harnesses and Local Doubles`.
+
+4. **Write the specification and update the catalog**: Write `docs/features/{feature-slug}.md` (or the user-supplied path) using the [Specification template](#specification-template) in **ASD-STE100 Simplified Technical English** (treating **Domain Glossary** terms and **Personas** as approved Technical Names, and code identifiers as technical names outside `Overview` and `Actors and Behavior`), authoring every Mermaid block with the `mermaid` skill. Set `Verified` from `git rev-parse --short HEAD` (or `no-git` outside a Git repository), today's date (`YYYY-MM-DD`), and `config_drift` (`clean` when `config_drift` is null or empty, else `confirmed-local`). Use the relative path from the specification to `{index}` for `Catalog`.
 
    Validate every Markdown Mermaid block in the specification with the `mermaid` skill (Steps 2–3), reporting any **unverified** diagrams to the user in **ASD-STE100** with the reason.
 
    Update `{index}` for the feature:
    - Preserve the existing `./{feature-slug}.md` link.
-   - Apply any settled **Domain Glossary** and **Personas & Actors** updates.
-   - Update the feature's `Discovery Footprint` add-only by default in canonical backtick format (remove existing tokens only when the user explicitly confirmed removal in Step 3).
-   - Leave `{state}` (`.discover-state.json`) unchanged.
+   - Apply any settled **Domain Glossary** and **Personas & Actors** updates in **ASD-STE100**.
+   - Update the feature's `Discovery Footprint` add-only by default in canonical backtick format (remove existing tokens only when the user explicitly confirmed removal in Step 3, and add any token moved to a sibling feature to that sibling's `Discovery Footprint`).
 
-   **Completion criterion**: the specification file exists on disk with all seven template sections written in **ASD-STE100**; `Problem Statement`, `Solution`, and `User Stories` restricted to pure domain vocabulary; every state machine or moderation workflow diagrammed in Mermaid with its states, triggers, and guard conditions; every multi-actor integration flow diagrammed in Mermaid with its actors, payloads/events, and failure paths; the `mermaid` skill's Step 3 completion criterion is satisfied for the specification (with any **unverified** report to the user in **ASD-STE100**); `Further Notes` and `Coverage Gaps` are seeded; `{index}` preserves the `./{feature-slug}.md` link with aligned glossary, persona, and canonical backtick footprint entries (add-only unless removal was explicitly confirmed); and `{state}` is unchanged.
+   Sync `{state}` (`.discover-state.json`) for each confirmed **sediment** token removed from the feature's `Discovery Footprint` in `{index}` that maps to a frontier item key (`extension:{name}`, `contrib:{project}`, `bundle:{entity_type}.{bundle}`, `role:{id}` or `role:{entity_type}.{id}`, `workflow:{id}`): append `{"item": "{key}", "disposition": "sediment", "reason": "{one-line ASD-STE100 reason}"}` to `excluded` (creating `{"excluded": [...]}` when `{state}` is absent) whenever no remaining `Discovery Footprint` token in `{index}` maps that item and `{state}` lacks an entry for it.
+
+   **Completion criterion**: the specification exists on disk following [Specification template](#specification-template) in **ASD-STE100**, with pure domain vocabulary in `Overview` and `Actors and Behavior`, only verified as-is facts in `Test Coverage and Verification`, relative sibling links in `Boundaries and Related Features`, and `Known Problems, Drift, and Sediment` aligned with [Intent, drift, and sediment](#intent-drift-and-sediment); the `mermaid` skill's Step 3 completion criterion is satisfied (with any **unverified** report to the user in **ASD-STE100**); `{index}` preserves `./{feature-slug}.md` with aligned **ASD-STE100** glossary/persona updates and canonical backtick footprint entries; and `{state}` records every confirmed **sediment** item removed from `Discovery Footprint` with a one-line ASD-STE100 reason.
 
 ## Reference
 
@@ -73,28 +79,29 @@ The booted site is **ground truth**: Drupal lists the extensions, entities, fiel
 
 A **disguised entity** is a core domain object stored as a Drupal content type (`node.type.*`), taxonomy vocabulary, or paragraph bundle instead of a custom entity (identified by custom business-logic coupling, state/external-ID fields, or representing a core product noun like *API Product*, *Subscription*, or *Organization*).
 
-- Use its canonical business noun exclusively in `Problem Statement`, `Solution`, and `User Stories`.
-- Isolate its Drupal bundle backing (e.g., `node.type.api_product`) inside `Implementation Decisions`.
-- Audit bundle-storage side effects—canonical `/node/{nid}` routes, search indexing, `Publish/Unpublish` flags versus domain lifecycle state, revision UI, and `hook_node_access` grants—recording intentional restrictions in `Implementation Decisions` and accidental exposure in `Further Notes`.
+- Use its canonical business noun exclusively in `Overview` and `Actors and Behavior`.
+- Isolate its Drupal bundle backing (for example, `node.type.api_product`) inside `Architecture and Technical Contracts` (`Domain Model and Storage`).
+- Audit bundle-storage side effects—canonical `/node/{nid}` routes, search indexing, `Publish/Unpublish` flags versus domain lifecycle state, revision UI, and `hook_node_access` grants—recording intentional restrictions in `Domain Model and Storage` or `Persona and Access Resolution`, and accidental exposure in `Known Problems, Drift, and Sediment` (`Active Defects and Quirks`).
 
 ### Intent, drift, and sediment
 
-- **Intentional rule**: Confirmed business behavior; capture in `User Stories` and `Implementation Decisions`.
-- **Drift**: Where claims (`INDEX.md`, `{feature-slug}.md`, `README`s, external inputs) contradict or outrun **ground truth**. Grill the user on which side is authoritative and specify the authoritative behavior. Record the discrepancy in `Further Notes` only when the claiming artifact remains stale after Step 4 (such as an external spec or `README`).
-- **Sediment**: Dead code, unreferenced config, or half-wired workflows confirmed as dead weight during grilling; exclude from `User Stories` and list in `Out of Scope`. Record confirmed defects or accidental quirks in `Further Notes`.
+- **Intentional rule**: Confirmed business behavior; record in `Actors and Behavior` and `Architecture and Technical Contracts`.
+- **Drift**: Where claims (`INDEX.md`, `{feature-slug}.md`, `README`s, external inputs) contradict or outrun **ground truth**. Grill the user on which side is authoritative and specify the authoritative behavior. Record the discrepancy under `Known Problems, Drift, and Sediment` (`Stale External Claims`) only when the claiming artifact remains stale after Step 4 (such as an external spec or `README`).
+- **Sediment**: Dead code, unreferenced config, or half-wired workflows confirmed as dead weight during grilling (require explicit user confirmation and production verification or entity count when available before removing a `sediment` token); exclude from `Actors and Behavior` and `Architecture and Technical Contracts`, and record under `Known Problems, Drift, and Sediment` (`Confirmed Sediment`). Record confirmed defects or accidental quirks under `Known Problems, Drift, and Sediment` (`Active Defects and Quirks`).
 
 ### Personas
 
-Cover every participating actor in `User Stories` across four dimensions:
+Cover every participating interactive and governance/operational actor in `Actors and Behavior` across three dimensions:
 
 1. **Merged-role personas**: Multiple `user.role.*` configs that combine to represent one real-world user or administrator across happy paths, validation errors, and lifecycle transitions.
 2. **Context-resolved personas**: Actors whose access depends on tenant, organization, upstream API claims, or account lifecycle state.
 3. **Governance & operational personas**: Stakeholders whose requirements shape the system without an interactive login (InfoSec Auditors, SIEM Engineers, Compliance Officers, Platform Operators) covering audit telemetry, access enforcement, failure logging, and operational controls.
-4. **External system actors**: Machine-to-machine participants (Identity Providers, upstream APIs, webhook consumers) covering sync lifecycles, payload contracts, and error recovery.
+
+Route machine-to-machine participants (Identity Providers, upstream APIs, webhook consumers) to `External Integrations and Contracts` instead of `Actors and Behavior`.
 
 ### Verification seams
 
-Map each externally observable behavior to the highest-level Drupal testing **seam** that verifies its contract:
+Classify existing automated tests and untested `Coverage Gaps` by the Drupal testing **seam** that exercises them:
 
 - **Unit (`UnitTestCase`)**: Pure domain logic, value objects, and data transformations decoupled from the container and database.
 - **Kernel (`KernelTestBase`)**: Entity CRUD, validation constraints, repositories, custom access checkers, event subscribers, and service integration against a live container and schema.
@@ -104,43 +111,83 @@ Map each externally observable behavior to the highest-level Drupal testing **se
 ### Specification template
 
 ```markdown
-# <Feature Title>
+# {Feature Title}
 
-## Problem Statement
+Verified: `{short-commit}` on `{YYYY-MM-DD}` (`config_drift`: `{clean | confirmed-local}`) | Catalog: [INDEX.md](./INDEX.md) | Related: [{Sibling Title}](./{sibling-slug}.md)
 
-<The business problem and stakeholder need the capability solves, written from the user and stakeholder perspective in pure domain language.>
+## Overview
 
-## Solution
+{One short paragraph in domain language that explains what this feature does and who uses it.}
 
-<How the capability solves the problem end-to-end from the user and stakeholder perspective in pure domain language.>
+- {3–5 concise capability bullets in domain language.}
+- {Capability bullet 2.}
+- {Capability bullet 3.}
 
-## User Stories
+## Actors and Behavior
 
-1. As a <persona>, I want <capability>, so that <benefit>.
-2. As a <persona>, I want <capability>, so that <benefit>.
+| Actor | Capability | Business Rule and Intent |
+| --- | --- | --- |
+| {Interactive or governance/operational persona} | {What the actor does in domain language} | {Why this rule exists and what constraints apply} |
 
-## Implementation Decisions
+## Architecture and Technical Contracts
 
-- **Architecture & Module Boundaries**: <Custom modules, service interfaces, plugins, and architectural contracts that deliver the capability.>
-- **Domain Model & Storage**: <Entities, schemas, disguised entity bundle backing, storage constraints, and Mermaid state diagrams (states, triggers, and guard conditions using unquoted single-clause transition labels) for state machines and moderation/approval flows.>
-- **Persona & Access Resolution**: <Role mapping, tenant/organization context resolution, route access policies, and permission boundaries.>
-- **External Integrations & Contracts**: <Inbound/outbound APIs, IdP claims, queues, webhooks, failure/retry behavior, Mermaid sequence diagrams for multi-actor flows (using plain-text message labels), and schemas/payload shapes where they state a contract more precisely than prose.>
-- **Governance, Security & Telemetry**: <Audit logging channels, InfoSec event payloads, cacheability/PII safeguards, and operational controls.>
-- **Configuration & Site-Building**: <Key config dependencies, workflows, views, or runtime settings that govern behavior.>
+### Module Boundaries and Wiring
 
-## Testing Decisions
+{Custom modules, key service interfaces, plugins, and wiring contracts. Name classes only when they carry cross-file wiring such as service decorators, event priorities, or cross-module injection; omit exhaustive `src/` class lists and config filename dumps.}
 
-- **What Makes a Good Test**: Verify observable external behavior, access boundaries, state transitions, and telemetry contracts at the highest applicable seam.
-- **Verification Seams**: <Which layers (Unit, Kernel, Functional, FunctionalJavascript) verify each aspect of the feature.>
-- **Prior Art & Existing Coverage**: <Existing test classes covering this feature and adjacent patterns in the codebase.>
-- **Coverage Gaps**: <Untested behaviors, edge cases, or missing seam tests identified during reconnaissance.>
+### Key Invariants
 
-## Out of Scope
+- {Core business or technical invariant that must hold across all paths.}
 
-- <Adjacent capabilities documented in separate feature specs.>
-- <Confirmed sediment, dead config, or legacy artifacts excluded from this feature.>
+### Domain Model and Storage
 
-## Further Notes
+{Entities, schemas, disguised-entity bundle backing, and storage constraints. Diagram every lifecycle with three or more states in Mermaid `stateDiagram-v2`, with Step 2 evidence for every transition and unquoted single-clause transition labels.}
 
-- <Confirmed implementation anomalies, accidental defects, disguised-entity storage side effects, or drift in stale external claims or READMEs.>
+### Persona and Access Resolution
+
+{Role mapping, tenant or organization context resolution, route access policies, and permission boundaries.}
+
+### External Integrations and Contracts
+
+{Inbound and outbound APIs, IdP claims, queues, webhooks, and failure and retry behavior. Diagram every multi-actor integration flow in Mermaid with its actors, payloads or events, and failure paths, using plain-text message labels. Describe payload contracts concisely; include raw field lists only when a contract cannot be read from one file.}
+
+### Runtime and Environment Overrides
+
+{Local-observed `config_overridden` keys, `settings.php` switches, feature flags, and secret-store key entity names. Omit live values and secret identifiers.}
+
+### Governance, Security, and Telemetry
+
+{Audit logging channels, InfoSec event payloads, cacheability and PII safeguards, and operational controls.}
+
+## Test Coverage and Verification
+
+### Test Harnesses and Local Doubles
+
+{Local test harnesses, doubles, or mocks used by existing tests. Omit this subsection when none exist.}
+
+### Existing Coverage
+
+- **{Seam}**: {Test root paths and verified behaviors; group by seam without listing every test class. List only existing tests.}
+
+### Coverage Gaps
+
+- **{Seam or area}**: {Untested behavioral blind spot identified during reconnaissance.}
+
+## Boundaries and Related Features
+
+- [{Sibling Feature Title}](./{sibling-slug}.md): {Shared-module ownership split or boundary between this feature and the sibling feature.}
+
+## Known Problems, Drift, and Sediment
+
+### Active Defects and Quirks
+
+- {Confirmed defect, accidental quirk, or disguised-entity storage side effect.}
+
+### Confirmed Sediment
+
+- {Dead code, unreferenced config, or half-wired workflow confirmed as sediment.}
+
+### Stale External Claims
+
+- {Discrepancy in an external spec or `README` that remains stale after Step 4. Omit when none remain.}
 ```
