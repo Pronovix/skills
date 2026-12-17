@@ -302,15 +302,19 @@ function catalogTokens(string $file): array
     $inFence = false;
     /** @var list<string> $tableRows */
     $tableRows = [];
+    $flushTable = static function () use (&$tableRows, &$backingSpans, &$inGlossarySection, $file): void {
+        if ([] === $tableRows) {
+            return;
+        }
+
+        array_push($backingSpans, ...glossaryTableSpans($tableRows, $inGlossarySection, $file));
+        $tableRows = [];
+    };
 
     foreach (false === $lines ? [] : $lines as $line) {
         $trimmedLine = ltrim($line);
         if (str_starts_with($trimmedLine, '```') || str_starts_with($trimmedLine, '~~~')) {
-            if ([] !== $tableRows) {
-                array_push($backingSpans, ...glossaryTableSpans($tableRows, $inGlossarySection, $file));
-                $tableRows = [];
-            }
-
+            $flushTable();
             $inFence = !$inFence;
 
             continue;
@@ -326,10 +330,7 @@ function catalogTokens(string $file): array
             continue;
         }
 
-        if ([] !== $tableRows) {
-            array_push($backingSpans, ...glossaryTableSpans($tableRows, $inGlossarySection, $file));
-            $tableRows = [];
-        }
+        $flushTable();
 
         if (1 === preg_match('/^(#{1,6})\s+(.+?)\s*$/', $line, $headingMatch)) {
             $level = strlen($headingMatch[1]);
@@ -350,9 +351,7 @@ function catalogTokens(string $file): array
         }
     }
 
-    if ([] !== $tableRows) {
-        array_push($backingSpans, ...glossaryTableSpans($tableRows, $inGlossarySection, $file));
-    }
+    $flushTable();
 
     $tokens = [];
     foreach ($backingSpans as $span) {
