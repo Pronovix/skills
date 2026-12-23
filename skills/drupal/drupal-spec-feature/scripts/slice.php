@@ -341,6 +341,7 @@ function main(array $argv): int
             'domain' => $domainBatches,
         ],
         'config_drift' => $inventory['config_drift'] ?? null,
+        'warnings' => listOf($inventory['warnings'] ?? []),
     ];
 
     echo encode($report), "\n";

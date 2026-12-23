@@ -19,13 +19,13 @@ The booted site is **ground truth**: Drupal lists the extensions, entities, fiel
 
 1. **Inventory and baseline**: Bind `{index}` (user-supplied catalog path, else `docs/features/INDEX.md`), `{feature}` (the target feature slug), and `{state}` (`.discover-state.json` in the folder of `{index}`). Bind `{temp}` (a temporary folder outside the repository: user option, else `$TMPDIR` or `/tmp` with a unique subfolder, else ask the user). Bind `{drush}` from the first available source: user option, project wrapper (`ddev drush`, `lando drush`, or a `composer.json` script), `vendor/bin/drush`, `drush` on `PATH`, or ask the user.
 
-   Run the inventory from the project root and save it to `{temp}/inventory.json`:
+   Run the inventory from the project root, saving stdout to `{temp}/inventory.json` and stderr to `{temp}/inventory.log`:
 
    ```bash
-   {drush} php:script {skill-dir}/scripts/inventory.php > {temp}/inventory.json
+   {drush} php:script {skill-dir}/scripts/inventory.php > {temp}/inventory.json 2> {temp}/inventory.log
    ```
 
-   When Drush runs in a container that cannot read `{skill-dir}`, pipe the script without its `<?php` line: `tail -n +2 {skill-dir}/scripts/inventory.php | {drush} php:script - > {temp}/inventory.json`. If the site does not boot, stop and tell the user to install a local site from committed config (for example `{drush} site:install --existing-config`). The site needs no content.
+   When Drush runs in a container that cannot read `{skill-dir}`, pipe the script without its `<?php` line: `tail -n +2 {skill-dir}/scripts/inventory.php | {drush} php:script - > {temp}/inventory.json 2> {temp}/inventory.log`. On a non-zero exit, read the last 20 lines of `{temp}/inventory.log`, report them, and stop: if the site does not boot, tell the user to install a local site from committed config (for example `{drush} site:install --existing-config`). The site needs no content.
 
    Run the slicer summary from the project root and save it to `{temp}/summary.json` (pass `--state={state}` when `{state}` exists):
 
@@ -35,11 +35,13 @@ The booted site is **ground truth**: Drupal lists the extensions, entities, fiel
 
    If `{index}` is missing or `slice.php` exits `1` (for example, because `{feature}` is missing or `Domain Glossary` is invalid), stop, report its `stderr` message, and tell the user to run `drupal-discover-features` first.
 
+   When `warnings` in `{temp}/summary.json` is non-empty, list each skipped plugin manager and its error in **ASD-STE100 Simplified Technical English**, and tell the user that `{temp}/inventory.json` omits plugins from those managers.
+
    Check `config_drift` in `{temp}/summary.json`. When `config_drift` is non-null and any of `only_active`, `only_sync`, or `different` is non-empty, show every drifted config name and ask the user in **ASD-STE100 Simplified Technical English** whether to continue (because the specification will reflect the local site, not the committed config). Stop when the user says no, and tell the user in ASD-STE100 to import the committed config (for example `{drush} config:import`, which deletes `only_active` config and overwrites `different` config).
 
    Read `{index}`, any existing `docs/features/{feature-slug}.md` (update mode), in-repo `README`s, and external inputs directly to collect the baseline **claims**, **Domain Glossary**, **Personas & Actors**, and **discovery footprint**.
 
-   **Completion criterion**: `inventory.php` and `slice.php --summary` exited `0`; `{temp}/inventory.json` and `{temp}/summary.json` exist in `{temp}`; `{index}` contains `{feature}`; any `config_drift` was confirmed by the user after a question in ASD-STE100; and baseline claims, glossary, personas, and footprint are collected.
+   **Completion criterion**: `inventory.php` and `slice.php --summary` exited `0`; `{temp}/inventory.json` and `{temp}/summary.json` exist in `{temp}`; `{index}` contains `{feature}`; any `warnings` were reported in ASD-STE100; any `config_drift` was confirmed by the user after a question in ASD-STE100; and baseline claims, glossary, personas, and footprint are collected.
 
 2. **Sliced reconnaissance**: Read [LENSES.md](LENSES.md) and execute its slicing, dispatch (or inline sequential fallback), verification, handoff merge, and retry protocol against `{temp}/inventory.json` and `{temp}/summary.json`.
 

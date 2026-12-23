@@ -853,14 +853,15 @@ $tests['supports cross-cutting contrib/config-only value loops without custom mo
     }
 };
 
-$tests['summary passes config_drift through verbatim as final key and falls back to null'] = static function (): void {
+$tests['summary passes config_drift through verbatim after batches and falls back to null'] = static function (): void {
     $index = write('INDEX_SUMMARY_DRIFT.md', CATALOG);
 
     // Default fixture: three-key config_drift object, final key after batches.
     $defaultSummary = slice(['--index=' . $index, '--feature=partner-api', '--summary']);
     $keys = array_keys($defaultSummary);
-    same('config_drift', $keys[count($keys) - 1], 'config_drift is the final key in --summary');
-    same('batches', $keys[count($keys) - 2], 'config_drift immediately follows batches');
+    same('warnings', $keys[count($keys) - 1], 'warnings is the final key in --summary');
+    same('config_drift', $keys[count($keys) - 2], 'config_drift precedes warnings in --summary');
+    same('batches', $keys[count($keys) - 3], 'config_drift immediately follows batches');
     same(['only_active' => [], 'only_sync' => [], 'different' => []], at($defaultSummary, 'config_drift'), 'default fixture passes three-key config_drift');
 
     // Populated drift including collection-prefixed names passes through verbatim.
@@ -1016,6 +1017,33 @@ $tests['fails fast on Domain Glossary table missing required columns and malform
     same(1, $malformedResult['exit'], 'malformed glossary row exits 1');
     same(true, str_contains($malformedResult['stderr'], 'at line 7'), 'stderr includes failing row line number');
     same(true, str_contains($malformedResult['stderr'], '3 column(s), expected 4'), 'stderr reports mismatched column count');
+};
+
+$tests['summary passes inventory warnings through and defaults to empty list when absent'] = static function (): void {
+    $index = write('INDEX_WARNINGS.md', <<<'MD'
+        # Product Feature Catalog
+
+        ## Domain Glossary
+
+        | Term | Definition | Owning Feature | System Backing |
+        |:-----|:-----------|:---------------|:---------------|
+        | **API Product** | A published API offering. | [Partner API](./partner-api.md) | `node.type.api_product` |
+
+        ### 1. [Partner API](./partner-api.md)
+        - **Personas Served**: Partner
+        - **Discovery Footprint**: `acme_api`, `node.type.api_product`
+        MD);
+
+    $expectedWarnings = [
+        ['source' => 'plugin.manager.acme_broken', 'error' => 'RuntimeException: Simulated broken plugin deriver.'],
+    ];
+    $summary = slice(['--index=' . $index, '--feature=partner-api', '--summary']);
+    same($expectedWarnings, $summary['warnings'] ?? null, 'summary carries inventory warnings');
+
+    $inventory = loadInventory();
+    unset($inventory['warnings']);
+    $legacySummary = slice(['--index=' . $index, '--feature=partner-api', '--summary'], json_encode($inventory, JSON_THROW_ON_ERROR));
+    same([], $legacySummary['warnings'] ?? null, 'legacy inventory without warnings defaults to []');
 };
 
 $failures = 0;

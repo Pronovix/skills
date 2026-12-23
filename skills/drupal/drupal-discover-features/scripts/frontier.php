@@ -67,6 +67,7 @@ const USAGE = <<<'TXT'
       local        The item keys of the custom extensions and contrib projects that only an
                    active config split enables.
       config_drift From the inventory.
+      warnings     From the inventory.
 
     Item keys: extension:{name}, contrib:{project}, bundle:{entity_type}.{bundle},
     role:{id} (or role:{entity_type}.{id} for non-core role entity types), workflow:{id}.
@@ -212,6 +213,7 @@ function main(array $argv): int
         'batches' => $batches,
         'local' => local($inventory, $items),
         'config_drift' => $inventory['config_drift'] ?? null,
+        'warnings' => listOf($inventory['warnings'] ?? []),
     ];
     if ($summary) {
         unset($report['items']);

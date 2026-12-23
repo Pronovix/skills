@@ -15,13 +15,13 @@ The booted site is **ground truth**: Drupal itself lists the extensions, entitie
 
 ## Steps
 
-1. **Take the inventory**: Bind `{index}`, the catalog path: the path that the user gives, else `docs/features/INDEX.md`. Bind `{state}`, the discovery state file: `.discover-state.json` in the folder of `{index}`. Bind `{drush}`, the command that runs Drush for this project: an option of the user, else the project wrapper (`ddev drush`, `lando drush`, a script in `composer.json`), else `vendor/bin/drush`, else `drush` on the `PATH`, else ask the user. Run the inventory from the project root, and save it to a temporary file outside the repository, `{inventory}`:
+1. **Take the inventory**: Bind `{index}`, the catalog path: the path that the user gives, else `docs/features/INDEX.md`. Bind `{state}`, the discovery state file: `.discover-state.json` in the folder of `{index}`. Bind `{temp}` (a temporary folder outside the repository: user option, else `$TMPDIR` or `/tmp` with a unique subfolder, else ask the user), with `{inventory}` at `{temp}/inventory.json`, `{inventory-log}` at `{temp}/inventory.log`, and `{frontier}` at `{temp}/frontier.json`. Bind `{drush}`, the command that runs Drush for this project: an option of the user, else the project wrapper (`ddev drush`, `lando drush`, a script in `composer.json`), else `vendor/bin/drush`, else `drush` on the `PATH`, else ask the user. Run the inventory from the project root, saving stdout to `{inventory}` and stderr to `{inventory-log}`:
 
    ```bash
-   {drush} php:script {skill-dir}/scripts/inventory.php > {inventory}
+   {drush} php:script {skill-dir}/scripts/inventory.php > {inventory} 2> {inventory-log}
    ```
 
-   When Drush runs in a container that cannot read `{skill-dir}`, pipe the script without its `<?php` line: `tail -n +2 {skill-dir}/scripts/inventory.php | {drush} php:script - > {inventory}`. When the site does not boot, stop, and tell the user to make a local site from the committed config (for example `{drush} site:install --existing-config`). The site needs no content.
+   When Drush runs in a container that cannot read `{skill-dir}`, pipe the script without its `<?php` line: `tail -n +2 {skill-dir}/scripts/inventory.php | {drush} php:script - > {inventory} 2> {inventory-log}`. On a non-zero exit, read the last 20 lines of `{inventory-log}`, report them, and stop: when the site does not boot, tell the user to make a local site from the committed config (for example `{drush} site:install --existing-config`). The site needs no content.
 
    Then compare the inventory with the catalog, and save the report to `{frontier}`:
 
@@ -29,12 +29,13 @@ The booted site is **ground truth**: Drupal itself lists the extensions, entitie
    php {skill-dir}/scripts/frontier.php --index={index} --state={state} < {inventory} > {frontier}
    ```
 
-   If `frontier.php` exits `1` (for example, on a malformed or legacy `Domain Glossary` table), stop, report its `stderr` message, and tell the user to fix `{index}`'s `Domain Glossary` or move `{index}` aside to regenerate it cleanly. Run it with `--help` for the fields. Keep `{frontier}` for the next steps, and read the report from a second run of the same command with `--summary`: it prints all fields except `items`. Before you continue, ask the user two questions, in ASD-STE100 Simplified Technical English:
+   If `frontier.php` exits `1` (for example, on a malformed or legacy `Domain Glossary` table), stop, report its `stderr` message, and tell the user to fix `{index}`'s `Domain Glossary` or move `{index}` aside to regenerate it cleanly. Run it with `--help` for the fields. Keep `{frontier}` for the next steps, and read the report from a second run of the same command with `--summary`: it prints all fields except `items`. Before you continue, report or ask the user in **ASD-STE100 Simplified Technical English**:
 
+   - When `warnings` is non-empty, list each skipped plugin manager and its error, and tell the user that `{inventory}` omits plugins from those managers.
    - When `config_drift` has a config name, show the names, and ask whether to continue: the catalog then shows the local site, not the committed config. Stop when the user says no, and tell them to import the config (`{drush} config:import`).
    - When `local` has an item that is in `frontier`, show those items, and ask which ones are **plumbing** and which ones to leave out as **local**. Keep the answers for Step 5, and take these items out of the frontier of Step 2.
 
-   **Completion criterion**: both scripts exited `0`; the user confirmed any `config_drift` and answered for each local frontier item, after questions in ASD-STE100 Simplified Technical English; and `{inventory}` is the only source for what the site has.
+   **Completion criterion**: both scripts exited `0`; any `warnings` were reported in ASD-STE100 Simplified Technical English; the user confirmed any `config_drift` and answered for each local frontier item after questions in ASD-STE100 Simplified Technical English; and `{inventory}` is the only source for what the site has.
 
 2. **Inspect the frontier**: The frontier is the `frontier` list of `{frontier}`: the items that the catalog does not map and the state file does not exclude. With no catalog, it is every item. Read [LENSES.md](LENSES.md): it splits the frontier into slices, one for each lens and batch. When the harness has sub-agents, give each slice that has frontier items to a parallel sub-agent. Else inspect the slices yourself, one at a time, with the same rules. Verify each claim of `{index}` about a frontier item, and each `dangling` token, against the inventory.
 

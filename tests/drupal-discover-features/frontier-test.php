@@ -375,7 +375,7 @@ $tests['--summary drops items, and keeps the rest of the report'] = static funct
     $args = ['--index=' . write('INDEX.md', CATALOG)];
     $full = frontier($args);
     $summary = frontier([...$args, '--summary']);
-    same(['drupal', 'counts', 'frontier', 'dangling', 'stale', 'batches', 'local', 'config_drift'], array_keys($summary), 'summary fields');
+    same(['drupal', 'counts', 'frontier', 'dangling', 'stale', 'batches', 'local', 'config_drift', 'warnings'], array_keys($summary), 'summary fields');
     unset($full['items']);
     same($full, $summary, 'summary values');
 };
@@ -472,6 +472,23 @@ $tests['clean sediment handoff yields empty frontier, dangling, and stale'] = st
     same([], $data['dangling'], 'dangling is empty after sediment token removal');
     same([], $data['stale'], 'stale is empty after sediment handoff');
     same('excluded', statuses($data)['bundle:thing.gadget'] ?? null, 'confirmed sediment item is excluded');
+};
+
+$tests['passes inventory warnings through in full and summary reports, defaulting to empty list'] = static function (): void {
+    $expectedWarnings = [
+        ['source' => 'plugin.manager.acme_broken', 'error' => 'RuntimeException: Simulated broken plugin deriver.'],
+    ];
+    same($expectedWarnings, frontier()['warnings'] ?? null, 'full report carries inventory warnings');
+    same($expectedWarnings, frontier(['--summary'])['warnings'] ?? null, 'summary report carries inventory warnings');
+
+    $inventory = json_decode((string) file_get_contents(INVENTORY), true, 512, JSON_THROW_ON_ERROR);
+    assert(is_array($inventory));
+    unset($inventory['warnings']);
+    $legacyResult = runCli(['--summary'], json_encode($inventory, JSON_THROW_ON_ERROR));
+    same(0, $legacyResult['exit'], 'legacy inventory without warnings exits 0');
+    $legacyReport = json_decode($legacyResult['stdout'], true, 512, JSON_THROW_ON_ERROR);
+    assert(is_array($legacyReport));
+    same([], $legacyReport['warnings'] ?? null, 'legacy inventory without warnings defaults to []');
 };
 
 $tests['errors exit 1, usage errors exit 2'] = static function (): void {

@@ -17,12 +17,13 @@ declare(strict_types=1);
  * object. Drupal runs this file via Drush, from the project root, either by file path
  * or over stdin:
  *
- *   {drush} php:script {skill-dir}/scripts/inventory.php > {inventory}
- *   {drush} php:script - < {skill-dir}/scripts/inventory.php > {inventory}
+ *   {drush} php:script {skill-dir}/scripts/inventory.php > {inventory} 2> {inventory-log}
+ *   {drush} php:script - < {skill-dir}/scripts/inventory.php > {inventory} 2> {inventory-log}
  *
  * It is strictly read-only: it writes nothing to the database, configuration, or disk.
  *
- * Exit codes: 0 success; throws on a broken site, and Drush exits non-zero.
+ * Exit codes: 0 success (non-fatal plugin manager failures are recorded in top-level
+ * warnings [{source, error}]); throws on a broken site, and Drush exits non-zero.
  */
 
 namespace DrupalSpecFeature\Inventory;
@@ -78,6 +79,9 @@ const SERVICE_DEF_ARG_KEYS = ['arguments', 'calls', 'properties', 'factory', 'co
 
 /** Standard Drupal PHP test suites under tests/src/. */
 const TEST_SUITES = ['Unit', 'Kernel', 'Functional', 'FunctionalJavascript', 'ExistingSite', 'ExistingSiteJavascript'];
+
+/** Maximum length (in characters) of a formatted warning message. */
+const WARNING_MESSAGE_MAX_LENGTH = 200;
 
 /**
  * The code and asset facts of one custom extension.
@@ -1099,6 +1103,7 @@ function serviceTags(array $enabled, array $allServiceIds, array $classToService
  * @param array<string, string> $serviceOwners
  * @param array<string|int, mixed> $hookList
  * @param array<string|int, mixed> $themeHookList
+ * @param list<array{source: string, error: string}> $warnings
  *
  * @return list<array<string, mixed>>
  */
@@ -1112,6 +1117,7 @@ function customCode(
     array $serviceOwners,
     array $hookList,
     array $themeHookList,
+    array &$warnings,
 ): array {
     $drupalRoot = drupalRootPath();
     /** @var array<string, CustomCode> $code */
@@ -1135,13 +1141,19 @@ function customCode(
             continue;
         }
 
-        $manager = $container->get($id);
-        if (!is_object($manager) || !method_exists($manager, 'getDefinitions')) {
+        try {
+            $manager = $container->get($id);
+            if (!is_object($manager) || !method_exists($manager, 'getDefinitions')) {
+                continue;
+            }
+
+            $definitions = $manager->getDefinitions();
+        } catch (Throwable $error) {
+            $warnings[] = ['source' => $id, 'error' => formatWarningError($error)];
             continue;
         }
 
         $managerKey = substr($id, strlen('plugin.manager.'));
-        $definitions = $manager->getDefinitions();
         foreach (is_array($definitions) ? $definitions : [] as $pluginId => $plugin) {
             $provider = is_array($plugin)
                 ? ($plugin['provider'] ?? null)
@@ -2566,6 +2578,23 @@ function configOverridden(array $configNames): array
     return $overridden;
 }
 
+/**
+ * Formats a caught exception as a deterministic, single-line warning message.
+ */
+function formatWarningError(Throwable $error): string
+{
+    $lines = preg_split('/\R/', $error->getMessage(), 2);
+    $firstLine = is_array($lines) && isset($lines[0]) ? $lines[0] : $error->getMessage();
+    $withoutPaths = preg_replace('/\s+(?:called\s+)?in\s+\S+\s+on\s+line\s+\d+\b/', '', $firstLine);
+    $collapsed = preg_replace('/\s+/', ' ', is_string($withoutPaths) ? $withoutPaths : $firstLine);
+    $message = trim(is_string($collapsed) ? $collapsed : $firstLine);
+    if (mb_strlen($message, 'UTF-8') > WARNING_MESSAGE_MAX_LENGTH) {
+        $message = mb_substr($message, 0, WARNING_MESSAGE_MAX_LENGTH - 3, 'UTF-8') . '...';
+    }
+
+    return '' === $message ? $error::class : $error::class . ': ' . $message;
+}
+
 function main(): void
 {
     $enabled = enabledExtensions();
@@ -2654,6 +2683,8 @@ function main(): void
 
     unset($project);
 
+    /** @var list<array{source: string, error: string}> $warnings */
+    $warnings = [];
     $custom = customCode(
         $enabled,
         $customNames,
@@ -2664,7 +2695,9 @@ function main(): void
         $containerData['service_owners'],
         $hookList,
         $themeHookList,
+        $warnings,
     );
+    usort($warnings, static fn(array $a, array $b): int => [$a['source'], $a['error']] <=> [$b['source'], $b['error']]);
     foreach ($custom as &$entry) {
         $name = is_string($entry['name'] ?? null) ? $entry['name'] : '';
         $customEntities = $discoveredEntities['custom'][$name] ?? [];
@@ -2705,6 +2738,7 @@ function main(): void
         'config_overridden' => configOverridden($configNames),
         'config_dependencies' => (object) configDependencies($configNames),
         'config_drift' => configDrift(),
+        'warnings' => $warnings,
     ];
 
     echo json_encode($output, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), "\n";

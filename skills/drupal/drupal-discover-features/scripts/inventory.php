@@ -16,7 +16,7 @@ declare(strict_types=1);
  * Prints a sorted inventory of the booted Drupal site as one JSON object. Drupal runs this
  * file: give it to Drush, from the project root.
  *
- *   {drush} php:script {skill-dir}/scripts/inventory.php > {inventory}
+ *   {drush} php:script {skill-dir}/scripts/inventory.php > {inventory} 2> {inventory-log}
  *
  * It reads only: the extension lists, the entity, field, and plugin definitions, the
  * router, the permissions, the hook list, the event listeners, and the active and sync
@@ -63,8 +63,11 @@ declare(strict_types=1);
  *                   between the active configuration and the sync directory, after the
  *                   import transformers (config_split) run. null without a sync
  *                   directory.
+ *   warnings        [{source, error}]: non-fatal discovery failures (for example a plugin
+ *                   manager whose constructor or deriver threw), sorted by source.
  *
- * Exit codes: 0 success; the script throws on a broken site, and Drush exits non-zero.
+ * Exit codes: 0 success (including when warnings is non-empty); the script throws on a
+ * broken site, and Drush exits non-zero.
  */
 
 namespace DrupalDiscoverFeatures\Inventory;
@@ -99,6 +102,9 @@ const EXCLUDED_CONFIG_ENTITY_TYPES = ['workflow', 'field_config', 'field_storage
 
 /** Route default/requirement keys whose values can be service-ID callables. */
 const ROUTE_CALLABLE_KEYS = ['_controller', '_form', '_custom_access', '_access_callback'];
+
+/** Maximum length (in characters) of a formatted warning message. */
+const WARNING_MESSAGE_MAX_LENGTH = 200;
 
 /**
  * The code facts of one custom extension.
@@ -383,10 +389,11 @@ function field(string $name, FieldDefinitionInterface $field): array
  *
  * @param list<string> $customNames
  * @param array<string, Route> $routes
+ * @param list<array{source: string, error: string}> $warnings
  *
  * @return list<array<string, mixed>>
  */
-function customCode(array $customNames, array $routes): array
+function customCode(array $customNames, array $routes, array &$warnings): array
 {
     /** @var array<string, CustomCode> $code */
     $code = [];
@@ -425,12 +432,18 @@ function customCode(array $customNames, array $routes): array
             continue;
         }
 
-        $manager = $container->get($id);
-        if (!is_object($manager) || !method_exists($manager, 'getDefinitions')) {
+        try {
+            $manager = $container->get($id);
+            if (!is_object($manager) || !method_exists($manager, 'getDefinitions')) {
+                continue;
+            }
+
+            $definitions = $manager->getDefinitions();
+        } catch (Throwable $error) {
+            $warnings[] = ['source' => $id, 'error' => formatWarningError($error)];
             continue;
         }
 
-        $definitions = $manager->getDefinitions();
         foreach (is_array($definitions) ? $definitions : [] as $pluginId => $plugin) {
             $provider = is_array($plugin) ? ($plugin['provider'] ?? null) : (is_object($plugin) && method_exists($plugin, 'getProvider') ? $plugin->getProvider() : null);
             if (is_string($provider) && isset($code[$provider])) {
@@ -490,6 +503,23 @@ function customCode(array $customNames, array $routes): array
     }
 
     return array_values(array_map(static fn(CustomCode $entry): array => $entry->toArray(), $code));
+}
+
+/**
+ * Formats a caught exception as a deterministic, single-line warning message.
+ */
+function formatWarningError(Throwable $error): string
+{
+    $lines = preg_split('/\R/', $error->getMessage(), 2);
+    $firstLine = is_array($lines) && isset($lines[0]) ? $lines[0] : $error->getMessage();
+    $withoutPaths = preg_replace('/\s+(?:called\s+)?in\s+\S+\s+on\s+line\s+\d+\b/', '', $firstLine);
+    $collapsed = preg_replace('/\s+/', ' ', is_string($withoutPaths) ? $withoutPaths : $firstLine);
+    $message = trim(is_string($collapsed) ? $collapsed : $firstLine);
+    if (mb_strlen($message, 'UTF-8') > WARNING_MESSAGE_MAX_LENGTH) {
+        $message = mb_substr($message, 0, WARNING_MESSAGE_MAX_LENGTH - 3, 'UTF-8') . '...';
+    }
+
+    return '' === $message ? $error::class : $error::class . ': ' . $message;
 }
 
 /**
@@ -1351,7 +1381,10 @@ function main(): void
         $routes[(string) $routeName] = $route;
     }
 
-    $custom = customCode($customNames, $routes);
+    /** @var list<array{source: string, error: string}> $warnings */
+    $warnings = [];
+    $custom = customCode($customNames, $routes, $warnings);
+    usort($warnings, static fn(array $a, array $b): int => [$a['source'], $a['error']] <=> [$b['source'], $b['error']]);
     foreach ($custom as &$entry) {
         $name = is_string($entry['name'] ?? null) ? $entry['name'] : '';
         $customEntities = $discoveredEntities['custom'][$name] ?? [];
@@ -1381,6 +1414,7 @@ function main(): void
         'route_paths' => routePaths($routes),
         'config_names' => $configNames,
         'config_drift' => configDrift(),
+        'warnings' => $warnings,
     ];
 
     echo json_encode($output, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), "\n";

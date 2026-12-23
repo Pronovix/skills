@@ -659,7 +659,8 @@
             "event_listeners": [],
             "plugins": [],
             "services": [
-                "acme_tools.local_override"
+                "acme_tools.local_override",
+                "plugin.manager.acme_broken"
             ],
             "config_entities": [],
             "config_ignore": []
@@ -1216,5 +1217,11 @@
         "only_active": [],
         "only_sync": [],
         "different": []
-    }
+    },
+    "warnings": [
+        {
+            "source": "plugin.manager.acme_broken",
+            "error": "RuntimeException: Simulated broken plugin deriver."
+        }
+    ]
 }

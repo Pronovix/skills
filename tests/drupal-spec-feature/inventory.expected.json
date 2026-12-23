@@ -1182,7 +1182,8 @@
             "event_listeners": [],
             "plugins": [],
             "services": [
-                "acme_tools.local_override"
+                "acme_tools.local_override",
+                "plugin.manager.acme_broken"
             ],
             "blocks": [],
             "libraries": [],
@@ -8626,6 +8627,9 @@
         "placeholder_strategy.single_flush": [
             "placeholder_strategy"
         ],
+        "plugin.manager.acme_broken": [
+            "plugin_manager"
+        ],
         "plugin.manager.action": [
             "plugin_manager"
         ],
@@ -10132,5 +10136,11 @@
         "only_active": [],
         "only_sync": [],
         "different": []
-    }
+    },
+    "warnings": [
+        {
+            "source": "plugin.manager.acme_broken",
+            "error": "RuntimeException: Simulated broken plugin deriver."
+        }
+    ]
 }

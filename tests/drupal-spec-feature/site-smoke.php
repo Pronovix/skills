@@ -138,7 +138,7 @@ function projectRows(mixed $rows, array $keys): array
  */
 function assertDiscoverParity(array $spec, array $discover): void
 {
-    foreach (['drupal', 'extensions', 'config_splits', 'route_paths', 'config_names', 'config_drift', 'workflows', 'roles'] as $key) {
+    foreach (['drupal', 'extensions', 'config_splits', 'route_paths', 'config_names', 'config_drift', 'workflows', 'roles', 'warnings'] as $key) {
         if (($spec[$key] ?? null) !== ($discover[$key] ?? null)) {
             throw new RuntimeException('Parity mismatch with drupal-discover-features on top-level key: ' . $key);
         }
