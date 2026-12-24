@@ -48,7 +48,7 @@ The booted site is **ground truth**: Drupal lists the extensions, entities, fiel
    **Completion criterion**: [LENSES.md](LENSES.md)'s completion criterion is satisfied.
 
 3. **Synthesize and grill**: Translate the verified findings using the [Reference](#reference) rubrics into a draft feature model:
-   - The end-to-end capability, `Key Invariants`, and actor behavior (`Actor | Capability | Business Rule and Intent`) for interactive and governance/operational personas in **Domain Glossary** terms, promoting every **disguised entity** to its business noun, and routing machine-to-machine contracts per [Personas](#personas).
+   - The end-to-end capability, `Key Invariants`, and actor behavior (`Actor | Capability | Business Rule and Intent`) for interactive and governance/operational personas in **Domain Glossary** terms, promoting every **disguised entity** to its business noun, and routing machine-to-machine contracts per [Personas](#personas). Compare each actor capability with the runtime-enforced outcome; treat any permission overridden by a workflow guard or access checker as candidate **sediment** to confirm during grilling.
    - Architectural and storage contracts, including **disguised entity** backing, bundle-storage side effects, and `Runtime and Environment Overrides`.
    - Candidate **sediment**, **drift**, and ambiguous mechanics (hardcoded fallbacks, asymmetrical permissions, missing validations, unstated business intent).
    - `Test Harnesses and Local Doubles`, existing test coverage classified by **seam**, and `Coverage Gaps` (untested behavioral blind spots).
@@ -76,7 +76,7 @@ The booted site is **ground truth**: Drupal lists the extensions, entities, fiel
    - **Exclude**: for each confirmed **sediment** token removed from the feature's `Discovery Footprint`, append `{"item": "{key}", "disposition": "sediment", "reason": "{one-line ASD-STE100 reason}"}` to `excluded` (creating `{"excluded": [...]}` when `{state}` is absent) whenever no remaining token in `{index}` maps that item and `{state}` lacks an entry for it.
    - **Un-exclude**: for each token that you wrote to a `Discovery Footprint`, `System representation`, or `System Backing` field of `{index}` and that maps an item key with an entry in `{state}`, delete that entry from `excluded`.
 
-   **Completion criterion**: the specification exists on disk following [Specification template](#specification-template) in **ASD-STE100**, with pure domain vocabulary in `Overview` and `Actors and Behavior`, every feature named by its title and never by its catalog number, `Existing Coverage` grouped by seam with test root paths and no test class names, a `stateDiagram-v2` diagram for each owned lifecycle of three or more states with code-enforced transitions, one-line relative links for sibling-owned lifecycles with zero duplicated diagrams, and an inline value list for each unguarded value set in `Domain Model and Storage`, only verified as-is facts in `Test Coverage and Verification`, relative sibling links in `Boundaries and Related Features`, and `Known Problems, Drift, and Sediment` aligned with [Intent, drift, and sediment](#intent-drift-and-sediment); the `mermaid` skill's Step 3 completion criterion is satisfied (with any **unverified** report to the user in **ASD-STE100**); `{index}` preserves `./{feature-slug}.md` with aligned **ASD-STE100** glossary/persona updates and canonical backtick footprint entries; and `{state}` records every confirmed **sediment** item removed from `Discovery Footprint` with a one-line ASD-STE100 reason and has no entry for an item key that a token you wrote to `{index}` maps.
+   **Completion criterion**: the specification exists on disk following [Specification template](#specification-template) in **ASD-STE100**, with pure domain vocabulary in `Overview` and `Actors and Behavior`; every feature named by its title and never by its catalog number; every capability in `Actors and Behavior` matching the runtime-enforced outcome in `Persona and Access Resolution` (with any dormant permission overridden by a workflow guard or access checker grilled in Step 3 and, when confirmed, recorded in `Confirmed Sediment`); classes in `Module Boundaries and Wiring` limited to cross-file wiring; a `stateDiagram-v2` diagram for each owned lifecycle of three or more states with code-enforced transitions, one-line relative links for sibling-owned lifecycles with zero duplicated diagrams, and an inline value list for each unguarded value set in `Domain Model and Storage`; `Existing Coverage` grouped by seam with test root paths and no test class names; only verified as-is facts in `Test Coverage and Verification`; relative sibling links in `Boundaries and Related Features`; and `Known Problems, Drift, and Sediment` aligned with [Intent, drift, and sediment](#intent-drift-and-sediment). The `mermaid` skill's Step 3 completion criterion is satisfied (with any **unverified** report to the user in **ASD-STE100**); `{index}` preserves `./{feature-slug}.md` with aligned **ASD-STE100** glossary/persona updates and canonical backtick footprint entries; and `{state}` records every confirmed **sediment** item removed from `Discovery Footprint` with a one-line ASD-STE100 reason and has no entry for an item key that a token you wrote to `{index}` maps.
 
 ## Reference
 
@@ -122,7 +122,7 @@ Verified: `{short-commit}` on `{YYYY-MM-DD}` (`config_drift`: `{clean | confirme
 
 ## Overview
 
-{One short paragraph in domain language that explains what this feature does and who uses it. When a constraint is not obvious, add one sentence that gives its operational reason.}
+{One short paragraph in domain language that explains what this feature does and who uses it. When a constraint is not obvious, add one sentence that gives its operational reason using only business intent confirmed by the user (in Step 3 or kept as settled in update mode).}
 
 - {3–5 concise capability bullets in domain language.}
 - {Capability bullet 2.}
@@ -138,7 +138,7 @@ Verified: `{short-commit}` on `{YYYY-MM-DD}` (`config_drift`: `{clean | confirme
 
 ### Module Boundaries and Wiring
 
-{Custom modules, key service interfaces, plugins, and wiring contracts. Name classes only when they carry cross-file wiring such as service decorators, event priorities, or cross-module injection; omit exhaustive `src/` class lists and config filename dumps.}
+{Custom modules, key service interfaces, plugins, and wiring contracts. Name classes only when they carry cross-file wiring such as service decorators, event priorities, hook ordering, or cross-module injection; omit exhaustive `src/` class lists and config filename dumps.}
 
 ### Key Invariants
 
@@ -162,7 +162,7 @@ Verified: `{short-commit}` on `{YYYY-MM-DD}` (`config_drift`: `{clean | confirme
 
 ### Governance, Security, and Telemetry
 
-{Audit logging channels, InfoSec event payloads, cacheability and PII safeguards, and operational controls.}
+{Audit logging channels, InfoSec event payloads, cacheability and PII safeguards, and operational controls. Omit facts already stated in `Key Invariants` or `Persona and Access Resolution`.}
 
 ## Test Coverage and Verification
 
@@ -181,6 +181,7 @@ Verified: `{short-commit}` on `{YYYY-MM-DD}` (`config_drift`: `{clean | confirme
 ## Boundaries and Related Features
 
 - [{Sibling Feature Title}](./{sibling-slug}.md): {Shared-module ownership split or boundary between this feature and the sibling feature.}
+- Not in this feature: {Explicit exclusion that maps to neither a sibling feature nor sediment; record dead routes and unused permissions in `Confirmed Sediment`. Omit when none.}
 
 ## Known Problems, Drift, and Sediment
 
