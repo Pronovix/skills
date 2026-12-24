@@ -63,8 +63,9 @@ declare(strict_types=1);
  *                   between the active configuration and the sync directory, after the
  *                   import transformers (config_split) run. null without a sync
  *                   directory.
- *   warnings        [{source, error}]: non-fatal discovery failures (for example a plugin
- *                   manager whose constructor or deriver threw), sorted by source.
+ *   warnings        [{source, error, subdir}]: non-fatal discovery failures (for example a
+ *                   plugin manager whose constructor or deriver threw), sorted by source.
+ *                   subdir is the manager's $subdir (such as "Plugin/Block"), or null.
  *
  * Exit codes: 0 success (including when warnings is non-empty); the script throws on a
  * broken site, and Drush exits non-zero.
@@ -389,7 +390,7 @@ function field(string $name, FieldDefinitionInterface $field): array
  *
  * @param list<string> $customNames
  * @param array<string, Route> $routes
- * @param list<array{source: string, error: string}> $warnings
+ * @param list<array{source: string, error: string, subdir: ?string}> $warnings
  *
  * @return list<array<string, mixed>>
  */
@@ -432,6 +433,7 @@ function customCode(array $customNames, array $routes, array &$warnings): array
             continue;
         }
 
+        $manager = null;
         try {
             $manager = $container->get($id);
             if (!is_object($manager) || !method_exists($manager, 'getDefinitions')) {
@@ -440,7 +442,11 @@ function customCode(array $customNames, array $routes, array &$warnings): array
 
             $definitions = $manager->getDefinitions();
         } catch (Throwable $error) {
-            $warnings[] = ['source' => $id, 'error' => formatWarningError($error)];
+            $warnings[] = [
+                'source' => $id,
+                'error' => formatWarningError($error),
+                'subdir' => is_object($manager) ? pluginManagerSubdir($manager) : null,
+            ];
             continue;
         }
 
@@ -520,6 +526,39 @@ function formatWarningError(Throwable $error): string
     }
 
     return '' === $message ? $error::class : $error::class . ': ' . $message;
+}
+
+/**
+ * Reads a plugin manager's $subdir property (such as "Plugin/Block"), or null when unavailable.
+ */
+function pluginManagerSubdir(object $manager): ?string
+{
+    $reflection = new ReflectionObject($manager);
+    while (false !== $reflection) {
+        if ($reflection->hasProperty('subdir')) {
+            $property = $reflection->getProperty('subdir');
+            try {
+                if (!$property->isInitialized($manager)) {
+                    return null;
+                }
+
+                $value = $property->getValue($manager);
+            } catch (Throwable) {
+                return null;
+            }
+            if (!is_string($value)) {
+                return null;
+            }
+
+            $normalized = trim(str_replace('\\', '/', $value), '/');
+
+            return '' === $normalized ? null : $normalized;
+        }
+
+        $reflection = $reflection->getParentClass();
+    }
+
+    return null;
 }
 
 /**
@@ -1381,7 +1420,7 @@ function main(): void
         $routes[(string) $routeName] = $route;
     }
 
-    /** @var list<array{source: string, error: string}> $warnings */
+    /** @var list<array{source: string, error: string, subdir: ?string}> $warnings */
     $warnings = [];
     $custom = customCode($customNames, $routes, $warnings);
     usort($warnings, static fn(array $a, array $b): int => [$a['source'], $a['error']] <=> [$b['source'], $b['error']]);

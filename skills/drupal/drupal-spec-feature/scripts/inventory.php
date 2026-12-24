@@ -23,7 +23,8 @@ declare(strict_types=1);
  * It is strictly read-only: it writes nothing to the database, configuration, or disk.
  *
  * Exit codes: 0 success (non-fatal plugin manager failures are recorded in top-level
- * warnings [{source, error}]); throws on a broken site, and Drush exits non-zero.
+ * warnings [{source, error, subdir}], where subdir is the manager's $subdir or null);
+ * throws on a broken site, and Drush exits non-zero.
  */
 
 namespace DrupalSpecFeature\Inventory;
@@ -1103,7 +1104,7 @@ function serviceTags(array $enabled, array $allServiceIds, array $classToService
  * @param array<string, string> $serviceOwners
  * @param array<string|int, mixed> $hookList
  * @param array<string|int, mixed> $themeHookList
- * @param list<array{source: string, error: string}> $warnings
+ * @param list<array{source: string, error: string, subdir: ?string}> $warnings
  *
  * @return list<array<string, mixed>>
  */
@@ -1141,6 +1142,7 @@ function customCode(
             continue;
         }
 
+        $manager = null;
         try {
             $manager = $container->get($id);
             if (!is_object($manager) || !method_exists($manager, 'getDefinitions')) {
@@ -1149,7 +1151,11 @@ function customCode(
 
             $definitions = $manager->getDefinitions();
         } catch (Throwable $error) {
-            $warnings[] = ['source' => $id, 'error' => formatWarningError($error)];
+            $warnings[] = [
+                'source' => $id,
+                'error' => formatWarningError($error),
+                'subdir' => is_object($manager) ? pluginManagerSubdir($manager) : null,
+            ];
             continue;
         }
 
@@ -2595,6 +2601,39 @@ function formatWarningError(Throwable $error): string
     return '' === $message ? $error::class : $error::class . ': ' . $message;
 }
 
+/**
+ * Reads a plugin manager's $subdir property (such as "Plugin/Block"), or null when unavailable.
+ */
+function pluginManagerSubdir(object $manager): ?string
+{
+    $reflection = new ReflectionObject($manager);
+    while (false !== $reflection) {
+        if ($reflection->hasProperty('subdir')) {
+            $property = $reflection->getProperty('subdir');
+            try {
+                if (!$property->isInitialized($manager)) {
+                    return null;
+                }
+
+                $value = $property->getValue($manager);
+            } catch (Throwable) {
+                return null;
+            }
+            if (!is_string($value)) {
+                return null;
+            }
+
+            $normalized = trim(str_replace('\\', '/', $value), '/');
+
+            return '' === $normalized ? null : $normalized;
+        }
+
+        $reflection = $reflection->getParentClass();
+    }
+
+    return null;
+}
+
 function main(): void
 {
     $enabled = enabledExtensions();
@@ -2683,7 +2722,7 @@ function main(): void
 
     unset($project);
 
-    /** @var list<array{source: string, error: string}> $warnings */
+    /** @var list<array{source: string, error: string, subdir: ?string}> $warnings */
     $warnings = [];
     $custom = customCode(
         $enabled,

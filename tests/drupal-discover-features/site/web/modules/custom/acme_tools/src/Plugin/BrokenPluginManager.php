@@ -9,6 +9,8 @@ namespace Drupal\acme_tools\Plugin;
  */
 final class BrokenPluginManager
 {
+    protected string $subdir = 'Plugin/AcmeBroken';
+
     /**
      * @return array<string, mixed>
      */

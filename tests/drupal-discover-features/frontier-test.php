@@ -476,7 +476,7 @@ $tests['clean sediment handoff yields empty frontier, dangling, and stale'] = st
 
 $tests['passes inventory warnings through in full and summary reports, defaulting to empty list'] = static function (): void {
     $expectedWarnings = [
-        ['source' => 'plugin.manager.acme_broken', 'error' => 'RuntimeException: Simulated broken plugin deriver.'],
+        ['source' => 'plugin.manager.acme_broken', 'error' => 'RuntimeException: Simulated broken plugin deriver.', 'subdir' => 'Plugin/AcmeBroken'],
     ];
     same($expectedWarnings, frontier()['warnings'] ?? null, 'full report carries inventory warnings');
     same($expectedWarnings, frontier(['--summary'])['warnings'] ?? null, 'summary report carries inventory warnings');

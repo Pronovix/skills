@@ -1221,7 +1221,8 @@
     "warnings": [
         {
             "source": "plugin.manager.acme_broken",
-            "error": "RuntimeException: Simulated broken plugin deriver."
+            "error": "RuntimeException: Simulated broken plugin deriver.",
+            "subdir": "Plugin/AcmeBroken"
         }
     ]
 }

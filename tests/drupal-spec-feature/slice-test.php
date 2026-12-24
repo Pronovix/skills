@@ -1035,7 +1035,7 @@ $tests['summary passes inventory warnings through and defaults to empty list whe
         MD);
 
     $expectedWarnings = [
-        ['source' => 'plugin.manager.acme_broken', 'error' => 'RuntimeException: Simulated broken plugin deriver.'],
+        ['source' => 'plugin.manager.acme_broken', 'error' => 'RuntimeException: Simulated broken plugin deriver.', 'subdir' => 'Plugin/AcmeBroken'],
     ];
     $summary = slice(['--index=' . $index, '--feature=partner-api', '--summary']);
     same($expectedWarnings, $summary['warnings'] ?? null, 'summary carries inventory warnings');
