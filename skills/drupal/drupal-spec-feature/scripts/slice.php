@@ -1166,21 +1166,47 @@ function expandFeature(array $inventory, array $items, array $footprint, array $
         }
     }
 
-    // Include aliases pointing to or from seeded services.
+    $inScopeServices = $seededServices;
+    $customNames = array_keys($customByName);
+    $ownerByIdPrefix = static function (string $serviceId) use ($customNames): ?string {
+        foreach ($customNames as $name) {
+            if (str_starts_with($serviceId, $name . '.')) {
+                return $name;
+            }
+        }
+
+        return null;
+    };
+    $pullInService = static function (?string $owner, ?string $serviceId = null) use (&$inScopeExtensions, &$inScopeServices, $customByName, $localSet): void {
+        if (null !== $owner && isset($customByName[$owner]) && !isset($localSet['extension:' . $owner])) {
+            $inScopeExtensions[$owner] = true;
+            if (null !== $serviceId && '' !== $serviceId) {
+                $inScopeServices[$serviceId] = true;
+            }
+        }
+    };
+
+    // Include aliases pointing to or from seeded services (or seeded extension ID prefixes).
     $seededServiceKeys = $seededServices;
     foreach ($serviceAliases as $alias => $target) {
-        if (is_string($alias) && is_string($target)) {
-            if (isset($seededServices[$target])) {
-                $seededServiceKeys[$alias] = true;
-            }
+        if (!is_string($alias) || !is_string($target)) {
+            continue;
+        }
 
-            if (isset($seededServices[$alias])) {
-                $seededServiceKeys[$target] = true;
-            }
+        $aliasIdOwner = $ownerByIdPrefix($alias);
+        $targetIdOwner = $ownerByIdPrefix($target);
+
+        if (isset($seededServices[$target]) || (null !== $targetIdOwner && isset($seededExtensions[$targetIdOwner]))) {
+            $seededServiceKeys[$alias] = true;
+            $pullInService($serviceOwners[$alias] ?? $aliasIdOwner, $alias);
+        }
+
+        if (isset($seededServices[$alias]) || (null !== $aliasIdOwner && isset($seededExtensions[$aliasIdOwner]))) {
+            $seededServiceKeys[$target] = true;
+            $pullInService($resolveServiceOwner($target) ?? $targetIdOwner, $target);
         }
     }
 
-    $inScopeServices = $seededServices;
     $serviceArgs = is_array($inventory['service_args'] ?? null) ? $inventory['service_args'] : [];
     foreach ($serviceArgs as $svcId => $args) {
         if (!is_string($svcId) || !is_array($args)) {
@@ -1191,22 +1217,44 @@ function expandFeature(array $inventory, array $items, array $footprint, array $
         // Forward: seeded service injects another custom service.
         if (isset($seededServiceKeys[$svcId])) {
             foreach ($argsList as $argSvc) {
-                $owner = $resolveServiceOwner($argSvc);
-                if (null !== $owner && !isset($localSet['extension:' . $owner])) {
-                    $inScopeExtensions[$owner] = true;
-                    $resolvedTarget = is_string($serviceAliases[$argSvc] ?? null) ? $serviceAliases[$argSvc] : $argSvc;
-                    $inScopeServices[$resolvedTarget] = true;
-                }
+                $resolvedTarget = is_string($serviceAliases[$argSvc] ?? null) ? $serviceAliases[$argSvc] : $argSvc;
+                $pullInService($resolveServiceOwner($argSvc), $resolvedTarget);
             }
         }
 
         // Reverse: another custom service injects a seeded service (or its alias).
         if ([] !== array_intersect($argsList, array_keys($seededServiceKeys))) {
-            $owner = $resolveServiceOwner($svcId);
-            if (null !== $owner && !isset($localSet['extension:' . $owner])) {
-                $inScopeExtensions[$owner] = true;
-                $inScopeServices[$svcId] = true;
-            }
+            $pullInService($resolveServiceOwner($svcId), $svcId);
+        }
+    }
+
+    // Inlined private services whose owner differs from their parent service's owner.
+    foreach (listOf($inventory['private_services'] ?? []) as $ps) {
+        $parent = stringValue($ps['parent'] ?? null);
+        $psOwner = is_string($ps['owner'] ?? null) ? $ps['owner'] : null;
+
+        if ('' !== $parent && isset($seededServiceKeys[$parent])) {
+            $pullInService($psOwner);
+        }
+
+        if (null !== $psOwner && isset($seededExtensions[$psOwner]) && '' !== $parent) {
+            $pullInService($resolveServiceOwner($parent) ?? $ownerByIdPrefix($parent), $parent);
+        }
+    }
+
+    // Services whose ID prefix owner differs from their declared owner (for example, class swap via compiler pass).
+    foreach ($serviceOwners as $svcId => $owner) {
+        $idOwner = $ownerByIdPrefix($svcId);
+        if (null === $idOwner || $idOwner === $owner) {
+            continue;
+        }
+
+        if (isset($seededExtensions[$idOwner])) {
+            $pullInService($owner, $svcId);
+        }
+
+        if (isset($seededExtensions[$owner])) {
+            $pullInService($idOwner, $svcId);
         }
     }
 

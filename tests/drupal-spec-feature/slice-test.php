@@ -1046,6 +1046,133 @@ $tests['summary passes inventory warnings through and defaults to empty list whe
     same([], $legacySummary['warnings'] ?? null, 'legacy inventory without warnings defaults to []');
 };
 
+/**
+ * @param array<string, mixed> $inventory
+ * @param list<string> $services
+ *
+ * @return array<string, mixed>
+ */
+function addCustomExtension(array $inventory, string $name, array $services = []): array
+{
+    assert(is_array($inventory['extensions'] ?? null));
+    assert(is_array($inventory['extensions']['custom'] ?? null));
+    assert(is_array($inventory['custom'] ?? null));
+
+    $inventory['extensions']['custom'][] = [
+        'name' => $name,
+        'type' => 'module',
+        'path' => 'modules/custom/' . $name,
+        'dependencies' => [],
+    ];
+    $inventory['custom'][] = [
+        'name' => $name,
+        'package_json' => null,
+        'routes' => [],
+        'permissions' => [],
+        'hooks' => [],
+        'event_listeners' => [],
+        'plugins' => [],
+        'services' => $services,
+        'blocks' => [],
+        'libraries' => [],
+        'templates' => [],
+        'theme_files' => [],
+        'tests' => [],
+        'config_entities' => [],
+        'config_ignore' => [],
+    ];
+
+    return $inventory;
+}
+
+$tests['expands cross-owner service alias into one-hop extensions'] = static function (): void {
+    $inventory = addCustomExtension(loadInventory(), 'acme_decorator', ['acme_decorator.client']);
+    assert(is_array($inventory['custom'] ?? null));
+    assert(is_array($inventory['service_aliases'] ?? null));
+    // In a compiled container, an alias replaces the original service definition.
+    foreach ($inventory['custom'] as &$customEntry) {
+        if (is_array($customEntry) && 'acme_api' === ($customEntry['name'] ?? null) && is_array($customEntry['services'] ?? null)) {
+            $customEntry['services'] = array_values(array_filter(
+                $customEntry['services'],
+                static fn(mixed $svc): bool => 'acme_api.client' !== $svc,
+            ));
+        }
+    }
+    unset($customEntry);
+    $inventory['service_aliases']['acme_api.client'] = 'acme_decorator.client';
+
+    $index = write('INDEX_CROSS_ALIAS.md', CATALOG);
+    $data = slice(['--index=' . $index, '--feature=partner-api', '--summary'], json_encode($inventory, JSON_THROW_ON_ERROR));
+    $exts = at($data, 'in_scope.extensions');
+    same(true, in_array('acme_decorator', is_array($exts) ? $exts : [], true), 'alias target owner pulled into scope');
+
+    // Reverse direction: alias ID owned by acme_aliaser pointing to seeded service.
+    $inventory2 = addCustomExtension(loadInventory(), 'acme_aliaser');
+    assert(is_array($inventory2['service_aliases'] ?? null));
+    $inventory2['service_aliases']['acme_aliaser.api_client'] = 'acme_api.client';
+
+    $data2 = slice(['--index=' . $index, '--feature=partner-api', '--summary'], json_encode($inventory2, JSON_THROW_ON_ERROR));
+    $exts2 = at($data2, 'in_scope.extensions');
+    same(true, in_array('acme_aliaser', is_array($exts2) ? $exts2 : [], true), 'alias ID owner pulled into scope');
+};
+
+$tests['expands cross-owner inlined private service into one-hop extensions'] = static function (): void {
+    $inventory = addCustomExtension(loadInventory(), 'acme_inliner');
+    assert(is_array($inventory['private_services'] ?? null));
+    $inventory['private_services'][] = [
+        'id' => '.acme_inliner.inner',
+        'class' => 'Drupal\\acme_inliner\\' . 'InnerHelper',
+        'owner' => 'acme_inliner',
+        'parent' => 'acme_api.client',
+    ];
+
+    $index = write('INDEX_CROSS_PRIVATE.md', CATALOG);
+    $data = slice(['--index=' . $index, '--feature=partner-api', '--summary'], json_encode($inventory, JSON_THROW_ON_ERROR));
+    $exts = at($data, 'in_scope.extensions');
+    same(true, in_array('acme_inliner', is_array($exts) ? $exts : [], true), 'inlined private service owner pulled into scope');
+
+    // Reverse direction: private service owned by seeded module, parent owned by acme_decorator.
+    $inventory2 = addCustomExtension(loadInventory(), 'acme_decorator', ['acme_decorator.client']);
+    assert(is_array($inventory2['private_services'] ?? null));
+    $inventory2['private_services'][] = [
+        'id' => 'acme_decorator.client.inner',
+        'class' => 'Drupal\\acme_api\\' . 'Client',
+        'owner' => 'acme_api',
+        'parent' => 'acme_decorator.client',
+    ];
+
+    $data2 = slice(['--index=' . $index, '--feature=partner-api', '--summary'], json_encode($inventory2, JSON_THROW_ON_ERROR));
+    $exts2 = at($data2, 'in_scope.extensions');
+    same(true, in_array('acme_decorator', is_array($exts2) ? $exts2 : [], true), 'parent owner of seeded inlined private service pulled into scope');
+};
+
+$tests['expands cross-owner class-swapped service into one-hop extensions'] = static function (): void {
+    $inventory = addCustomExtension(loadInventory(), 'acme_swap', ['acme_api.swapped_service']);
+
+    $index = write('INDEX_CROSS_SWAP.md', CATALOG);
+    $data = slice(['--index=' . $index, '--feature=partner-api', '--summary'], json_encode($inventory, JSON_THROW_ON_ERROR));
+    $exts = at($data, 'in_scope.extensions');
+    same(true, in_array('acme_swap', is_array($exts) ? $exts : [], true), 'class-swap owner pulled into scope from ID owner');
+
+    // Reverse direction: swapper seeded, original ID owner pulled into scope.
+    $indexSwap = write('INDEX_CROSS_SWAP_REV.md', <<<'MD'
+        # Product Feature Catalog
+
+        ## Domain Glossary
+
+        | Term | Definition | Owning Feature | System Backing |
+        |:-----|:-----------|:---------------|:---------------|
+        | **API Product** | A published API offering. | [Swap Feature](./swap-feature.md) | `acme_swap` |
+
+        ### 1. [Swap Feature](./swap-feature.md)
+        - **Personas Served**: Partner
+        - **Discovery Footprint**: `acme_swap`
+        MD);
+    $data2 = slice(['--index=' . $indexSwap, '--feature=swap-feature', '--summary'], json_encode($inventory, JSON_THROW_ON_ERROR));
+    $exts2 = at($data2, 'in_scope.extensions');
+    same(true, in_array('acme_api', is_array($exts2) ? $exts2 : [], true), 'original ID owner pulled into scope from seeded class-swap owner');
+};
+
 $failures = 0;
 foreach ($tests as $name => $test) {
     try {
