@@ -47,8 +47,16 @@ const USAGE = <<<'TXT'
                           access       the roles, the path, routes, and permissions of
                                        each custom extension that has routes or
                                        permissions, and contrib access participants.
+      --slices-dir={dir}  Write every slice for the current --scope into {dir}
+                          (creating it if needed, removing stale slice files) as
+                          {slice}.json (with ":" as "-") and print {"slices":
+                          {"{slice}": "{abs-path}", ...}}. Emits each code:{n} and
+                          contrib:{n} batch, plus data (when bundles/workflows are in
+                          scope) and access (when roles, route/permission-bearing custom
+                          extensions, or access-bearing contrib projects are in scope).
+                          You cannot use it with --slice or --summary.
       --summary           Print the report without the items field. You cannot use it
-                          with --slice.
+                          with --slice or --slices-dir.
 
     Report: one JSON object.
       drupal       From the inventory.
@@ -108,7 +116,7 @@ final readonly class Item
  */
 function main(array $argv): int
 {
-    $options = ['index' => null, 'state' => null, 'batch-size' => '12', 'scope' => 'frontier', 'slice' => null];
+    $options = ['index' => null, 'state' => null, 'batch-size' => '12', 'scope' => 'frontier', 'slice' => null, 'slices-dir' => null];
     $summary = false;
     foreach ($argv as $arg) {
         if ('--help' === $arg) {
@@ -146,6 +154,14 @@ function main(array $argv): int
         throw new UsageException('--summary and --slice cannot be used together.');
     }
 
+    if ($summary && null !== $options['slices-dir']) {
+        throw new UsageException('--summary and --slices-dir cannot be used together.');
+    }
+
+    if (null !== $options['slice'] && null !== $options['slices-dir']) {
+        throw new UsageException('--slice and --slices-dir cannot be used together.');
+    }
+
     $inventory = json_decode((string) stream_get_contents(STDIN), true);
     if (!is_array($inventory) || !is_array($inventory['extensions'] ?? null) || !is_array($inventory['custom'] ?? null)) {
         throw new UsageException('Pipe the JSON output of inventory.php to stdin.');
@@ -174,6 +190,13 @@ function main(array $argv): int
 
     if (null !== $options['slice']) {
         echo encode(slice($inventory, $options['slice'], $batches)), "\n";
+
+        return 0;
+    }
+
+    if (null !== $options['slices-dir']) {
+        $written = writeSlices($inventory, $batches, $frontier, $options['scope'], $options['slices-dir']);
+        echo encode(['slices' => (object) $written]), "\n";
 
         return 0;
     }
@@ -673,6 +696,150 @@ function slice(array $inventory, string $part, array $batches): array
         ],
         default => throw new UsageException('--slice must be code:{n}, contrib:{n}, data, or access.'),
     };
+}
+
+/**
+ * Writes every active slice for the current scope to $dir and returns {slice => path}.
+ *
+ * @param array<string, mixed> $inventory
+ * @param array{code: list<list<string>>, contrib: list<list<string>>} $batches
+ * @param list<string> $frontier
+ *
+ * @return array<string, string>
+ */
+function writeSlices(array $inventory, array $batches, array $frontier, string $scope, string $dir): array
+{
+    if (is_file($dir)) {
+        throw new RuntimeException('Cannot create slices directory ' . $dir . ': a file already exists at that path.');
+    }
+
+    if (!is_dir($dir) && !mkdir($dir, 0o777, true) && !is_dir($dir)) {
+        throw new RuntimeException('Cannot create slices directory ' . $dir);
+    }
+
+    $resolved = realpath($dir);
+    if (false === $resolved) {
+        throw new RuntimeException('Cannot resolve slices directory ' . $dir);
+    }
+
+    $entries = scandir($resolved);
+    if (false !== $entries) {
+        foreach ($entries as $entry) {
+            if (1 === preg_match('/^(?:access|data|(?:code|contrib)-[1-9]\d*)\.json$/', $entry)) {
+                $stale = $resolved . DIRECTORY_SEPARATOR . $entry;
+                if (is_file($stale) && !unlink($stale)) {
+                    throw new RuntimeException('Cannot remove stale slice file ' . $stale);
+                }
+            }
+        }
+    }
+
+    $prefix = rtrim($resolved, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+    $written = [];
+    foreach (activeSliceNames($inventory, $batches, $frontier, $scope) as $part) {
+        $path = $prefix . str_replace(':', '-', $part) . '.json';
+        $data = slice($inventory, $part, $batches);
+        if (false === file_put_contents($path, encode($data) . "\n")) {
+            throw new RuntimeException('Cannot write slice file ' . $path);
+        }
+
+        $written[$part] = $path;
+    }
+
+    return $written;
+}
+
+/**
+ * Returns the active slice names in deterministic order (access first, then code, contrib, data).
+ *
+ * @param array<string, mixed> $inventory
+ * @param array{code: list<list<string>>, contrib: list<list<string>>} $batches
+ * @param list<string> $frontier
+ *
+ * @return list<string>
+ */
+function activeSliceNames(array $inventory, array $batches, array $frontier, string $scope): array
+{
+    $parts = [];
+    $frontierSet = array_fill_keys($frontier, true);
+    $extensions = is_array($inventory['extensions']) ? $inventory['extensions'] : [];
+
+    if (hasAccessSliceWork($inventory, $extensions, $frontierSet, $scope)) {
+        $parts[] = 'access';
+    }
+
+    foreach (array_keys($batches['code']) as $index) {
+        $parts[] = 'code:' . ($index + 1);
+    }
+
+    foreach (array_keys($batches['contrib']) as $index) {
+        $parts[] = 'contrib:' . ($index + 1);
+    }
+
+    if (hasDataSliceWork($inventory, $frontier, $scope)) {
+        $parts[] = 'data';
+    }
+
+    return $parts;
+}
+
+/**
+ * @param array<string, mixed> $inventory
+ * @param list<string> $frontier
+ */
+function hasDataSliceWork(array $inventory, array $frontier, string $scope): bool
+{
+    if ('all' === $scope) {
+        return [] !== listOf($inventory['entity_types'] ?? [])
+            || [] !== listOf($inventory['bundles'] ?? [])
+            || [] !== listOf($inventory['workflows'] ?? [])
+            || (is_array($inventory['core_config_entities'] ?? null) && [] !== $inventory['core_config_entities']);
+    }
+
+    foreach ($frontier as $key) {
+        if (str_starts_with($key, 'bundle:') || str_starts_with($key, 'workflow:')) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * @param array<string, mixed> $inventory
+ * @param array<mixed> $extensions
+ * @param array<string, true> $frontierSet
+ */
+function hasAccessSliceWork(array $inventory, array $extensions, array $frontierSet, string $scope): bool
+{
+    $accessCustom = accessExtensions($inventory, $extensions);
+    $accessContrib = contribAccess($extensions);
+
+    if ('all' === $scope) {
+        return [] !== listOf($inventory['roles'] ?? [])
+            || [] !== $accessCustom
+            || [] !== $accessContrib;
+    }
+
+    foreach (array_keys($frontierSet) as $key) {
+        if (str_starts_with($key, 'role:')) {
+            return true;
+        }
+    }
+
+    foreach ($accessCustom as $entry) {
+        if (isset($frontierSet['extension:' . stringValue($entry['name'] ?? null)])) {
+            return true;
+        }
+    }
+
+    foreach ($accessContrib as $entry) {
+        if (isset($frontierSet['contrib:' . stringValue($entry['project'] ?? null)])) {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 /**

@@ -491,9 +491,77 @@ $tests['passes inventory warnings through in full and summary reports, defaultin
     same([], $legacyReport['warnings'] ?? null, 'legacy inventory without warnings defaults to []');
 };
 
+$tests['--slices-dir writes all active slices in one pass and respects scope'] = static function (): void {
+    $slicesDir = TMP . '/nested/slices-all';
+    $manifest = frontier(['--batch-size=2', '--slices-dir=' . $slicesDir . '/']);
+    $slices = $manifest['slices'] ?? null;
+    assert(is_array($slices));
+    same(['access', 'code:1', 'code:2', 'contrib:1', 'contrib:2', 'contrib:3', 'contrib:4', 'contrib:5', 'data'], array_keys($slices), 'active slices in deterministic order');
+
+    $resolvedDir = realpath($slicesDir);
+    assert(is_string($resolvedDir));
+    foreach ($slices as $part => $path) {
+        assert(is_string($part) && is_string($path));
+        same($resolvedDir . DIRECTORY_SEPARATOR . str_replace(':', '-', $part) . '.json', $path, 'resolved slice path for ' . $part);
+        $written = json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+        same(frontier(['--batch-size=2', '--slice=' . $part]), $written, 'written slice matches --slice=' . $part);
+    }
+
+    // Reusing a populated directory removes stale slice files while keeping unrelated files.
+    $keepFile = $resolvedDir . DIRECTORY_SEPARATOR . 'notes.txt';
+    file_put_contents($keepFile, 'keep');
+    $rerun = frontier(['--batch-size=12', '--slices-dir=' . $slicesDir]);
+    same(['access', 'code:1', 'contrib:1', 'data'], array_keys(is_array($rerun['slices'] ?? null) ? $rerun['slices'] : []), 'rerun with larger batch size emits fewer slices');
+    same(false, is_file($resolvedDir . DIRECTORY_SEPARATOR . 'code-2.json'), 'stale code-2.json removed on rerun');
+    same(false, is_file($resolvedDir . DIRECTORY_SEPARATOR . 'contrib-2.json'), 'stale contrib-2.json removed on rerun');
+    same(true, is_file($keepFile), 'unrelated file preserved in slices dir');
+
+    // Helper: state excluding every frontier item except $keep.
+    $allKeys = frontier()['frontier'];
+    assert(is_array($allKeys));
+    $stateKeeping = static function (string $name, array $keep) use ($allKeys): string {
+        $excluded = [];
+        foreach ($allKeys as $key) {
+            if (in_array($key, $keep, true)) {
+                continue;
+            }
+
+            $excluded[] = ['item' => $key, 'disposition' => 'plumbing', 'reason' => 'Excluded for slice test.'];
+        }
+
+        return write($name, json_encode(['excluded' => $excluded], JSON_THROW_ON_ERROR));
+    };
+
+    // Route-bearing custom extension triggers access + code:1 (skips data + contrib).
+    $onlyRouteCode = frontier(['--state=' . $stateKeeping('only-route-code.json', ['extension:acme_api']), '--slices-dir=' . TMP . '/slices-route-code']);
+    same(['access', 'code:1'], array_keys(is_array($onlyRouteCode['slices'] ?? null) ? $onlyRouteCode['slices'] : []), 'access emitted for route-bearing frontier extension');
+
+    // Custom extension without routes or permissions emits only code:1 (skips access).
+    $onlyPlainCode = frontier(['--state=' . $stateKeeping('only-plain-code.json', ['extension:acme_tools']), '--slices-dir=' . TMP . '/slices-plain-code']);
+    same(['code:1'], array_keys(is_array($onlyPlainCode['slices'] ?? null) ? $onlyPlainCode['slices'] : []), 'access skipped when frontier extension has no routes or permissions');
+
+    // Access-bearing contrib project triggers access + contrib:1.
+    $onlyAccessContrib = frontier(['--state=' . $stateKeeping('only-access-contrib.json', ['contrib:group']), '--slices-dir=' . TMP . '/slices-access-contrib']);
+    same(['access', 'contrib:1'], array_keys(is_array($onlyAccessContrib['slices'] ?? null) ? $onlyAccessContrib['slices'] : []), 'access emitted for access-bearing frontier contrib project');
+
+    // Role-only frontier triggers only access.
+    $onlyRole = frontier(['--state=' . $stateKeeping('only-role.json', ['role:partner']), '--slices-dir=' . TMP . '/slices-only-role']);
+    same(['access'], array_keys(is_array($onlyRole['slices'] ?? null) ? $onlyRole['slices'] : []), 'access emitted for role-only frontier');
+
+    // Empty frontier: --scope=frontier emits {}, --scope=all emits every slice.
+    $emptyState = $stateKeeping('all-excluded.json', []);
+    $emptyResult = runCli(['--state=' . $emptyState, '--slices-dir=' . TMP . '/slices-empty']);
+    same(0, $emptyResult['exit'], 'empty frontier --slices-dir exits 0');
+    same("{\n    \"slices\": {}\n}\n", $emptyResult['stdout'], 'empty frontier encodes slices as JSON object');
+
+    $scopeAll = frontier(['--state=' . $emptyState, '--scope=all', '--slices-dir=' . TMP . '/slices-scope-all']);
+    same(['access', 'code:1', 'contrib:1', 'data'], array_keys(is_array($scopeAll['slices'] ?? null) ? $scopeAll['slices'] : []), '--scope=all emits all non-empty slices even with empty frontier');
+};
+
 $tests['errors exit 1, usage errors exit 2'] = static function (): void {
     same(1, runCli(['--state=' . write('bad.json', '{"excluded": [{"item": "extension:acme_api", "disposition": "later"}]}')])['exit'], 'an unknown disposition');
     same(1, runCli(['--state=' . write('broken.json', '{')])['exit'], 'a broken state file');
+    same(1, runCli(['--slices-dir=' . write('not-a-dir', 'file')])['exit'], '--slices-dir pointing to an existing file');
     same(0, runCli(['--index=' . TMP . '/missing.md', '--state=' . TMP . '/missing.json'])['exit'], 'missing catalog and state files are empty');
     same(2, runCli([], 'not json')['exit'], 'stdin is not an inventory');
     same(2, runCli(['--bogus=1'])['exit'], 'an unknown option');
@@ -503,6 +571,8 @@ $tests['errors exit 1, usage errors exit 2'] = static function (): void {
     same(2, runCli(['--slice=contrib:9'])['exit'], 'a contrib batch that does not exist');
     same(2, runCli(['--slice=everything'])['exit'], 'an unknown slice');
     same(2, runCli(['--summary', '--slice=data'])['exit'], '--summary with --slice');
+    same(2, runCli(['--summary', '--slices-dir=' . TMP . '/bad-combo'])['exit'], '--summary with --slices-dir');
+    same(2, runCli(['--slice=data', '--slices-dir=' . TMP . '/bad-combo'])['exit'], '--slice with --slices-dir');
     same(0, runCli(['--help'], '')['exit'], '--help');
 };
 

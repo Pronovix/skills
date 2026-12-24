@@ -4,13 +4,13 @@ Reference for Step 2 of [`drupal-discover-features`](SKILL.md): how to give the 
 
 ## Slices
 
-Each sub-agent gets one slice of the inventory, not the full inventory. A slice holds every item of its lens; the sub-agent inspects only the frontier items in it. Skip a lens that has no frontier item, and skip `code:{n}` or `contrib:{n}` slices when `batches.code` or `batches.contrib` is empty. Write each slice to `{temp}`:
+Each sub-agent gets one slice of the inventory, not the full inventory. A slice holds every item of its lens; the sub-agent inspects only the frontier items in it. Emit every slice for the current `--scope` to `{temp}/slices` in one pass:
 
 ```bash
-php {skill-dir}/scripts/frontier.php {frontier options} --slice={slice} < {inventory} > {slice-file}
+php {skill-dir}/scripts/frontier.php {frontier options} --slices-dir={temp}/slices < {inventory}
 ```
 
-`{frontier options}` are the `--index`, `--state`, `--scope`, and `--batch-size` options of Step 1, unchanged: the batch numbers come from them.
+`{frontier options}` are the `--index`, `--state`, `--scope`, and `--batch-size` options of Step 1, unchanged: the batch numbers come from them. It writes one slice for each batch in `batches.code` and `batches.contrib`, plus `access` and `data` when they have items in `--scope`, and prints the path of each slice file.
 
 | Lens | Slice | Owns | Model tier |
 | --- | --- | --- | --- |
@@ -27,7 +27,7 @@ Each item has one owner, the lens that returns its record. A sub-agent that find
 
 Give each sub-agent:
 
-- The path of its slice file, the lens, the absolute paths of the project root and the Drupal root (the folder of `index.php`, for example `web/`), `{drush}` (for targeted read-only config lookups when `drupal.config_sync` is `null`), `drupal.config_sync` from `{frontier}`, and (for `code:{n}` slices when `warnings` is non-empty) the `warnings` list from `{frontier}`. Each `path` in the slice is relative to the Drupal root.
+- The path of its slice file (from the paths that the command in [Slices](#slices) prints), the lens, the absolute paths of the project root and the Drupal root (the folder of `index.php`, for example `web/`), `{drush}` (for targeted read-only config lookups when `drupal.config_sync` is `null`), `drupal.config_sync` from `{frontier}`, and (for `code:{n}` slices when `warnings` is non-empty) the `warnings` list from `{frontier}`. Each `path` in the slice is relative to the Drupal root.
 - The rule for reading: the slice facts are the primary evidence. Cite them, and open a file only to answer a question that the facts cannot answer. The routes, services, and roles in the slice replace their `*.routing.yml`, `*.services.yml`, and role config files.
   - The code lens does one or two targeted searches in each extension folder (for example, for entity storage calls, HTTP clients, `drupalSettings`/`page_attachments`, logger channels, or secret-store calls). When `warnings` is non-empty, it also checks each frontier custom extension for each warning's **search folder** (`src/{subdir}` from `subdir`, or `src/Plugin/` when `subdir` is `null`): it searches only inside search folders that exist for plugins of those managers (matching each manager's plugin attribute or annotation), cites any discovered plugin in `evidence` on that `extension:` item, and lists each checked extension name in `plugin_search`. Then it reads only the files that the matches name.
   - The access lens reads PHP only for `_custom_access` callbacks, custom access checker classes, and `contrib_access` participants in the folder of their extension.
