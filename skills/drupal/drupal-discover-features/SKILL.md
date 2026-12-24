@@ -72,7 +72,7 @@ A **disguised entity** is a core domain object implemented as a bundle of a gene
 - **Transactional or state-bearing schema**: Carries external IDs, lifecycle/status fields, a `workflow`, tenant/organization references, or relational graphs modeling product state (the `fields` and `target_type` of the bundle).
 - **Core product noun**: Represents a domain object (e.g., API Product, Application, Subscription, Organization, Invoice) rather than editorial **brochureware** (marketing pages or articles).
 
-Give each disguised entity its canonical business name for product prose and record its underlying Drupal bundle in `System Backing`.
+Give each disguised entity its canonical business name for product prose and record its underlying Drupal bundle in `System Backing`. Keep a taxonomy vocabulary that only holds label or status terms (with no custom fields and no reference from custom code other than reads of its values) in the owning feature's `Discovery Footprint` rather than adding a standalone `Domain Glossary` row, unless the vocabulary governs cross-feature behavior such as access control.
 
 ### Personas
 
@@ -101,7 +101,7 @@ Filter out:
 - **Sediment**: Half-implemented workflows, unreferenced config, or dead code paths confirmed with the user during grilling.
 - **Local**: Extensions that only an active `config_split` enables (development tools such as `devel` or `stage_file_proxy`): they are not part of the deployed product.
 
-Attach a 1-line **discovery footprint** to each value loop naming the custom extensions, bundle config names, route paths, and config names that implement it, in backticks. A `*` matches many (`acme_api.type.*`, `/api/*`).
+Attach a 1-line **discovery footprint** to each value loop naming every custom extension and backing item (bundle config names, route paths, and config names that a value-loop signal depends on) that implements it, in backticks. A `*` matches many (`acme_api.type.*`, `/api/*`). Sibling features may share a footprint token when multiple value loops depend on the same extension; list each sibling in `Related Features` and keep `Owning Feature` on every `Domain Glossary` term the shared token backs.
 
 ### Catalog template
 
