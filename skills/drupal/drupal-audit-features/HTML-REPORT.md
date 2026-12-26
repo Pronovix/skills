@@ -2,6 +2,8 @@
 
 Render the feature audit as a single self-contained HTML file in `{tmpdir}/feature-audit-{timestamp}.html` using Tailwind CSS and Mermaid from CDNs. Match the visual medium to the defect: side-by-side diagrams for flow, state, and access-chain defects, and pinpoint annotated code excerpts where a defect lives in a query, condition, cache context, or config line. Author every `<pre class="mermaid">` block to the `mermaid` skill's Authoring rules.
 
+Write every text field as HTML, including text carried over from the Markdown specs: `<strong>` for emphasis, `<code>` for code identifiers. Escape literal `&`, `<`, and `>` in all text and code excerpts (`&lt;script&gt;`).
+
 ## Scaffold
 
 ```html
@@ -46,7 +48,7 @@ Each finding is one `<article id="finding-N">` written in **ASD-STE100 Simplifie
   1. **Severity & Confidence**: `Critical (Confirmed)` (`bg-red-100 text-red-900 border-red-300`), `High (Confirmed)` (`bg-amber-100 text-amber-900 border-amber-300`), `Medium (Likely)` (`bg-indigo-100 text-indigo-900 border-indigo-300`), `Speculative` (`bg-slate-100 text-slate-800 border-slate-300`).
   2. **Finding Class**: `Security` | `Bug / Logic Defect` | `Spec / Cross-Feature Discrepancy`.
   3. **CVSS v3.1 Badge (`Security` cards)**: Monospaced score and vector string (e.g., `CVSS 8.1 · CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:L/A:N`).
-  4. **Target Verification Seam**: Seam badge from `SKILL.md` (or `Ideal: <E2E> → Fallback: <Functional|Kernel>`).
+  4. **Target Verification Seam**: Seam badge from `SKILL.md` (or `Ideal: {E2E} → Fallback: {Functional|Kernel}`).
 - **Specs & Files**: Monospaced list (`font-mono text-sm`) pairing `docs/features/{feature-slug}.md` section(s) with exact `file:line` references.
 - **Visual Proof**: The centerpiece—select the pattern below that exposes the defect at a glance.
 - **Defect**: One sentence stating the broken or bypassed contract.
